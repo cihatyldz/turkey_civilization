@@ -3,7 +3,7 @@
 map:
   name: Türkiye
   # Haritanın kapsadığı alan: lon_min, lat_min, lon_max, lat_max. Komşu kıyılar ve denizler de görünsün.
-  bbox: [25.3, 35.4, 45.3, 42.6]
+  bbox: [25.3, 34.4, 45.3, 42.6]
 
 projection:
   # Lambert konik konform (küresel). Türkiye için standart paralel 37° ve 41°.
