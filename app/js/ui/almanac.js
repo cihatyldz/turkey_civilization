@@ -53,6 +53,7 @@ export function openHelp() {
       <tr><td><kbd>L</kbd> · <kbd>Shift</kbd>+<kbd>L</kbd></td><td>Sonraki / önceki lens</td></tr>
       <tr><td><kbd>+</kbd> <kbd>−</kbd> · ok tuşları</td><td>Yakınlaş · kaydır</td></tr>
       <tr><td><kbd>0</kbd></td><td>Tüm Türkiye</td></tr>
+      <tr><td><kbd>[</kbd> <kbd>]</kbd> · <kbd>boşluk</kbd></td><td>Zaman lenslerinde önceki / sonraki yıl · oynat</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Paneli / pencereyi kapat</td></tr>
     </table>
     <p class="muted">Bağlantı (URL) seçili ili, düellodaki ikinci ili ve lensi taşır (<code>#il=06&amp;vs=34&amp;lens=density</code>); paylaşırsanız aynı görünüm açılır.</p>`;

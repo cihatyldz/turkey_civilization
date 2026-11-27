@@ -68,9 +68,11 @@ source, description}`; `field` provinces.json'daki alan). `regions[]`: `{id, nam
 | `id`, `group`, `name`, `emoji`, `description`, `source` | Kimlik ve metinler; `source` sources.json kimliği. |
 | `scope` | `province` (değer `provinces[].field`) ya da `cell` (değer `world[field][i]`). |
 | `field` | Okunacak alan; noktalı yol olabilir (`cover_pct.forest`). |
-| `kind` | `sequential` ya da `category` (kategori: bölge rengi). |
+| `kind` | `sequential`, `diverging` (0 ortada, simetrik alan) ya da `category` (kategori: bölge rengi). |
+| `time` | Varsa lens zaman makinesini destekler: `population`, `density`, `pop_change`, `gdp_try_mn`, `gdp_pc_eur` (`timeseries.json`). |
+| `time_domain` | `year`: renk alanı yalnız seçili yıldan (nominal TL); yoksa tüm yıllardan (yıllar karşılaştırılabilir). |
 | `scale` | `linear`, `log`, `sqrt`. |
-| `unit`, `format` | Gösterim: `int`, `usd`. |
+| `unit`, `format` | Gösterim: `int`, `eur`, `usd`, `try_mn`, `pct` (işaretli yüzde). |
 | `ramp` | Renk rampası adı (`app/js/ui/lenses.js`). |
 
 ## sources.json

@@ -44,13 +44,14 @@ export function renderLegend(lens, ctx) {
     el.hidden = false;
     return;
   }
-  const { lo, hi } = lensDomain(lens, ctx.world, ctx.provinces);
+  const { lo, hi } = ctx.domainFor?.(lens) || lensDomain(lens, ctx.world, ctx.provinces);
   const stops = RAMPS[lens.ramp] || RAMPS.people;
   const grad = Array.from({ length: 11 }, (_, k) => css(ramp(stops, k / 10))).join(",");
-  el.innerHTML = `<div class="lg-title">${esc(lens.name)} <span class="muted">${esc(lens.unit || "")}</span></div>
+  const year = ctx.yearFor?.(lens);
+  el.innerHTML = `<div class="lg-title">${esc(lens.name)} <span class="muted">${esc(lens.format === "pct" ? "" : lens.unit || "")}</span>${year ? `<span class="lg-year">${year}</span>` : ""}</div>
     <div class="lg-ramp" style="background:linear-gradient(90deg,${grad})"></div>
     <div class="lg-ticks"><span>${esc(fmt.lensValue({ ...lens, unit: "" }, lo))}</span>
-      <span class="muted">${lens.scale === "log" ? "log ölçek" : lens.scale === "sqrt" ? "karekök ölçek" : ""}</span>
+      <span class="muted">${lens.kind === "diverging" ? "0" : lens.scale === "log" ? "log ölçek" : lens.scale === "sqrt" ? "karekök ölçek" : ""}${lens.time_domain === "year" ? " · yıl içi ölçek" : ""}</span>
       <span>${esc(fmt.lensValue({ ...lens, unit: "" }, hi))}</span></div>
     <p class="lg-desc">${esc(lens.description)}</p>`;
   el.hidden = false;

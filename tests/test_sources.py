@@ -71,3 +71,22 @@ def test_eurostat_series_rejects_multi_valued_dims():
           "value": {}}
     with pytest.raises(ValueError):
         series_by_geo(js)
+
+
+def test_timeseries_json_aligns_years_and_provinces():
+    from turkciv.pipeline.catalog import timeseries_json
+
+    provinces = [{"plate": "01"}, {"plate": "02"}]
+    stats = {
+        "population": {"01": {2007: 10.0, 2008: 11.0, 2009: 12.0}, "02": {2008: 5.0, 2009: 6.0}},
+        "gdp_try_mn": {"01": {2020: 1.04, 2021: 2.0}, "02": {2020: 3.0, 2021: 4.0}},
+        "gdp_eur_mn": {"01": {2021: 1.0}, "02": {2021: 2.0}},
+        "gdp_pc_eur": {"01": {2021: 100.0}, "02": {2021: 200.0}},
+        "national": {"population": {2008: 16.0, 2009: 18.0}, "gdp_try_mn": {2020: 4.0, 2021: 6.0},
+                     "gdp_eur_mn": {2021: 3.0}, "gdp_pc_eur": {2021: 150.0}},
+    }
+    ts = timeseries_json(provinces, stats)
+    assert ts["population"]["years"] == [2008, 2009]  # yalnız tüm illerde olan yıllar
+    assert ts["population"]["values"] == [[11, 12], [5, 6]]
+    assert ts["gdp_try_mn"]["values"][0] == [1.0, 2.0]
+    assert ts["population"]["national"] == [16, 18]

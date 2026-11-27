@@ -3,9 +3,10 @@
 import * as fmt from "../format.js";
 import { coverShares, terrainShares } from "../metrics.js";
 import { $, esc } from "./dom.js";
+import { sparkline } from "./spark.js";
 
 export function openProvincePanel(p, ctx) {
-  const { nation, world, onClose, onAlmanac, onCompare, onCard, onLink } = ctx;
+  const { nation, world, onClose, onAlmanac, onCompare, onCard, onLink, series, year } = ctx;
   const region = nation.regions.find((r) => r.id === p.region);
   const rank = (k) => `<span class="rank" title="81 il içinde sıra">${p.ranks[k]}.</span>`;
   const gdpShare = p.gdp_try_mn / nation.gdp_try_mn;
@@ -39,6 +40,9 @@ export function openProvincePanel(p, ctx) {
         <div><dt>⛰️ Rakım</dt><dd>ort. ${p.elev_mean != null ? fmt.m(p.elev_mean) : "—"}
           <span class="muted" title="~1 km'lik rakım örneklerinin en yükseği; gerçek zirve daha yüksektir">en yüksek ≈ ${p.elev_max != null ? fmt.m(p.elev_max) : "—"}</span></dd></div>
       </dl>
+      ${series ? `<h3>Zaman içinde</h3>
+        ${series.population ? sparkline(series.population, { label: "👥 Nüfus", fmt: fmt.compact, mark: year }) : ""}
+        ${series.gdp_pc_eur ? sparkline(series.gdp_pc_eur, { label: "💶 Kişi başı GSYH (€)", fmt: fmt.eur, mark: year, color: "#7fc4b4" }) : ""}` : ""}
       <h3>Arazi örtüsü</h3>
       <div class="terrain-bar" role="img" aria-label="Arazi örtüsü">
         ${cover.map((c) => `<span style="flex:${c.share};background:${c.color}" title="${esc(c.name)} ${fmt.pct(c.share)}"></span>`).join("")}
