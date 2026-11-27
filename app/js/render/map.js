@@ -1,8 +1,8 @@
 // Harita çizici: altıgenler, arazi simgeleri, kıyılar, sınırlar, vurgular, deniz ve göl adları.
 
 import { hexPath } from "../hex.js";
-import { drawHills, drawMountain } from "./glyphs.js";
-import { OCEAN_BG, SNOW_LINE } from "./palette.js";
+import { drawHills, drawMountain, drawTrees } from "./glyphs.js";
+import { LENS_BG, OCEAN_BG, SNOW_LINE } from "./palette.js";
 
 const SEA_LABELS = [
   { name: "KARADENİZ", lon: 34.6, lat: 42.25, size: 1.0 },
@@ -21,13 +21,14 @@ export class MapRenderer {
     this.lakeLabels = lakeLabelPositions(grid, world);
     this.mountainKey = world.tables.terrain.findIndex((t) => t.key === "mountain");
     this.hillsKey = world.tables.terrain.findIndex((t) => t.key === "hills");
+    this.forest = world.cover_pct?.forest || null;
   }
 
   draw(ctx, cam, dpr, st) {
     const { grid, world } = this;
     const s = cam.scale, R = grid.radius, rpx = R * s;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = OCEAN_BG;
+    ctx.fillStyle = st.terrainView ? OCEAN_BG : LENS_BG;
     ctx.fillRect(0, 0, cam.w, cam.h);
 
     const [x0, y0] = cam.toWorld(0, 0);
@@ -68,7 +69,9 @@ export class MapRenderer {
         const i = r * grid.cols + c;
         if (world.water[i] !== 0) continue;
         const t = world.terrain[i];
+        const forest = this.forest ? this.forest[i] / 100 : 0;
         if (t === this.mountainKey) drawMountain(ctx, grid.cx[i], grid.cy[i], R, i, world.elev_max[i] >= SNOW_LINE);
+        else if (forest >= 0.5 && rpx > 9) drawTrees(ctx, grid.cx[i], grid.cy[i], R, i, forest);
         else if (t === this.hillsKey && rpx > 11) drawHills(ctx, grid.cx[i], grid.cy[i], R, i);
       }
     }

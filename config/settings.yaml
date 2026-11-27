@@ -21,6 +21,21 @@ elevation:
   # AWS Terrain Tiles (Terrarium) yakınlaştırma seviyesi. 7: ~0,95 km piksel, altıgen başına ~140 örnek.
   zoom: 7
 
+landcover:
+  # ESA WorldCover önizleme katmanı: kenarı bu pikseli geçmeyen en büyük katman (3° karo için 562 px ≈ 590 m).
+  overview_max_px: 600
+  # Sıra world.cover indeksidir. Renkler arazi görünümünde altıgen rengini oranlara göre karıştırır.
+  classes:
+    - { key: forest, name: Orman, color: "#456f37" }
+    - { key: shrub, name: Çalılık / maki, color: "#9b9a5e" }
+    - { key: grass, name: Otlak / mera, color: "#98b562" }
+    - { key: crop, name: Tarım arazisi, color: "#cdbb6a" }
+    - { key: built, name: Yerleşim, color: "#a0928a" }
+    - { key: bare, name: Çıplak / seyrek bitki, color: "#c4b394" }
+    - { key: snow, name: Kar / buzul, color: "#efefea" }
+    - { key: wetland, name: Sulak alan, color: "#5f8f7a" }
+    - { key: moss, name: Yosun / liken, color: "#aaa58b" }
+
 terrain:
   # Altıgenin kara sayılması için kara (rakım > 0) örneklerinin oranı.
   land_fraction: 0.5

@@ -10,10 +10,11 @@ from turkciv.geo.projection import make_projection
 from turkciv.http import Fetcher
 from turkciv.names import NameIndex
 from turkciv.pipeline.catalog import lenses_json, nation_json, sources_json
+from turkciv.pipeline.cover import build_cover
 from turkciv.pipeline.provinces import build_provinces
 from turkciv.pipeline.world import build_world, make_frame, world_json
 from turkciv.settings import Settings
-from turkciv.sources import geoboundaries, natural_earth, terrain_tiles, tuik, wikidata
+from turkciv.sources import geoboundaries, natural_earth, terrain_tiles, tuik, wikidata, worldcover
 
 
 def write_json(path: Path, data) -> int:
@@ -49,8 +50,12 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
     step("Rakım karoları (AWS Terrain Tiles)")
     mosaic = terrain_tiles.load_mosaic(fetcher, catalog, frame.lonlat_envelope(), cfg["elevation"]["zoom"])
 
+    step("Arazi örtüsü (ESA WorldCover)")
+    cover_mosaic = worldcover.load_mosaic(fetcher, catalog, frame.lonlat_envelope(), cfg["landcover"]["overview_max_px"])
+
     step("Dünya katmanları")
     layers = build_world(frame, cfg, geo, lakes, mosaic)
+    layers.update(build_cover(frame, cfg, layers, cover_mosaic))
     step("İller")
     provinces = build_provinces(frame, cfg, geo, capitals, population, gdp, layers)
     world = world_json(frame, cfg, layers)

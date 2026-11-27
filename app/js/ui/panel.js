@@ -1,7 +1,7 @@
 // İl paneli: seçili ilin "şehir ekranı".
 
 import * as fmt from "../format.js";
-import { terrainShares } from "../metrics.js";
+import { coverShares, terrainShares } from "../metrics.js";
 import { $, esc } from "./dom.js";
 
 export function openProvincePanel(p, ctx) {
@@ -10,6 +10,7 @@ export function openProvincePanel(p, ctx) {
   const rank = (k) => `<span class="rank" title="81 il içinde sıra">${p.ranks[k]}.</span>`;
   const gdpShare = p.gdp_try_mn / nation.gdp_try_mn;
   const terrain = terrainShares(p, world);
+  const cover = coverShares(p, world);
 
   const el = $("#panel");
   el.innerHTML = `
@@ -38,6 +39,14 @@ export function openProvincePanel(p, ctx) {
         <div><dt>⛰️ Rakım</dt><dd>ort. ${p.elev_mean != null ? fmt.m(p.elev_mean) : "—"}
           <span class="muted" title="~1 km'lik rakım örneklerinin en yükseği; gerçek zirve daha yüksektir">en yüksek ≈ ${p.elev_max != null ? fmt.m(p.elev_max) : "—"}</span></dd></div>
       </dl>
+      <h3>Arazi örtüsü</h3>
+      <div class="terrain-bar" role="img" aria-label="Arazi örtüsü">
+        ${cover.map((c) => `<span style="flex:${c.share};background:${c.color}" title="${esc(c.name)} ${fmt.pct(c.share)}"></span>`).join("")}
+      </div>
+      <ul class="terrain-legend">
+        ${cover.slice(0, 6).map((c) => `<li><i style="background:${c.color}"></i>${esc(c.name)} <b>${fmt.pct(c.share)}</b></li>`).join("")}
+      </ul>
+      <p class="muted small">Orman payında 81 il içinde ${p.ranks.forest_pct}., tarım arazisinde ${p.ranks.crop_pct}.</p>
       <h3>Yer şekli</h3>
       <div class="terrain-bar" role="img" aria-label="Arazi bileşimi">
         ${terrain.map((t) => `<span style="flex:${t.share};background:${t.color}" title="${esc(t.name)} ${fmt.pct(t.share)}"></span>`).join("")}
@@ -49,7 +58,7 @@ export function openProvincePanel(p, ctx) {
       <div class="planned">
         ${nation.planned_yields.map((y) => `<span class="chip" title="${esc(y.note)}">${y.emoji} ${esc(y.label)}</span>`).join("")}
       </div>
-      <p class="pn-foot">${p.cells} altıgen · Kaynak: TÜİK (ADNKS ${p.population_year}, il GSYH), geoBoundaries, AWS Terrain Tiles, Wikidata.
+      <p class="pn-foot">${p.cells} altıgen · Kaynak: TÜİK (ADNKS ${p.population_year}, il GSYH), geoBoundaries, AWS Terrain Tiles, ESA WorldCover, Wikidata.
         <button class="link" data-almanac>Almanak'ta ayrıntılar</button></p>
     </div>`;
   el.hidden = false;

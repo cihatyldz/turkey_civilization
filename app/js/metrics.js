@@ -8,8 +8,17 @@ export const METRICS = [
   { key: "density", label: "Yoğunluk", emoji: "🏙️", get: (p) => p.density, fmt: (v) => `${fmt.int(v)} kişi/km²`, rank: "density" },
   { key: "gdp", label: "GSYH", emoji: "💰", get: (p) => p.gdp_try_mn, fmt: fmt.tryMn, rank: "gdp_try_mn" },
   { key: "gdp_pc", label: "Kişi başı GSYH", emoji: "💵", get: (p) => p.gdp_pc_usd, fmt: fmt.usd, rank: "gdp_pc_usd" },
+  { key: "forest", label: "Orman", emoji: "🌲", get: (p) => p.forest_pct, fmt: (v) => `%${fmt.int(v)}`, rank: "forest_pct" },
+  { key: "crop", label: "Tarım arazisi", emoji: "🌾", get: (p) => p.crop_pct, fmt: (v) => `%${fmt.int(v)}`, rank: "crop_pct" },
   { key: "elev", label: "Ortalama rakım", emoji: "⛰️", get: (p) => p.elev_mean, fmt: fmt.m },
 ];
+
+export function coverShares(p, world) {
+  return (world.tables.cover || [])
+    .map((c) => ({ key: c.key, name: c.name, share: p.cover_share?.[c.key] || 0, color: c.color }))
+    .filter((c) => c.share >= 0.005)
+    .sort((a, b) => b.share - a.share);
+}
 
 export const TERRAIN_COLORS = { mountain: "#8c806f", hills: "#a19a5f", plateau: "#c4ad6e", plain: "#8fae5a" };
 

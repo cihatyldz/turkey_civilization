@@ -17,7 +17,10 @@ export function openAlmanac(ctx, page = "yields") {
       (ortalama, en yüksek ve standart sapma) kurallarla çıkar; sırayla denenir, ilk tutan kazanır:</p>
       <ul>${world.tables.terrain.map((t) => `<li><b>${esc(t.name)}</b>: ${esc(t.rule)}</li>`).join("")}</ul>
       ${Object.entries(world.tables.notes).map(([k, v]) => `<p><b>${esc(k)}</b>: ${esc(v)}</p>`).join("")}
-      <p class="muted">Bitki örtüsü (orman, tarla) henüz yok: ESA WorldCover ile eklenecek.</p>`],
+      <h4>Arazi örtüsü</h4>
+      <p>ESA WorldCover 2021 haritasının (~590 m önizleme katmanı) altıgene düşen örneklerinden her sınıfın payı hesaplanır;
+      arazi görünümündeki renk bu sınıf renklerinin oranlara göre karışımıdır. Yüksek platolardaki otlaklar bozkır tonuyla çizilir.</p>
+      <ul>${(world.tables.cover || []).map((c) => `<li><i class="sw" style="background:${c.color}"></i> ${esc(c.name)}</li>`).join("")}</ul>`],
     sources: ["Kaynaklar", () => sources.map((s) => `
       <div class="src">
         <h4><a href="${esc(s.homepage)}" target="_blank" rel="noopener">${esc(s.title)}</a></h4>

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass
 
 import numpy as np
@@ -116,6 +117,25 @@ def classify_terrain(classes: list[dict], mean: np.ndarray, relief: np.ndarray, 
     return terrain
 
 
+def fill_enclaves(grid: HexGrid, owner: np.ndarray, water: np.ndarray, rounds: int = 3) -> int:
+    """İl poligonlarının dışında kalan ama Türkiye altıgenleriyle çevrili kara/göl altıgenlerini (Boğaz, körfez
+    kıyıları; OSM il sınırları suyu dışarıda bırakır) en çok komşusu olan ile atar. Atanan altıgen sayısını döndürür."""
+    filled = 0
+    for _ in range(rounds):
+        changed = []
+        for i in np.flatnonzero((owner < 0) & (water != WATER_SEA)):
+            nb = [n for n in grid.neighbors(int(i)) if n >= 0 and water[n] != WATER_SEA]
+            tr = [int(owner[n]) for n in nb if owner[n] >= 0]
+            if len(tr) >= 3 and len(tr) >= 0.75 * len(nb):
+                changed.append((i, Counter(tr).most_common(1)[0][0]))
+        for i, o in changed:
+            owner[i] = o
+        filled += len(changed)
+        if not changed:
+            break
+    return filled
+
+
 def build_world(frame: Frame, cfg: dict, provinces: list[dict], lakes: list[dict], mosaic: ElevationMosaic) -> dict:
     tcfg = cfg["terrain"]
     owner = assign_owner(frame, provinces)
@@ -125,6 +145,7 @@ def build_world(frame: Frame, cfg: dict, provinces: list[dict], lakes: list[dict
     is_land = (st["land_frac"] >= tcfg["land_fraction"]) | ((owner >= 0) & (st["land_frac"] >= tcfg["land_fraction_in_province"]))
     water = np.where(lake >= 0, WATER_LAKE, np.where(is_land, WATER_LAND, WATER_SEA)).astype(np.int32)
     owner = np.where(water == WATER_SEA, -1, owner)
+    fill_enclaves(frame.grid, owner, water)
     lake = np.where(water == WATER_LAKE, lake, -1)
 
     terrain = classify_terrain(tcfg["classes"], st["mean_land"], st["relief"], st["max_land"])
@@ -155,7 +176,7 @@ def world_json(frame: Frame, cfg: dict, layers: dict) -> dict:
         "grid": frame.grid.to_json(),
         "projection": {**cfg["projection"], "origin_km": [round(frame.ox, 3), round(frame.oy, 3)]},
         "bbox": cfg["map"]["bbox"],
-        **{k: v.tolist() if isinstance(v, np.ndarray) else v for k, v in layers.items()},
+        **{k: _plain(v) for k, v in layers.items()},
         "tables": {
             "water": [
                 {"id": WATER_LAND, "key": "land", "name": "Kara"},
@@ -163,11 +184,22 @@ def world_json(frame: Frame, cfg: dict, layers: dict) -> dict:
                 {"id": WATER_LAKE, "key": "lake", "name": "Göl"},
             ],
             "terrain": [{"id": i, "key": c["key"], "name": c["name"], "rule": c["rule"]} for i, c in enumerate(classes)],
+            "cover": [{"id": i, **c} for i, c in enumerate(cfg["landcover"]["classes"])],
             "notes": {
                 "elev": "Altıgene düşen Terrarium örneklerinin (~1 km) ortalaması; karada yalnız kara örnekleri, denizde derinlik.",
                 "relief": "Altıgen içindeki kara rakımlarının standart sapması (m).",
                 "water": "Kara örneği oranı eşiğin altındaysa deniz; merkezi Natural Earth gölü içindeyse göl.",
                 "owner": "Altıgen merkezinin düştüğü il (geoBoundaries); denizde -1.",
+                "cover": "Altıgene düşen ESA WorldCover örneklerinin (~590 m) baskın sınıfı; cover_pct sınıf yüzdeleri (su hariç).",
             },
         },
     }
+
+
+def _plain(v):
+    """numpy dizilerini (iç içe sözlüklerde de) JSON'a uygun listelere çevirir."""
+    if isinstance(v, np.ndarray):
+        return v.tolist()
+    if isinstance(v, dict):
+        return {k: _plain(x) for k, x in v.items()}
+    return v

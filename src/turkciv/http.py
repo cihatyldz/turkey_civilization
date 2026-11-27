@@ -30,7 +30,7 @@ class Fetcher:
             tmp = path.with_suffix(path.suffix + ".part")
             tmp.write_bytes(resp.content)
             tmp.replace(path)
-        self._record(source_id, path, url, params, note)
+        self.record(source_id, path, url, params, note)
         return path
 
     def _request(self, url: str, params: dict | None, headers: dict | None) -> requests.Response:
@@ -47,7 +47,8 @@ class Fetcher:
                 time.sleep(2 ** attempt)
         raise RuntimeError(f"İndirilemedi: {url} ({last})")
 
-    def _record(self, source_id: str, path: Path, url: str, params: dict | None, note: dict | None) -> None:
+    def record(self, source_id: str, path: Path, url: str, params: dict | None = None, note: dict | None = None) -> None:
+        """Önbellekteki bir dosyayı kaynak künyesine ekler (kendi indirme yolunu kullanan kaynaklar için de)."""
         data = path.read_bytes()
         retrieved = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc).strftime("%Y-%m-%d")
         entry = {

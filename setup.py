@@ -14,6 +14,7 @@ setup(
         "Pillow>=10.0",
         "PyYAML>=6.0",
         "requests>=2.31",
+        "tifffile>=2024.1",
     ],
     extras_require={"dev": ["pytest>=8.0"]},
     entry_points={"console_scripts": ["turkciv=turkciv.cli:main"]},
