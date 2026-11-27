@@ -1,0 +1,5 @@
+# UNESCO Dünya Mirası kimliği (P757) olan Türkiye kayıtlarının Türkçe adları (UNESCO listesindeki İngilizce adların yerine).
+SELECT ?item ?whs ?itemLabel WHERE {
+  ?item wdt:P757 ?whs ; wdt:P17 wd:Q43 .
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "tr,en". }
+}

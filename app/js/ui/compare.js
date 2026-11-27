@@ -1,7 +1,8 @@
-// İl düellosu: iki ili yan yana karşılaştıran panel.
+// İl karşılaştırma: iki ili yan yana gösteren panel.
 
 import { METRICS, TERRAIN_COLORS, terrainShares } from "../metrics.js";
 import { $, esc } from "./dom.js";
+import { radarSvg } from "./radar.js";
 
 export function openDuelPanel(a, b, ctx) {
   const { nation, world, onClose, onSwap, onCard, onLink } = ctx;
@@ -12,7 +13,7 @@ export function openDuelPanel(a, b, ctx) {
       <div class="duel-name">${esc(p.name)}</div>
       <div class="pn-sub">${esc(p.regionName)}</div>
     </div>`;
-  const rows = METRICS.map((m) => {
+  const rows = METRICS.filter((m) => m.get(a) != null && m.get(b) != null).map((m) => {
     const va = m.get(a), vb = m.get(b);
     const share = va + vb > 0 ? va / (va + vb) : 0.5;
     const win = va === vb ? 0 : va > vb ? -1 : 1;
@@ -43,6 +44,8 @@ export function openDuelPanel(a, b, ctx) {
         <button class="btn" data-card>🖼️ Kart indir</button>
         <button class="btn" data-link>🔗 Bağlantı</button>
       </div>
+      <h3>Profil</h3>
+      ${radarSvg(a, b, color(a), color(b) === color(a) ? "#bfe3ff" : color(b))}
       ${rows}
       <h3>Yer şekli</h3>
       <div class="duel-terrain"><span>${esc(a.name)}</span>${terrain(a)}<span>${esc(b.name)}</span>${terrain(b)}</div>

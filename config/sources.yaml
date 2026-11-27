@@ -38,6 +38,14 @@ natural_earth_lakes:
   url: https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_lakes.geojson
 
 
+tuik_sdmx:
+  title: TÜİK Veri Portalı SDMX servisi
+  publisher: Türkiye İstatistik Kurumu
+  homepage: https://veriportali.tuik.gov.tr/
+  license: TÜİK veri kullanım koşulları · kaynak gösterilerek
+  vintage: ADNKS (2007–son yıl), Bölgesel GSYH ve sektörler, İnsani Gelişme Endeksi, müze, ölüm, motorlu kara taşıtları
+  used_for: [İl nüfusu, İl GSYH ve sektörel katma değer, İnsani gelişme, Müze ve ziyaretçi, Bebek ölüm hızı, Araç sahipliği]
+
 eurostat_population:
   title: Bölgesel nüfus, NUTS 3 (demo_r_pjanaggr3)
   publisher: TÜİK Adrese Dayalı Nüfus Kayıt Sistemi · Eurostat
@@ -89,6 +97,33 @@ gem_faults:
   vintage: harmonize sürüm (GitHub master)
   used_for: [Diri fay çizgileri, Diri faya uzaklık lensi]
   url: https://raw.githubusercontent.com/GEMScienceTools/gem-global-active-faults/master/geojson/gem_active_faults_harmonized.geojson
+
+unesco_whc:
+  title: UNESCO Dünya Mirası Listesi
+  publisher: UNESCO Dünya Mirası Merkezi
+  homepage: https://whc.unesco.org/en/list/
+  license: UNESCO veri kullanım koşulları · kaynak gösterilerek
+  vintage: Güncel liste (XML)
+  used_for: [UNESCO Dünya Mirası simgeleri]
+  url: https://whc.unesco.org/en/list/xml/
+
+wikidata_culture:
+  title: Wikidata, antik kentler, müzeler, üniversiteler, tarihî ibadet yerleri
+  publisher: Wikimedia Foundation
+  homepage: https://www.wikidata.org/
+  license: CC0
+  vintage: derleme tarihindeki canlı sorgu (koordinatı olan kayıtlar; kapsam eksik olabilir)
+  used_for: [Antik kent, müze, üniversite ve ibadet yeri simgeleri, Bilim ve İnanç göstergeleri]
+  endpoint: https://query.wikidata.org/sparql
+
+nasa_power:
+  title: NASA POWER aylık iklim normalleri
+  publisher: NASA Langley Research Center (MERRA-2 yeniden analizi)
+  homepage: https://power.larc.nasa.gov/
+  license: Kısıtlamasız kullanım, kaynak gösterilerek (NASA POWER)
+  vintage: 1991–2020 klimatolojisi, il merkezinin ~50 km'lik ızgara hücresi
+  used_for: [Sıcaklık, Yağış, Ocak/Temmuz sıcaklığı, Don günü, İklim grafiği]
+  endpoint: https://power.larc.nasa.gov/api/temporal/climatology/point
 
 wikidata_provinces:
   title: Wikidata, Türkiye illeri ve il merkezleri

@@ -42,6 +42,15 @@ export function lensText(lens, p) {
   return fmt.lensValue(lens, p[lens.field]);
 }
 
+export function showMarkerTooltip(sx, sy, { item, layer }) {
+  const el = tip();
+  const prov = item.pn ? ` <span class="muted">${esc(item.pn)}</span>` : "";
+  el.innerHTML = `<div class="tt-title">${item.e || layer.emoji} ${esc(item.n)}${prov}</div>
+    <div class="muted">${esc(layer.name)}</div>${item.d ? `<div>${esc(item.d)}</div>` : ""}`;
+  el.hidden = false;
+  place(el, sx, sy);
+}
+
 export function hideTooltip() {
   tip().hidden = true;
 }

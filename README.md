@@ -19,8 +19,8 @@ aynı fikri Türkiye verisiyle, kendi kodumuzla ve usaciv'de olmayan katmanlarla
 - 14 lens: bölgeler, nüfus, yoğunluk, nüfus değişimi, GSYH, kişi başı GSYH, orman, tarım, yapılaşma, deprem, diri fay, rakım, engebe…
 - **Zaman makinesi:** nüfus 2007–2024, GSYH 2004–2024; yıl kaydırıcısı ve oynatma
 - **Para birimi:** GSYH'yi TL, dolar, euro ya da gram altın cinsinden (TCMB EVDS yıllık ortalama kurları)
-- **İl düellosu** ve paylaşılabilir **PNG il kartı**; deprem katmanında büyük depremler ve diri faylar
-- Arama, kaynak künyesini gösteren Almanak, paylaşılabilir bağlantı (`#il=06&vs=34&lens=gdp_pc&yil=2015&para=usd`)
+- **İl karşılaştırma** ve paylaşılabilir **PNG il kartı**; deprem katmanında büyük depremler ve diri faylar
+- Arama, kaynakları ve yöntemi anlatan Rehber, paylaşılabilir bağlantı (`#il=06&vs=34&katman=gdp_pc&yil=2015&para=usd`)
 
 ![Deprem lensi: 1900'den beri deprem enerjisi, diri faylar ve büyük depremler](docs/img/deprem.png)
 
@@ -34,7 +34,7 @@ python -m venv .venv
 pip install -e ".[dev]"
 
 turkciv serve          # http://localhost:8000: app/data hazır geldiği için hemen çalışır
-turkciv build          # veriyi kaynaklardan yeniden üretir (ağ erişimi gerekir; altın serisi için .env'de TURKCIV_EVDS_KEY)
+turkciv build          # veriyi kaynaklardan yeniden üretir (ağ erişimi; .env'de TURKCIV_TUIK_KEY ve TURKCIV_EVDS_KEY önerilir)
 python -m pytest       # testler
 ```
 
@@ -70,8 +70,9 @@ Branch düzeni ve katkı kuralları: [docs/BRANCHING.md](docs/BRANCHING.md).
 | İl sınırları | [geoBoundaries](https://www.geoboundaries.org/) gbOpen TUR ADM1 (OpenStreetMap kaynaklı) | CC BY-SA 2.0 / © OpenStreetMap katkıcıları |
 | Rakım | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen Terrarium; SRTM, ETOPO1 vd.) | Kaynak başına atıf ([liste](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)) |
 | Göller | [Natural Earth](https://www.naturalearthdata.com/) 1:10m lakes | Kamu malı |
-| Nüfus (2007–2024) | TÜİK ADNKS, [Eurostat demo_r_pjanaggr3](https://ec.europa.eu/eurostat/databrowser/view/demo_r_pjanaggr3/default/table) (NUTS 3) üzerinden | Eurostat yeniden kullanım politikası (kaynak gösterilerek) |
-| İl GSYH (2004–2024) | TÜİK Bölgesel Hesaplar, [Eurostat nama_10r_3gdp](https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gdp/default/table) üzerinden | Eurostat yeniden kullanım politikası (kaynak gösterilerek) |
+| Nüfus, il GSYH ve sektörler, insani gelişme, müze, bebek ölümü, araçlar | [TÜİK Veri Portalı SDMX](https://veriportali.tuik.gov.tr/) (API anahtarı gerekir; nüfus 2007–2025) | Kaynak gösterilerek |
+| Nüfus (yedek, anahtar yoksa) | TÜİK ADNKS, [Eurostat demo_r_pjanaggr3](https://ec.europa.eu/eurostat/databrowser/view/demo_r_pjanaggr3/default/table) (NUTS 3) üzerinden | Eurostat yeniden kullanım politikası (kaynak gösterilerek) |
+| İl GSYH (yedek) | TÜİK Bölgesel Hesaplar, [Eurostat nama_10r_3gdp](https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gdp/default/table) üzerinden | Eurostat yeniden kullanım politikası (kaynak gösterilerek) |
 | Arazi örtüsü | [ESA WorldCover 10 m 2021 v200](https://esa-worldcover.org/) (AWS Open Data, COG önizleme katmanı) | CC BY 4.0 · © ESA WorldCover project 2021 |
 | Depremler | [USGS ComCat](https://earthquake.usgs.gov/data/comcat/) (1900+, M≥4,5) | Kamu malı |
 | Diri faylar | [GEM Global Active Faults](https://github.com/GEMScienceTools/gem-global-active-faults) (EMME) | CC BY-SA 4.0 |
@@ -79,4 +80,4 @@ Branch düzeni ve katkı kuralları: [docs/BRANCHING.md](docs/BRANCHING.md).
 | İl merkezi koordinatları | [Wikidata](https://www.wikidata.org/) | CC0 |
 
 Tüm kaynakların ayrıntısı (URL, indirme tarihi, SHA-256) derleme sırasında `app/data/sources.json`'a yazılır ve sitedeki
-**Almanak** penceresinde görünür.
+**Rehber** penceresinde görünür.

@@ -91,7 +91,7 @@ export class MapRenderer {
     strokeSegments(ctx, this.edges.national, "#d6b25e", Math.max(1, rpx * 0.09) * px);
 
     // 6) seçili il ve fare altındaki hücre
-    // seçili il altın, düellodaki ikinci il açık mavi parıltıyla
+    // seçili il altın, karşılaştırmadaki ikinci il açık mavi parıltıyla
     for (const [o, glow] of [[st.selected, "255,244,214"], [st.compare ?? -1, "200,232,255"]]) {
       if (o < 0) continue;
       const b = this.edges.bands[o];

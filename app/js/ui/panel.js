@@ -3,10 +3,10 @@
 import * as fmt from "../format.js";
 import { coverShares, terrainShares } from "../metrics.js";
 import { $, esc } from "./dom.js";
-import { sparkline } from "./spark.js";
+import { climograph, sparkline } from "./spark.js";
 
 export function openProvincePanel(p, ctx) {
-  const { nation, world, onClose, onAlmanac, onCompare, onCard, onLink, series, year, money } = ctx;
+  const { nation, world, onClose, onGuide, onCompare, onCard, onLink, series, year, money, badges = [], symbols = [] } = ctx;
   const gdpMain = money ? money.total(money.convert(p.gdp_try_mn, p.gdp_year)) : fmt.tryMn(p.gdp_try_mn);
   const pcMain = money ? money.perCapita(money.convert(p.gdp_pc_try, p.gdp_pc_year)) : `${fmt.int(p.gdp_pc_try)} ₺`;
   const gdpOther = money ? money.others(p.gdp_try_mn, p.gdp_year, "total") : [];
@@ -34,6 +34,7 @@ export function openProvincePanel(p, ctx) {
       <button class="icon-btn" data-close aria-label="Paneli kapat">✕</button>
     </header>
     <div class="pn-body">
+      ${badges.length ? `<div class="badges">${badges.map((b) => `<span class="badge">${b.emoji} ${esc(b.text)}</span>`).join("")}</div>` : ""}
       <div class="pn-actions">
         <button class="btn" data-compare title="Başka bir ille yan yana karşılaştır">⚔️ Karşılaştır</button>
         <button class="btn" data-card title="Paylaşılabilir PNG kart indir">🖼️ Kart</button>
@@ -52,9 +53,48 @@ export function openProvincePanel(p, ctx) {
         <div><dt>⛰️ Rakım</dt><dd>ort. ${p.elev_mean != null ? fmt.m(p.elev_mean) : "—"}
           <span class="muted" title="~1 km'lik rakım örneklerinin en yükseği; gerçek zirve daha yüksektir">en yüksek ≈ ${p.elev_max != null ? fmt.m(p.elev_max) : "—"}</span></dd></div>
       </dl>
+      ${p.agri_share != null ? `<h3>Ekonomik yapı <small class="muted">${p.gdp_year}</small></h3>
+        <div class="terrain-bar" role="img" aria-label="Katma değerin sektörlere dağılımı">
+          <span style="flex:${p.agri_share};background:#9fcf6a" title="Tarım %${fmt.int(p.agri_share * 100)}"></span>
+          <span style="flex:${p.ind_share};background:#d9a066" title="Sanayi ve inşaat %${fmt.int(p.ind_share * 100)}"></span>
+          <span style="flex:${p.serv_share};background:#7fa7d9" title="Hizmetler %${fmt.int(p.serv_share * 100)}"></span>
+        </div>
+        <ul class="terrain-legend">
+          <li><i style="background:#9fcf6a"></i>🌾 Tarım <b>${fmt.pct(p.agri_share)}</b></li>
+          <li><i style="background:#d9a066"></i>⚙️ Sanayi + inşaat <b>${fmt.pct(p.ind_share)}</b></li>
+          <li><i style="background:#7fa7d9"></i>🛎️ Hizmetler <b>${fmt.pct(p.serv_share)}</b></li>
+        </ul>
+        <p class="muted small">Tarım katma değeri ${esc(money ? money.total(money.convert(p.gva_agri_try_mn, p.gdp_year)) : fmt.tryMn(p.gva_agri_try_mn))} (${p.ranks.gva_agri_try_mn}.),
+          sanayi ${esc(money ? money.total(money.convert(p.gva_ind_try_mn, p.gdp_year)) : fmt.tryMn(p.gva_ind_try_mn))} (${p.ranks.gva_ind_try_mn}.)</p>` : ""}
+      ${p.hdi != null ? `<h3>Toplum ve kültür</h3>
+        <dl class="stats">
+          <div><dt>🎓 İnsani gelişme <small>${p.hdi_year}</small></dt><dd>${p.hdi.toLocaleString("tr-TR", { minimumFractionDigits: 3 })} ${rank("hdi")}
+            <span class="muted">eğitim ${p.hdi_edu.toLocaleString("tr-TR")} · gelir ${p.hdi_income.toLocaleString("tr-TR")} · yaşam ${p.hdi_life.toLocaleString("tr-TR")}</span></dd></div>
+          ${p.infant_mortality != null ? `<div><dt>🍼 Bebek ölümü <small>${p.infant_year}</small></dt><dd>‰${p.infant_mortality.toLocaleString("tr-TR")} ${rank("infant_mortality")}
+            <span class="muted">bin canlı doğumda; sıra yüksekten düşüğe</span></dd></div>` : ""}
+          ${p.universities != null ? `<div><dt>🔬 Bilim</dt><dd>${fmt.int(p.universities)} üniversite ${rank("universities")}
+            <span class="muted">Wikidata kayıtları</span></dd></div>
+          <div><dt>🕌 İnanç</dt><dd>${fmt.int(p.historic_worship)} tarihî ibadet yeri ${rank("historic_worship")}
+            <span class="muted">1900 öncesi; UNESCO ${fmt.int(p.unesco)} · antik kent ${fmt.int(p.ancient_cities)}</span></dd></div>` : ""}
+          <div><dt>🎭 Müze <small>${p.museum_year}</small></dt><dd>${fmt.int(p.museums)} müze ${rank("museums")}
+            <span class="muted">${fmt.int(p.museum_visitors)} ziyaretçi (${p.ranks.museum_visitors}.)</span></dd></div>
+          ${p.vehicles_per_1000 != null ? `<div><dt>🚗 Araç sahipliği</dt><dd>${fmt.int(p.vehicles_per_1000)} / 1000 kişi ${rank("vehicles_per_1000")}
+            <span class="muted">otomobil ${fmt.int(p.cars_per_1000)} / 1000 · ${esc(p.vehicles_month)}</span></dd></div>` : ""}
+        </dl>` : ""}
+      ${p.climate_temp != null ? `<h3>İklim <small class="muted">1991–2020 · NASA POWER</small></h3>
+        <dl class="stats">
+          <div><dt>🌡️ Sıcaklık</dt><dd>${p.climate_temp.toLocaleString("tr-TR")} °C ${rank("climate_temp")}
+            <span class="muted">Ocak ${p.climate_jan.toLocaleString("tr-TR")} °C · Temmuz ${p.climate_jul.toLocaleString("tr-TR")} °C</span></dd></div>
+          <div><dt>🌧️ Yağış</dt><dd>${fmt.int(p.climate_prec)} mm/yıl ${rank("climate_prec")}
+            <span class="muted">${fmt.int(p.climate_frost_days)} don günü / yıl · ~50 km ızgara, il merkezi</span></dd></div>
+        </dl>
+        ${climograph(p.climate_monthly)}` : ""}
       ${series ? `<h3>Zaman içinde</h3>
         ${series.population ? sparkline(series.population, { label: "👥 Nüfus", fmt: fmt.compact, mark: year }) : ""}
         ${pcSeries ? sparkline(pcSeries, { label: `💵 Kişi başı GSYH (${curName})`, fmt: (v) => money.perCapita(v), mark: year, color: "#7fc4b4" }) : ""}` : ""}
+      ${symbols.length ? `<h3>Simgeler</h3><ul class="sym-list">${symbols.map((s) => `<li>${s.layer.emoji} <b>${fmt.int(s.count)}</b> ${esc(s.layer.name)}${
+        s.sum != null ? ` · ${fmt.int(s.sum)} ${esc(s.layer.sum_label)}` : ""}
+        <span class="muted">${s.top.map((t) => esc(t.n)).join(" · ")}${s.count > 3 ? " …" : ""}</span></li>`).join("")}</ul>` : ""}
       <h3>Arazi örtüsü</h3>
       <div class="terrain-bar" role="img" aria-label="Arazi örtüsü">
         ${cover.map((c) => `<span style="flex:${c.share};background:${c.color}" title="${esc(c.name)} ${fmt.pct(c.share)}"></span>`).join("")}
@@ -74,12 +114,12 @@ export function openProvincePanel(p, ctx) {
       <div class="planned">
         ${nation.planned_yields.map((y) => `<span class="chip" title="${esc(y.note)}">${y.emoji} ${esc(y.label)}</span>`).join("")}
       </div>
-      <p class="pn-foot">${p.cells} altıgen · Kaynak: TÜİK (ADNKS ${p.population_year}, il GSYH ${p.gdp_year}; Eurostat üzerinden), geoBoundaries, AWS Terrain Tiles, ESA WorldCover, Wikidata.
-        <button class="link" data-almanac>Almanak'ta ayrıntılar</button></p>
+      <p class="pn-foot">${p.cells} altıgen · Kaynak: TÜİK (ADNKS ${p.population_year}, il GSYH ${p.gdp_year}${p.hdi != null ? "" : "; Eurostat üzerinden"}), geoBoundaries, AWS Terrain Tiles, ESA WorldCover, Wikidata.
+        <button class="link" data-guide>Rehberde kaynaklar ve yöntem</button></p>
     </div>`;
   el.hidden = false;
   el.querySelector("[data-close]").onclick = onClose;
-  el.querySelector("[data-almanac]").onclick = onAlmanac;
+  el.querySelector("[data-guide]").onclick = onGuide;
   el.querySelector("[data-compare]").onclick = onCompare;
   el.querySelector("[data-card]").onclick = onCard;
   el.querySelector("[data-link]").onclick = onLink;

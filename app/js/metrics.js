@@ -1,4 +1,4 @@
-// İl metrikleri: panel, düello ve il kartı aynı listeyi kullanır.
+// İl metrikleri: panel, karşılaştırma ve il kartı aynı listeyi kullanır.
 
 import * as fmt from "./format.js";
 
@@ -17,6 +17,10 @@ export const METRICS = [
   { key: "gdp_pc", label: "Kişi başı GSYH", emoji: "💵", get: (p) => moneyCtx.convert(p.gdp_pc_try, p.gdp_pc_year), fmt: (v) => moneyCtx.perCapita(v), rank: "gdp_pc_eur" },
   { key: "forest", label: "Orman", emoji: "🌲", get: (p) => p.forest_pct, fmt: (v) => `%${fmt.int(v)}`, rank: "forest_pct" },
   { key: "crop", label: "Tarım arazisi", emoji: "🌾", get: (p) => p.crop_pct, fmt: (v) => `%${fmt.int(v)}`, rank: "crop_pct" },
+  { key: "hdi", label: "İnsani gelişme", emoji: "🎓", get: (p) => p.hdi, fmt: (v) => v.toLocaleString("tr-TR", { minimumFractionDigits: 3 }), rank: "hdi" },
+  { key: "agri", label: "Tarım katma değeri", emoji: "🌾", get: (p) => p.gva_agri_try_mn == null ? null : moneyCtx.convert(p.gva_agri_try_mn, p.gdp_year), fmt: (v) => moneyCtx.total(v), rank: "gva_agri_try_mn" },
+  { key: "industry", label: "Sanayi katma değeri", emoji: "⚙️", get: (p) => p.gva_ind_try_mn == null ? null : moneyCtx.convert(p.gva_ind_try_mn, p.gdp_year), fmt: (v) => moneyCtx.total(v), rank: "gva_ind_try_mn" },
+  { key: "museum_visitors", label: "Müze ziyaretçisi", emoji: "🎭", get: (p) => p.museum_visitors, fmt: fmt.compact, rank: "museum_visitors" },
   { key: "quakes", label: "M≥5 deprem (1900+)", emoji: "⚠️", get: (p) => p.quakes_m5, fmt: fmt.int, rank: "quakes_m5" },
   { key: "elev", label: "Ortalama rakım", emoji: "⛰️", get: (p) => p.elev_mean, fmt: fmt.m },
 ];

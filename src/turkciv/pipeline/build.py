@@ -15,7 +15,12 @@ from turkciv.pipeline.provinces import build_provinces
 from turkciv.pipeline.seismic import build_seismic
 from turkciv.pipeline.world import build_world, make_frame, world_json
 from turkciv.settings import Settings
-from turkciv.sources import eurostat, geoboundaries, natural_earth, rates, seismic, terrain_tiles, wikidata, worldcover
+from turkciv.pipeline.culture import culture_layers
+from turkciv.pipeline.provinces import add_climate
+from turkciv.pipeline.stats import enrich_tuik
+from turkciv.sources import climate as climate_src
+from turkciv.sources import eurostat, geoboundaries, natural_earth, rates, seismic, terrain_tiles, tuik_stats, wikidata, worldcover
+from turkciv.sources.tuik_sdmx import Tuik
 
 
 def write_json(path: Path, data) -> int:
@@ -39,12 +44,19 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
 
     step("İl merkezleri (Wikidata)")
     capitals = wikidata.load_capitals(fetcher, catalog, settings.root)
-    step("Nüfus ve GSYH (TÜİK, Eurostat üzerinden)")
-    stats = eurostat.load(fetcher, catalog, index)
+    tuik = Tuik(fetcher, settings.tuik_key) if settings.tuik_key else None
+    if tuik:
+        step("Nüfus, GSYH ve il göstergeleri (TÜİK SDMX)")
+        stats = tuik_stats.load(tuik, index)
+    else:
+        step("Nüfus ve GSYH (TÜİK verisi, Eurostat üzerinden; TÜİK anahtarı yok)")
+        stats = eurostat.load(fetcher, catalog, index)
     step(f"  nüfus {stats['latest_pop']}, GSYH {stats['latest_gdp']}")
     step("Döviz kurları ve altın (TCMB EVDS)")
     gdp_years = sorted(stats["national"]["gdp_try_mn"])
-    fx = rates.load_rates(fetcher, catalog, settings.evds_key, gdp_years[0], stats["latest_gdp"], log=step)
+    fx = rates.load_rates(fetcher, catalog, settings.evds_key, gdp_years[0], max(stats["latest_gdp"], stats["latest_pop"]), log=step)
+    if tuik:
+        stats = enrich_tuik(stats, fx)
 
     frame = make_frame(make_projection(cfg["projection"]), cfg["map"]["bbox"], cfg["grid"]["hex_radius_km"])
     step(f"Izgara {frame.grid.cols}×{frame.grid.rows} = {frame.grid.size} altıgen")
@@ -66,6 +78,13 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
     faults = seismic.load_faults(fetcher, catalog, cfg["map"]["bbox"])
     quake_data = build_seismic(frame, cfg, layers, provinces, quakes, faults)
     step(f"  {len(quakes)} deprem, {len(faults)} fay parçası, {len(quake_data['events'])} işaret")
+    step("İklim normalleri 1991–2020 (NASA POWER)")
+    clim = climate_src.load(fetcher, catalog, [(p["plate"], p["capital"]["lat"], p["capital"]["lon"]) for p in provinces],
+                            1991, 2020)
+    add_climate(provinces, clim)
+    step("Kültür ve tarih (UNESCO, Wikidata)")
+    marker_layers: list[dict] = culture_layers(frame, settings, fetcher, layers, provinces)
+    step("  " + ", ".join(f"{m['name']} {len(m['items'])}" for m in marker_layers))
     world = world_json(frame, cfg, layers)
 
     out = settings.output_dir
@@ -74,8 +93,9 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
         "provinces.json": write_json(out / "provinces.json", provinces),
         "nation.json": write_json(out / "nation.json", nation_json(cfg, provinces, world, stats)),
         "quakes.json": write_json(out / "quakes.json", quake_data),
+        "markers.json": write_json(out / "markers.json", {"version": 1, "layers": marker_layers}),
         "timeseries.json": write_json(out / "timeseries.json", timeseries_json(provinces, stats, fx)),
-        "lenses.json": write_json(out / "lenses.json", lenses_json()),
+        "lenses.json": write_json(out / "lenses.json", lenses_json(provinces, world)),
         "sources.json": write_json(out / "sources.json", sources_json(catalog, fetcher.provenance)),
     }
     step("Bitti: " + ", ".join(f"{k} {v / 1024:.0f} KB" for k, v in sizes.items()))
