@@ -1,16 +1,16 @@
-// Almanak: her sayının ne olduğu ve nereden geldiği. Yardım penceresi de burada.
+// Rehber: her sayının ne olduğu ve nereden geldiği (kaynaklar ve yöntem). Yardım penceresi de burada.
 
 import * as fmt from "../format.js";
 import { $, esc } from "./dom.js";
 
-export function openAlmanac(ctx, page = "yields") {
+export function openGuide(ctx, page = "yields") {
   const { nation, lenses, world, sources, rates } = ctx;
   const pages = {
-    yields: ["Verimler", () => `
-      <p>Üst bardaki verimler Civilization'daki şehir verimlerinin gerçek karşılıkları. Şimdilik ikisi veriyle dolu, diğerleri yolda.</p>
+    yields: ["Göstergeler", () => `
+      <p>Üst bardaki göstergeler, Civilization'daki şehir verimlerinin (yiyecek, üretim, altın…) gerçek hayattaki karşılıkları.</p>
       ${nation.yields.map((y) => `<h4>${y.emoji} ${esc(y.label)}</h4><p>${esc(y.description)}</p>`).join("")}
       <h4>Yakında</h4><ul>${nation.planned_yields.map((y) => `<li>${y.emoji} <b>${esc(y.label)}</b>: ${esc(y.note)}</li>`).join("")}</ul>`],
-    lenses: ["Lensler", () => lenses.lenses.map((l) => `<h4>${l.emoji} ${esc(l.name)}</h4><p>${esc(l.description)}
+    lenses: ["Katmanlar", () => lenses.lenses.map((l) => `<h4>${l.emoji} ${esc(l.name)}</h4><p>${esc(l.description)}
       <span class="muted">${l.scope === "province" ? "İl düzeyinde" : "Altıgen düzeyinde"}${l.unit ? " · " + esc(l.unit) : ""}</span></p>`).join("")],
     terrain: ["Arazi", () => `
       <p>Her altıgen ≈ ${fmt.int(3 * Math.sqrt(3) / 2 * world.grid.radius ** 2)} km². Arazi sınıfı, altıgene düşen ~1 km'lik rakım örneklerinden
@@ -25,8 +25,8 @@ export function openAlmanac(ctx, page = "yields") {
       <p><b>Bu bir tehlike haritası değildir.</b> Türkiye'nin resmî deprem tehlike haritası AFAD'ın
       <a href="https://tdth.afad.gov.tr/" target="_blank" rel="noopener">TDTH</a>'sidir. Buradaki katmanlar geçmişi gösterir:</p>
       <ul>
-        <li><b>Deprem lensi:</b> USGS ComCat kataloğundaki 1900'den beri M≥4,5 depremlerin sismik momentleri, altıgen merkezinden
-          uzaklığa göre Gauss ağırlığıyla (30 km) toplanır ve tek bir depremin büyüklüğüne (Mw eşdeğeri) çevrilir.</li>
+        <li><b>Deprem katmanı:</b> USGS ComCat kataloğundaki 1900'den beri M≥4,5 depremlerin sismik momentleri, altıgen merkezinden
+          uzaklığa göre Gauss ağırlığıyla (30 km) toplanır ve tek bir depremin büyüklüğüne (eşdeğer büyüklük, Mw) çevrilir.</li>
         <li><b>Diri fay:</b> GEM Global Active Faults (Türkiye için EMME kataloğu) fay izlerine altıgen adımıyla uzaklık.</li>
         <li><b>İl istatistikleri</b> (M≥5 sayısı, en büyük deprem) katalogdaki merkez üssünün düştüğü ile göredir; büyük depremlerde
           merkez üssü il sınırına yakın olabilir (ör. 2023 Pazarcık depremi katalogda Gaziantep sınırı içinde).</li>
@@ -48,14 +48,14 @@ export function openAlmanac(ctx, page = "yields") {
         <div class="muted">${s.file_count} dosya, ${fmt.int(s.bytes / 1024)} KB${s.files[0]?.retrieved ? " · indirildi " + esc(s.files[0].retrieved) : ""}${s.files[0]?.revision ? " · revizyon " + s.files[0].revision : ""}</div>
       </div>`).join("")],
   };
-  $("#almanac-nav").innerHTML = Object.entries(pages).map(([id, [name]]) =>
+  $("#guide-nav").innerHTML = Object.entries(pages).map(([id, [name]]) =>
     `<button data-page="${id}" aria-current="${id === page}">${esc(name)}</button>`).join("");
-  $("#almanac-body").innerHTML = `<h2>${esc(pages[page][0])}</h2>${pages[page][1]()}`;
-  $("#almanac-nav").onclick = (e) => {
+  $("#guide-body").innerHTML = `<h2>${esc(pages[page][0])}</h2>${pages[page][1]()}`;
+  $("#guide-nav").onclick = (e) => {
     const b = e.target.closest("[data-page]");
-    if (b) openAlmanac(ctx, b.dataset.page);
+    if (b) openGuide(ctx, b.dataset.page);
   };
-  openModal("#almanac");
+  openModal("#guide");
 }
 
 export function openHelp() {
@@ -68,14 +68,14 @@ export function openHelp() {
       <tr><td>Tıkla</td><td>İli seç ve panelini aç</td></tr>
       <tr><td><kbd>/</kbd></td><td>İl ara (ad ya da plaka)</td></tr>
       <tr><td>⚔️ Karşılaştır</td><td>İl panelinden; sonra ikinci ili haritadan ya da aramadan seç</td></tr>
-      <tr><td>🖼️ Kart</td><td>İlin ya da düellonun paylaşılabilir PNG kartını indir</td></tr>
-      <tr><td><kbd>L</kbd> · <kbd>Shift</kbd>+<kbd>L</kbd></td><td>Sonraki / önceki lens</td></tr>
+      <tr><td>🖼️ Kart</td><td>İlin ya da karşılaştırmanın paylaşılabilir PNG kartını indir</td></tr>
+      <tr><td><kbd>L</kbd> · <kbd>Shift</kbd>+<kbd>L</kbd></td><td>Sonraki / önceki katman</td></tr>
       <tr><td><kbd>+</kbd> <kbd>−</kbd> · ok tuşları</td><td>Yakınlaş · kaydır</td></tr>
       <tr><td><kbd>0</kbd></td><td>Tüm Türkiye</td></tr>
-      <tr><td><kbd>[</kbd> <kbd>]</kbd> · <kbd>boşluk</kbd></td><td>Zaman lenslerinde önceki / sonraki yıl · oynat</td></tr>
+      <tr><td><kbd>[</kbd> <kbd>]</kbd> · <kbd>boşluk</kbd></td><td>Zamanlı katmanlarda önceki / sonraki yıl · oynat</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Paneli / pencereyi kapat</td></tr>
     </table>
-    <p class="muted">Bağlantı (URL) seçili ili, düellodaki ikinci ili ve lensi taşır (<code>#il=06&amp;vs=34&amp;lens=density</code>); paylaşırsanız aynı görünüm açılır.</p>`;
+    <p class="muted">Bağlantı (URL) seçili ili, karşılaştırmadaki ikinci ili ve katmanı taşır (<code>#il=06&amp;vs=34&amp;katman=density</code>); paylaşırsanız aynı görünüm açılır.</p>`;
   openModal("#help");
 }
 
