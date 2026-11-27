@@ -25,7 +25,10 @@ export function showCellTooltip(sx, sy, i, ctx) {
         .filter((c) => c.v >= 10).sort((a, b) => b.v - a.v).slice(0, 2);
       if (covers.length) lines.push(covers.map((c) => `${esc(c.name)} %${c.v}`).join(" · "));
     }
-    if (lens && p && lens.scope === "province") lines.push(`${esc(lens.name)}: <b>${esc(lensText(lens, p))}</b>`);
+    if (lens && p && lens.scope === "province") {
+      const v = ctx.valueOf ? fmt.lensValue(lens, ctx.valueOf(o)) : lensText(lens, p);
+      lines.push(`${esc(lens.name)}${ctx.year ? ` (${ctx.year})` : ""}: <b>${esc(v)}</b>`);
+    }
     if (lens && lens.scope === "cell" && w === 0) lines.push(`${esc(lens.name)}: <b>${esc(fmt.lensValue(lens, field(world, lens.field)[i]))}</b>`);
   }
   const el = tip();

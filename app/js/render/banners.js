@@ -11,6 +11,7 @@ export class Banners {
     this.regionColor = Object.fromEntries(nation.regions.map((r) => [r.id, r.color]));
     this.boxes = []; // son çizimdeki tıklanabilir kutular
     this.widthCache = new Map();
+    this.popValues = null; // zaman makinesi: il başına gösterilecek nüfus (yoksa güncel)
   }
 
   limitFor(rpx) {
@@ -36,7 +37,7 @@ export class Banners {
       const [sx, sy] = cam.toScreen(p.capital.x, p.capital.y);
       if (sx < -150 || sy < -50 || sx > cam.w + 150 || sy > cam.h + 50) continue;
       const name = (p.plate === "06" ? "★ " : "") + p.name;
-      const pop = fmt.compact(p.population);
+      const pop = fmt.compact(this.popValues ? this.popValues[i] : p.population);
       const nameW = this.measure(ctx, name, "600 12.5px Inter, system-ui, sans-serif");
       const popW = big ? this.measure(ctx, pop, "500 10.5px Inter, system-ui, sans-serif") + 10 : 0;
       const w = H + 8 + nameW + popW + 10;

@@ -2,6 +2,7 @@
 
 import { Camera } from "./camera.js";
 import { HexGrid } from "./hex.js";
+import { Timeline } from "./timeline.js";
 import { makeProjection } from "./projection.js";
 import { Banners } from "./render/banners.js";
 import { buildEdges } from "./render/edges.js";
@@ -14,12 +15,16 @@ import { openDuelPanel } from "./ui/duel.js";
 import { initLensDock, renderLegend, setActiveLens } from "./ui/lenses.js";
 import { closeProvincePanel, openProvincePanel } from "./ui/panel.js";
 import { initSearch } from "./ui/search.js";
+import { initTimebar, renderTimebar } from "./ui/timebar.js";
 import { hideTooltip, showCellTooltip } from "./ui/tooltip.js";
 import { renderTopbar } from "./ui/topbar.js";
 
-async function loadJSON(name) {
+async function loadJSON(name, optional = false) {
   const r = await fetch(`data/${name}.json`);
-  if (!r.ok) throw new Error(`data/${name}.json: HTTP ${r.status}`);
+  if (!r.ok) {
+    if (optional) return null;
+    throw new Error(`data/${name}.json: HTTP ${r.status}`);
+  }
   return r.json();
 }
 
@@ -27,8 +32,8 @@ const isMobile = () => matchMedia("(max-width: 720px)").matches;
 const PULSE_MS = 1800;
 
 async function main() {
-  const [world, provinces, nation, lenses, sources] = await Promise.all(
-    ["world", "provinces", "nation", "lenses", "sources"].map(loadJSON));
+  const [world, provinces, nation, lenses, sources, timeseries] = await Promise.all([
+    ...["world", "provinces", "nation", "lenses", "sources"].map((n) => loadJSON(n)), loadJSON("timeseries", true)]);
 
   const grid = new HexGrid(world.grid);
   const proj = makeProjection(world.projection);
@@ -40,13 +45,24 @@ async function main() {
   const renderer = new MapRenderer({ grid, world, provinces, edges, proj });
   const banners = new Banners(provinces, nation);
   const bandColors = provinceBandColors(provinces, nation);
+  const timeline = timeseries ? new Timeline(timeseries, provinces) : null;
+  // Zaman serisi yoksa zaman lenslerini (nüfus değişimi) gösterme
+  lenses.lenses = lenses.lenses.filter((l) => l.time !== "pop_change" || timeline);
   const lensById = Object.fromEntries(lenses.lenses.map((l) => [l.id, l]));
+  const timeLens = (id) => (id && timeline?.supports(lensById[id]) ? lensById[id] : null);
   const colorCache = new Map();
   const colorsFor = (id) => {
-    if (!colorCache.has(id)) {
-      colorCache.set(id, id ? lensColors(lensById[id], grid, world, provinces, nation, shadeArr) : terrainColors(grid, world, shadeArr));
+    const tl = timeLens(id);
+    const year = tl ? timeline.clampYear(tl, state.year) : null;
+    const key = tl ? `${id}:${year}` : id;
+    if (!colorCache.has(key)) {
+      let colors;
+      if (!id) colors = terrainColors(grid, world, shadeArr);
+      else if (tl) colors = lensColors(tl, grid, world, provinces, nation, shadeArr, { values: timeline.values(tl, year), dom: timeline.domain(tl, year) });
+      else colors = lensColors(lensById[id], grid, world, provinces, nation, shadeArr);
+      colorCache.set(key, colors);
     }
-    return colorCache.get(id);
+    return colorCache.get(key);
   };
 
   // İl ve ülke sınır kutuları (dünya km)
@@ -61,8 +77,12 @@ async function main() {
     }
   }
 
-  const state = { lens: null, selected: -1, compare: -1, picking: false, hover: -1, pulseUntil: 0 };
-  const ui = { world, provinces, nation, lenses, sources };
+  const state = { lens: null, year: null, playing: false, selected: -1, compare: -1, picking: false, hover: -1, pulseUntil: 0 };
+  const ui = {
+    world, provinces, nation, lenses, sources,
+    domainFor: (lens) => (timeline?.supports(lens) ? timeline.domain(lens, timeline.clampYear(lens, state.year)) : null),
+    yearFor: (lens) => (timeline?.supports(lens) ? timeline.clampYear(lens, state.year) : null),
+  };
   const canvas = $("#map");
   const ctx = canvas.getContext("2d");
   const cam = new Camera();
@@ -113,6 +133,7 @@ async function main() {
     if (state.selected >= 0) params.set("il", provinces[state.selected].plate);
     if (state.compare >= 0) params.set("vs", provinces[state.compare].plate);
     if (state.lens) params.set("lens", state.lens);
+    if (state.year != null && timeLens(state.lens)) params.set("yil", state.year);
     const h = params.toString();
     history.replaceState(null, "", h ? `#${h}` : location.pathname + location.search);
   }
@@ -147,6 +168,8 @@ async function main() {
       onCompare: startPicking,
       onCard: card,
       onLink: copyLink,
+      series: timeline?.provinceSeries(i),
+      year: timeLens(state.lens) ? timeline.clampYear(timeLens(state.lens), state.year) : null,
     });
     if (fly) flyTo([i]);
     writeHash();
@@ -243,9 +266,49 @@ async function main() {
   function setLens(id) {
     state.lens = id && lensById[id] ? id : null;
     setActiveLens(state.lens);
+    refreshTime();
+  }
+
+  // --- zaman makinesi ---
+  function refreshTime() {
+    const tl = timeLens(state.lens);
+    if (!tl && state.playing) togglePlay();
+    const year = tl ? timeline.clampYear(tl, state.year) : null;
+    renderTimebar(tl ? timeline.years(tl) : null, year, state.playing);
     renderLegend(state.lens ? lensById[state.lens] : null, ui);
+    const popLens = tl && ["population", "density", "pop_change"].includes(tl.time);
+    banners.popValues = popLens ? timeline.values({ time: "population" }, year) : null;
+    banners.widthCache.clear();
     writeHash();
     requestDraw();
+  }
+
+  function setYear(y) {
+    state.year = y;
+    refreshTime();
+    if (state.selected >= 0 && state.compare < 0) select(state.selected, { fly: false });
+  }
+
+  let playTimer = 0;
+  function togglePlay() {
+    const tl = timeLens(state.lens);
+    state.playing = !state.playing && !!tl;
+    clearInterval(playTimer);
+    if (state.playing) {
+      const ys = timeline.years(tl);
+      if (timeline.clampYear(tl, state.year) >= ys[ys.length - 1]) state.year = ys[0];
+      playTimer = setInterval(() => {
+        const cur = timeline.clampYear(tl, state.year);
+        if (cur >= ys[ys.length - 1]) return togglePlay();
+        setYear(cur + 1);
+      }, 650);
+    }
+    renderTimebar(tl ? timeline.years(tl) : null, tl ? timeline.clampYear(tl, state.year) : null, state.playing);
+  }
+
+  function stepYear(d) {
+    const tl = timeLens(state.lens);
+    if (tl) setYear(timeline.clampYear(tl, timeline.clampYear(tl, state.year) + d));
   }
 
   function resetView() {
@@ -338,7 +401,9 @@ async function main() {
       state.hover = i;
       requestDraw();
     }
-    if (i >= 0) showCellTooltip(sx, sy, i, { world, provinces, lens: state.lens ? lensById[state.lens] : null });
+    const tl = timeLens(state.lens), year = tl ? timeline.clampYear(tl, state.year) : null;
+    if (i >= 0) showCellTooltip(sx, sy, i, { world, provinces, lens: state.lens ? lensById[state.lens] : null,
+      valueOf: tl ? (o) => timeline.value(tl, o, year) : null, year });
     else hideTooltip();
   }
 
@@ -366,6 +431,8 @@ async function main() {
       setLens(next === "terrain" ? null : next);
     }
     else if (e.key === "?") openHelp();
+    else if (e.key === "[" || e.key === "]") stepYear(e.key === "]" ? 1 : -1);
+    else if (e.key === " " && timeLens(state.lens)) { e.preventDefault(); togglePlay(); }
     else if (e.key === "0") resetView();
     else if (e.key === "+" || e.key === "=") { cam.zoomAt(cam.w / 2, cam.h / 2, 1.4); requestDraw(); }
     else if (e.key === "-" || e.key === "_") { cam.zoomAt(cam.w / 2, cam.h / 2, 1 / 1.4); requestDraw(); }
@@ -378,15 +445,17 @@ async function main() {
 
   // --- arayüz ---
   renderTopbar(nation);
+  initTimebar({ onYear: (y) => { if (state.playing) togglePlay(); setYear(y); }, onPlay: togglePlay });
   initSearch(provinces, (i) => select(i));
   $("#btn-almanac").onclick = () => openAlmanac(ui);
   $("#btn-help").onclick = openHelp;
   $("#btn-home").onclick = resetView;
   addEventListener("resize", resize);
 
-  // URL'deki durum: #il=06&vs=34&lens=density
+  // URL'deki durum: #il=06&vs=34&lens=density&yil=2015
   const params = new URLSearchParams(location.hash.slice(1));
   resize();
+  if (params.get("yil")) state.year = Number(params.get("yil"));
   setLens(params.get("lens"));
   const fromHash = provinces.findIndex((p) => p.plate === params.get("il"));
   if (fromHash >= 0) {
@@ -398,7 +467,7 @@ async function main() {
   }
 
   $("#loading").hidden = true;
-  window.turkciv = { state, cam, select, compare, setLens, provinces, snapshot }; // geliştirici konsolu için
+  window.turkciv = { state, cam, select, compare, setLens, setYear, togglePlay, provinces, snapshot }; // geliştirici konsolu için
 }
 
 main().catch((err) => {

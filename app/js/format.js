@@ -30,6 +30,7 @@ export function lensValue(lens, v) {
   if (v == null || Number.isNaN(v)) return "—";
   if (lens.format === "usd") return usd(v);
   if (lens.format === "eur") return eur(v);
+  if (lens.format === "pct") return `${v > 0 ? "+" : v < 0 ? "−" : ""}%${nf1.format(Math.abs(v) * 100)}`;
   if (lens.format === "try_mn") return tryMn(v);
   const s = Math.abs(v) >= 1e5 ? compact(v) : int(v);
   return lens.unit ? `${s} ${lens.unit}` : s;

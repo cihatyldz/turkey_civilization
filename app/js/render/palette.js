@@ -28,6 +28,7 @@ export const RAMPS = {
   forest: ["#2a2f25", "#3c4f2c", "#4f7034", "#69933f", "#8fbd52", "#c6e58a"].map(hex),
   crop: ["#2b2818", "#58502a", "#8d7e38", "#bfa94a", "#e3cf68", "#fff1a8"].map(hex),
   built: ["#24262b", "#4a4549", "#7a6660", "#b2826d", "#e09a74", "#ffd2a6"].map(hex),
+  diverging: ["#9c3d2c", "#d07a45", "#efd9a8", "#79c0b0", "#2b7f8c"].map(hex), // azalış ← 0 → artış
 };
 const STEPPE = hex("#c3ad72"); // yüksek platolardaki otlak: bozkır tonu
 
@@ -89,7 +90,7 @@ export function terrainColors(grid, world, shadeArr) {
   return out;
 }
 
-function scaleFn(kind, lo, hi) {
+export function scaleFn(kind, lo, hi) {
   const f = kind === "log" ? (v) => Math.log10(Math.max(v, 1e-9)) : kind === "sqrt" ? (v) => Math.sqrt(Math.max(v, 0)) : (v) => v;
   const a = f(lo), b = f(hi);
   return (v) => (b === a ? 0.5 : (f(v) - a) / (b - a));
@@ -107,16 +108,18 @@ export function lensDomain(lens, world, provinces) {
   return { lo, hi, norm: scaleFn(lens.scale, lo, hi) };
 }
 
-export function lensColors(lens, grid, world, provinces, nation, shadeArr) {
+// override: {values, dom}: il değerleri ve renk alanı dışarıdan (zaman makinesi) verilir.
+export function lensColors(lens, grid, world, provinces, nation, shadeArr, override = null) {
   const out = new Array(grid.size);
   const regionColor = Object.fromEntries(nation.regions.map((r) => [r.id, hex(r.color)]));
-  const dom = lens.kind === "category" ? null : lensDomain(lens, world, provinces);
+  const dom = lens.kind === "category" ? null : override?.dom || lensDomain(lens, world, provinces);
   const stops = RAMPS[lens.ramp] || RAMPS.people;
   const cellValues = lens.scope === "cell" ? field(world, lens.field) : null;
-  const provColor = provinces.map((p) => {
+  const provColor = provinces.map((p, k) => {
     if (lens.scope !== "province") return null;
     if (lens.kind === "category") return regionColor[p[lens.field]] || NO_DATA;
-    return ramp(stops, dom.norm(p[lens.field]));
+    const v = override ? override.values[k] : p[lens.field];
+    return v == null ? NO_DATA : ramp(stops, dom.norm(v));
   });
   for (let i = 0; i < grid.size; i++) {
     const w = world.water[i], o = world.owner[i];
