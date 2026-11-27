@@ -1,8 +1,16 @@
-// İl merkezi afişleri (Civ tarzı şehir şeritleri): plaka dairesi, il adı, nüfus. Çakışanlar gizlenir (büyük il önce).
+// İl merkezi afişleri (Civ tarzı şehir şeritleri): plaka dairesi, il adı, nüfus.
+// 81 ilin hepsi gösterilir: büyük il önce yerleşir; çakışan afiş için 8 konum denenir; hiçbiri sığmazsa
+// yalnız gölgeli küçük ad yazılır. Uzak görünümde afişler küçülür ve nüfus düşer.
 
 import * as fmt from "../format.js";
 
-const H = 20; // afiş yüksekliği (css px)
+const FONT = "Inter, system-ui, sans-serif";
+
+function style(rpx) {
+  if (rpx >= 7) return { h: 20, name: 12.5, plate: 9.5, pop: true };
+  if (rpx >= 4.5) return { h: 17, name: 11.5, plate: 8.5, pop: false };
+  return { h: 15, name: 10.5, plate: 7.5, pop: false };
+}
 
 export class Banners {
   constructor(provinces, nation) {
@@ -14,64 +22,70 @@ export class Banners {
     this.popValues = null; // zaman makinesi: il başına gösterilecek nüfus (yoksa güncel)
   }
 
-  limitFor(rpx) {
-    if (rpx < 3) return 10;
-    if (rpx < 4.5) return 22;
-    if (rpx < 7) return 45;
-    return 81;
-  }
-
   draw(ctx, cam, dpr, rpx, selected, compare = -1) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const limit = this.limitFor(rpx);
-    const placed = [];
-    const big = rpx >= 7;
     ctx.textBaseline = "middle";
-    const pinned = [selected, compare].filter((i) => i >= 0); // seçili iller her zaman görünür
+    const st = style(rpx);
+    const pinned = [selected, compare].filter((i) => i >= 0); // seçili iller her zaman tam afişle
     const order = [...pinned, ...this.order.filter((i) => !pinned.includes(i))];
-    let shown = 0;
+    const placed = [];
+    const minis = [];
     for (const i of order) {
-      const isPinned = pinned.includes(i);
-      if (shown >= limit && !isPinned) continue;
       const p = this.provinces[i];
       const [sx, sy] = cam.toScreen(p.capital.x, p.capital.y);
       if (sx < -150 || sy < -50 || sx > cam.w + 150 || sy > cam.h + 50) continue;
+      const isPinned = pinned.includes(i);
       const name = (p.plate === "06" ? "★ " : "") + p.name;
       const pop = fmt.compact(this.popValues ? this.popValues[i] : p.population);
-      const nameW = this.measure(ctx, name, "600 12.5px Inter, system-ui, sans-serif");
-      const popW = big ? this.measure(ctx, pop, "500 10.5px Inter, system-ui, sans-serif") + 10 : 0;
-      const w = H + 8 + nameW + popW + 10;
-      const box = { x: sx - w / 2, y: sy - H - 9, w, h: H, i };
-      if (!isPinned && placed.some((b) => overlap(b, box))) continue;
+      const nameW = this.measure(ctx, name, `600 ${st.name}px ${FONT}`);
+      const popW = st.pop ? this.measure(ctx, pop, `500 10.5px ${FONT}`) + 10 : 0;
+      const w = st.h + 6 + nameW + popW + 9;
+      const options = candidates(sx, sy, w, st.h);
+      const box = isPinned ? options[0] : options.find((b) => !placed.some((o) => overlap(o, b)));
+      if (box) {
+        box.i = i;
+        placed.push(box);
+        this.drawOne(ctx, box, p, name, pop, nameW, st, sx, sy, isPinned);
+      } else {
+        minis.push({ i, p, sx, sy });
+      }
+    }
+    // Sığmayanlar: gölgeli küçük ad (o da sığmazsa yalnız merkez noktası)
+    for (const m of minis) {
+      const w = this.measure(ctx, m.p.name, `600 10px ${FONT}`) + 4;
+      const box = candidates(m.sx, m.sy, w, 12, 4).find((b) => !placed.some((o) => overlap(o, b, 1)));
+      dot(ctx, m.sx, m.sy, 2.5);
+      if (!box) continue;
+      box.i = m.i;
       placed.push(box);
-      shown++;
-      this.drawOne(ctx, box, p, name, pop, nameW, big, sx, sy, isPinned);
+      ctx.font = `600 10px ${FONT}`;
+      ctx.textAlign = "left";
+      ctx.lineWidth = 3;
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "rgba(10,14,20,0.85)";
+      ctx.strokeText(m.p.name, box.x + 2, box.y + box.h / 2);
+      ctx.fillStyle = "#efe6cf";
+      ctx.fillText(m.p.name, box.x + 2, box.y + box.h / 2);
     }
     this.boxes = placed;
   }
 
-  drawOne(ctx, b, p, name, pop, nameW, big, sx, sy, isSel) {
+  drawOne(ctx, b, p, name, pop, nameW, st, sx, sy, isSel) {
     const color = this.regionColor[p.region] || "#888";
-    // merkez işareti
+    // bağlantı çizgisi: merkezden afişin en yakın kenarına
+    const tx = Math.max(b.x, Math.min(sx, b.x + b.w)), ty = Math.max(b.y, Math.min(sy, b.y + b.h));
     ctx.beginPath();
-    ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
-    ctx.fillStyle = "#f6edd6";
-    ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = "#1a140c";
-    ctx.stroke();
-    // bağlantı çizgisi
-    ctx.beginPath();
-    ctx.moveTo(sx, sy - 3);
-    ctx.lineTo(sx, b.y + b.h);
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(tx, ty);
     ctx.strokeStyle = "rgba(20,16,10,0.8)";
     ctx.lineWidth = 1;
     ctx.stroke();
+    dot(ctx, sx, sy, st.h >= 20 ? 3.2 : 2.6);
     // gövde
     roundRect(ctx, b.x, b.y, b.w, b.h, b.h / 2);
     ctx.fillStyle = isSel ? "rgba(32,26,14,0.96)" : "rgba(16,22,30,0.88)";
     ctx.fill();
-    ctx.lineWidth = isSel ? 2 : 1.25;
+    ctx.lineWidth = isSel ? 2 : 1.2;
     ctx.strokeStyle = isSel ? "#f0d58c" : color;
     ctx.stroke();
     // plaka dairesi
@@ -81,18 +95,18 @@ export class Banners {
     ctx.fillStyle = color;
     ctx.fill();
     ctx.fillStyle = "#11161d";
-    ctx.font = "700 9.5px Inter, system-ui, sans-serif";
+    ctx.font = `700 ${st.plate}px ${FONT}`;
     ctx.textAlign = "center";
     ctx.fillText(p.plate, cx, cy + 0.5);
     // ad ve nüfus
     ctx.textAlign = "left";
-    ctx.font = "600 12.5px Inter, system-ui, sans-serif";
+    ctx.font = `600 ${st.name}px ${FONT}`;
     ctx.fillStyle = "#f4ecd8";
-    ctx.fillText(name, b.x + b.h + 6, cy + 0.5);
-    if (big) {
-      ctx.font = "500 10.5px Inter, system-ui, sans-serif";
+    ctx.fillText(name, b.x + b.h + 5, cy + 0.5);
+    if (st.pop) {
+      ctx.font = `500 10.5px ${FONT}`;
       ctx.fillStyle = "#d9bf7a";
-      ctx.fillText(pop, b.x + b.h + 6 + nameW + 8, cy + 0.5);
+      ctx.fillText(pop, b.x + b.h + 5 + nameW + 8, cy + 0.5);
     }
   }
 
@@ -116,8 +130,33 @@ export class Banners {
   }
 }
 
-function overlap(a, b) {
-  return a.x < b.x + b.w + 4 && b.x < a.x + a.w + 4 && a.y < b.y + b.h + 3 && b.y < a.y + a.h + 3;
+// Afiş için aday konumlar: üst, alt, sağ, sol, sonra çaprazlar (gap: merkezden uzaklık).
+function candidates(sx, sy, w, h, gap = 9) {
+  const d = gap * 0.7;
+  return [
+    { x: sx - w / 2, y: sy - h - gap, w, h },
+    { x: sx - w / 2, y: sy + gap, w, h },
+    { x: sx + gap, y: sy - h / 2, w, h },
+    { x: sx - w - gap, y: sy - h / 2, w, h },
+    { x: sx + d, y: sy - h - d, w, h },
+    { x: sx - w - d, y: sy - h - d, w, h },
+    { x: sx + d, y: sy + d, w, h },
+    { x: sx - w - d, y: sy + d, w, h },
+  ];
+}
+
+function dot(ctx, x, y, r) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = "#f6edd6";
+  ctx.fill();
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = "#1a140c";
+  ctx.stroke();
+}
+
+function overlap(a, b, pad = 3) {
+  return a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
 }
 
 function roundRect(ctx, x, y, w, h, r) {

@@ -499,7 +499,8 @@ async function main() {
   }
 
   $("#loading").hidden = true;
-  window.turkciv = { state, cam, select, compare, setLens, setYear, setCurrency, togglePlay, provinces, snapshot, money }; // geliştirici konsolu için
+  window.turkciv = { state, cam, select, compare, setLens, setYear, setCurrency, togglePlay, provinces, snapshot, money,
+    bannerBoxes: () => banners.boxes }; // geliştirici konsolu için
 }
 
 main().catch((err) => {

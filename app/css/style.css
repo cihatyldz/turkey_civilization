@@ -137,8 +137,9 @@ kbd { font: 600 11px var(--font); padding: 1px 6px; border: 1px solid var(--line
 }
 .lens-btn:hover { background: rgba(255, 255, 255, 0.06); }
 .lens-btn[aria-pressed="true"] { background: rgba(201, 164, 92, 0.2); border-color: var(--gold); color: var(--gold-hi); }
-.legend { position: fixed; right: 12px; top: 60px; z-index: 11; width: 300px; padding: 10px 14px; font-size: 12.5px; }
-body.panel-open .legend { right: 408px; }
+/* Gösterge sol altta, katman çubuğunun üstünde (ana görünümde Akdeniz'e denk gelir; il adlarını örtmez) */
+.legend { position: fixed; left: 12px; bottom: 74px; z-index: 11; width: 300px; padding: 10px 14px; font-size: 12.5px; }
+body.has-timebar .legend { bottom: 148px; }
 body.panel-open #lens-area { left: calc((100vw - 408px) / 2); max-width: calc(100vw - 432px); }
 .lg-title { font-weight: 600; margin-bottom: 6px; }
 .lg-ramp { height: 10px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3); }
