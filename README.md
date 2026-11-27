@@ -6,13 +6,23 @@ Altıgen arazi, 81 il "şehir" olarak, il sınırları "kültür sınırı" olar
 Fikir Andrej Karpathy'nin [usaciv](https://karpathy.ai/usaciv/) projesinden geliyor. Bu depo kodunu kopyalamıyor;
 aynı fikri Türkiye verisiyle, kendi kodumuzla ve usaciv'de olmayan katmanlarla yeniden kuruyor.
 
-> Durum: **prototip (v0.1)**. Ayrıntılar ve sıradaki işler için [docs/ROADMAP.md](docs/ROADMAP.md).
+> Durum: **v0.2**. Ayrıntılar ve sıradaki işler için [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ![turkciv önizleme: Türkiye'nin altıgen strateji haritası](docs/img/onizleme.png)
 
-**Şu an neler var:** ~14 bin altıgenlik arazi (dağ, tepelik, plato, ova, göller, deniz derinliği), 81 il plakalı şehir
-afişleriyle, bölge renginde il sınırları, il paneli (nüfus, yüzölçümü, yoğunluk, GSYH, kişi başı GSYH, arazi bileşimi,
-81 il içindeki sıralar), 7 lens, il arama, kaynak künyesini gösteren Almanak, paylaşılabilir bağlantı (`#il=06&lens=density`).
+**Neler var:**
+
+- ~14 bin altıgenlik arazi: rakımdan yer şekli (dağ, tepelik, plato, ova), ESA WorldCover'dan bitki örtüsü (orman,
+  tarım, bozkır…), göller, deniz derinliği; dağ, tepe ve ağaç simgeleri
+- 81 il plakalı şehir afişleriyle, bölge renginde il sınırları; il paneli (nüfus, GSYH, kişi başı GSYH, arazi örtüsü,
+  deprem, 81 il içindeki sıralar, zaman grafikleri)
+- 14 lens: bölgeler, nüfus, yoğunluk, nüfus değişimi, GSYH, kişi başı GSYH, orman, tarım, yapılaşma, deprem, diri fay, rakım, engebe…
+- **Zaman makinesi:** nüfus 2007–2024, GSYH 2004–2024; yıl kaydırıcısı ve oynatma
+- **Para birimi:** GSYH'yi TL, dolar, euro ya da gram altın cinsinden (TCMB EVDS yıllık ortalama kurları)
+- **İl düellosu** ve paylaşılabilir **PNG il kartı**; deprem katmanında büyük depremler ve diri faylar
+- Arama, kaynak künyesini gösteren Almanak, paylaşılabilir bağlantı (`#il=06&vs=34&lens=gdp_pc&yil=2015&para=usd`)
+
+![Deprem lensi: 1900'den beri deprem enerjisi, diri faylar ve büyük depremler](docs/img/deprem.png)
 
 ## Hızlı başlangıç
 
