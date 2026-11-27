@@ -14,6 +14,9 @@ const RULES = [
   { emoji: "🎓", text: "İnsani gelişmede ilk 5", test: (p) => p.ranks.hdi <= 5 },
   { emoji: "🏭", text: "Sanayi payında ilk 5", test: (p) => p.ranks.ind_share <= 5 },
   { emoji: "🚜", text: "Tarım payında ilk 5", test: (p) => p.ranks.agri_share <= 5 },
+  { emoji: "🌧️", text: "En yağışlı 5 il", test: (p) => p.ranks.climate_prec <= 5 },
+  { emoji: "🔥", text: "En sıcak 5 il", test: (p) => p.ranks.climate_temp <= 5 },
+  { emoji: "🥶", text: "En soğuk 5 il", test: (p, n) => p.ranks.climate_temp > n - 5 },
   { emoji: "🎭", text: "Müze ziyaretçisinde ilk 5", test: (p) => p.ranks.museum_visitors <= 5 },
 ];
 

@@ -34,6 +34,7 @@ function openGroup(id) {
   const sub = $("#lens-sub");
   const g = dock.byGroup.find((x) => x.id === id);
   for (const b of document.querySelectorAll("#lens-dock [data-group]")) b.setAttribute("aria-expanded", String(b.dataset.group === id));
+  document.body.classList.toggle("has-sub", !!g);
   if (!g) { sub.hidden = true; return; }
   sub.innerHTML = g.lenses.map((l) => `<button class="lens-btn" data-lens="${l.id}" title="${esc(l.description || "")}">
     <span aria-hidden="true">${l.emoji}</span><span class="lens-name">${esc(l.name)}</span></button>`).join("");

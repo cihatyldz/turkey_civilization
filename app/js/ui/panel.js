@@ -3,7 +3,7 @@
 import * as fmt from "../format.js";
 import { coverShares, terrainShares } from "../metrics.js";
 import { $, esc } from "./dom.js";
-import { sparkline } from "./spark.js";
+import { climograph, sparkline } from "./spark.js";
 
 export function openProvincePanel(p, ctx) {
   const { nation, world, onClose, onGuide, onCompare, onCard, onLink, series, year, money, badges = [], symbols = [] } = ctx;
@@ -81,6 +81,14 @@ export function openProvincePanel(p, ctx) {
           ${p.vehicles_per_1000 != null ? `<div><dt>🚗 Araç sahipliği</dt><dd>${fmt.int(p.vehicles_per_1000)} / 1000 kişi ${rank("vehicles_per_1000")}
             <span class="muted">otomobil ${fmt.int(p.cars_per_1000)} / 1000 · ${esc(p.vehicles_month)}</span></dd></div>` : ""}
         </dl>` : ""}
+      ${p.climate_temp != null ? `<h3>İklim <small class="muted">1991–2020 · NASA POWER</small></h3>
+        <dl class="stats">
+          <div><dt>🌡️ Sıcaklık</dt><dd>${p.climate_temp.toLocaleString("tr-TR")} °C ${rank("climate_temp")}
+            <span class="muted">Ocak ${p.climate_jan.toLocaleString("tr-TR")} °C · Temmuz ${p.climate_jul.toLocaleString("tr-TR")} °C</span></dd></div>
+          <div><dt>🌧️ Yağış</dt><dd>${fmt.int(p.climate_prec)} mm/yıl ${rank("climate_prec")}
+            <span class="muted">${fmt.int(p.climate_frost_days)} don günü / yıl · ~50 km ızgara, il merkezi</span></dd></div>
+        </dl>
+        ${climograph(p.climate_monthly)}` : ""}
       ${series ? `<h3>Zaman içinde</h3>
         ${series.population ? sparkline(series.population, { label: "👥 Nüfus", fmt: fmt.compact, mark: year }) : ""}
         ${pcSeries ? sparkline(pcSeries, { label: `💵 Kişi başı GSYH (${curName})`, fmt: (v) => money.perCapita(v), mark: year, color: "#7fc4b4" }) : ""}` : ""}

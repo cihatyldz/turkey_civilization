@@ -109,3 +109,20 @@ def build_provinces(frame: Frame, cfg: dict, geo: list[dict], capitals: dict, st
         for rank, k in enumerate(order, 1):
             out[k].setdefault("ranks", {})[key] = rank
     return out
+
+
+CLIMATE_FIELDS = {"temp": "climate_temp", "jan": "climate_jan", "jul": "climate_jul", "prec": "climate_prec",
+                  "frost_days": "climate_frost_days"}
+
+
+def add_climate(provinces: list[dict], clim: dict[str, dict]) -> None:
+    """İklim normallerini il alanlarına yazar ve sıralar (1 = en yüksek)."""
+    for p in provinces:
+        c = clim[p["plate"]]
+        for k, field in CLIMATE_FIELDS.items():
+            p[field] = c[k]
+        p["climate_monthly"] = {"t": c["monthly_t"], "p": c["monthly_p"]}
+    for field in CLIMATE_FIELDS.values():
+        order = sorted(range(len(provinces)), key=lambda k: -provinces[k][field])
+        for rank, k in enumerate(order, 1):
+            provinces[k]["ranks"][field] = rank

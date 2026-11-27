@@ -29,6 +29,8 @@ export const RAMPS = {
   crop: ["#2b2818", "#58502a", "#8d7e38", "#bfa94a", "#e3cf68", "#fff1a8"].map(hex),
   built: ["#24262b", "#4a4549", "#7a6660", "#b2826d", "#e09a74", "#ffd2a6"].map(hex),
   diverging: ["#9c3d2c", "#d07a45", "#efd9a8", "#79c0b0", "#2b7f8c"].map(hex), // azalış ← 0 → artış
+  temperature: ["#2b4c8c", "#4f8fc4", "#9fd0d9", "#f2e6a6", "#f0a35a", "#d2543a"].map(hex),
+  rain: ["#c9b27a", "#a7b77d", "#6fae8f", "#3f8fb0", "#2c5f9e", "#1f3a73"].map(hex),
   quake: ["#1f2532", "#3a3347", "#6c3a4b", "#a9433f", "#e0653a", "#ffb04a", "#fff0a6"].map(hex),
   fault: ["#ffd27a", "#f08a4b", "#b8483f", "#5b3346", "#262c38"].map(hex), // yakın (sıcak) → uzak
 };
