@@ -1,0 +1,8 @@
+# Veri hattı (src/turkciv). Site tarafı (app/) bağımlılıksız, düz JS.
+numpy>=1.26
+Pillow>=10.0
+PyYAML>=6.0
+requests>=2.31
+
+# Geliştirme / test
+pytest>=8.0

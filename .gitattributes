@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
+
+# Üretilen veri dosyaları: diff'lerde gürültü yapmasın, dil istatistiğine girmesin
+app/data/*.json -diff linguist-generated=true

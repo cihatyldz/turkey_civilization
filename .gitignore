@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Ortam değişkenleri (örnek dosyalar hariç)
+.env
+.env.*
+!.env.example
+!.env.prod.example
+
+# Ham veri önbelleği: indirilen kaynaklar (yeniden üretilebilir, büyük)
+data/raw/
+data/tmp/
+
+# Kişisel notlar: klasör depoda dursun, içeriği dursun değil
+docs_untracked/*
+!docs_untracked/.gitkeep
+
+# Editör / işletim sistemi
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Doğrulama ekran görüntüleri
+screenshots/
