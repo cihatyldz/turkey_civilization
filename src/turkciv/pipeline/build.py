@@ -16,7 +16,9 @@ from turkciv.pipeline.seismic import build_seismic
 from turkciv.pipeline.world import build_world, make_frame, world_json
 from turkciv.settings import Settings
 from turkciv.pipeline.culture import culture_layers
+from turkciv.pipeline.provinces import add_climate
 from turkciv.pipeline.stats import enrich_tuik
+from turkciv.sources import climate as climate_src
 from turkciv.sources import eurostat, geoboundaries, natural_earth, rates, seismic, terrain_tiles, tuik_stats, wikidata, worldcover
 from turkciv.sources.tuik_sdmx import Tuik
 
@@ -76,6 +78,10 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
     faults = seismic.load_faults(fetcher, catalog, cfg["map"]["bbox"])
     quake_data = build_seismic(frame, cfg, layers, provinces, quakes, faults)
     step(f"  {len(quakes)} deprem, {len(faults)} fay parçası, {len(quake_data['events'])} işaret")
+    step("İklim normalleri 1991–2020 (NASA POWER)")
+    clim = climate_src.load(fetcher, catalog, [(p["plate"], p["capital"]["lat"], p["capital"]["lon"]) for p in provinces],
+                            1991, 2020)
+    add_climate(provinces, clim)
     step("Kültür ve tarih (UNESCO, Wikidata)")
     marker_layers: list[dict] = culture_layers(frame, settings, fetcher, layers, provinces)
     step("  " + ", ".join(f"{m['name']} {len(m['items'])}" for m in marker_layers))

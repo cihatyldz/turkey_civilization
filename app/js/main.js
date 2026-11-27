@@ -111,8 +111,8 @@ async function main() {
     canvas.style.width = `${innerWidth}px`;
     canvas.style.height = `${innerHeight}px`;
     cam.resize(innerWidth, innerHeight);
-    const fit = cam.fitView(tr.x0, tr.y0, tr.x1, tr.y1, padding());
-    cam.minScale = fit.scale * 0.6;
+    const fit = homeView();
+    cam.minScale = fit.scale * (isMobile() && innerHeight > innerWidth ? 0.4 : 0.6);
     cam.maxScale = 70 / grid.radius;
     cam.bounds = { x0: 0, y0: 0, x1: grid.width, y1: grid.height };
     cam.set(cam.ready ? cam : fit); // ilk açılışta tüm Türkiye
@@ -349,8 +349,15 @@ async function main() {
     if (tl) setYear(timeline.clampYear(tl, timeline.clampYear(tl, state.year) + d));
   }
 
+  // Tüm Türkiye; dik telefonda ülke yatay olduğu için 1,5 kat yakın (kenarlar kaydırılarak görülür)
+  function homeView() {
+    const v = cam.fitView(tr.x0, tr.y0, tr.x1, tr.y1, padding());
+    if (isMobile() && innerHeight > innerWidth) v.scale *= 1.5;
+    return v;
+  }
+
   function resetView() {
-    cam.animateTo(cam.fitView(tr.x0, tr.y0, tr.x1, tr.y1, padding()), 600);
+    cam.animateTo(homeView(), 600);
     requestDraw();
   }
 

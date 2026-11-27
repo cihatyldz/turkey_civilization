@@ -40,14 +40,17 @@ export class Banners {
       const nameW = this.measure(ctx, name, `600 ${st.name}px ${FONT}`);
       const popW = st.pop ? this.measure(ctx, pop, `500 10.5px ${FONT}`) + 10 : 0;
       const w = st.h + 6 + nameW + popW + 9;
-      const options = candidates(sx, sy, w, st.h);
+      const crowded = rpx < 3; // telefonda tüm Türkiye: yalnız 4 ana konum, yedek küçük ad yok
+      const options = candidates(sx, sy, w, st.h).slice(0, crowded ? 4 : 8);
       const box = isPinned ? options[0] : options.find((b) => !placed.some((o) => overlap(o, b)));
       if (box) {
         box.i = i;
         placed.push(box);
         this.drawOne(ctx, box, p, name, pop, nameW, st, sx, sy, isPinned);
-      } else {
+      } else if (!crowded) {
         minis.push({ i, p, sx, sy });
+      } else {
+        dot(ctx, sx, sy, 2.2);
       }
     }
     // Sığmayanlar: gölgeli küçük ad (o da sığmazsa yalnız merkez noktası)

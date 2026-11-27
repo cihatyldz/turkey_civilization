@@ -290,3 +290,13 @@ table.rates th:first-child, table.rates td:first-child { text-align: left; color
 }
 
 .pn-body h3 small { font: 400 11px var(--font); letter-spacing: 0; text-transform: none; }
+
+.climograph { width: 100%; height: auto; display: block; }
+.cg-label { fill: var(--muted); font-size: 9.5px; }
+
+/* Grup satırı açıkken gösterge onun üstüne çıkar */
+body.has-sub .legend { bottom: 124px; }
+@media (max-width: 720px) {
+  body.has-sub .legend { bottom: 112px; }
+  body.has-sub.has-timebar .legend { bottom: 186px; }
+}
