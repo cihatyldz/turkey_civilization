@@ -259,3 +259,32 @@ table.rates th:first-child, table.rates td:first-child { text-align: left; color
 @media (max-width: 420px) {
   .brand-text { display: none; }
 }
+
+/* --- gruplu katman çubuğu, simgeler --- */
+.dock-row { position: relative; display: flex; gap: 6px; align-items: stretch; max-width: 100%; }
+.dock-sep { width: 1px; margin: 6px 2px; background: var(--line); flex: none; }
+.group-btn .caret { font-size: 9px; color: var(--muted); margin-left: 2px; }
+.group-btn[aria-expanded="true"] { background: rgba(255, 255, 255, 0.08); }
+.group-btn.has-active { color: var(--gold-hi); }
+.group-btn.has-active .caret { color: var(--gold); }
+.lens-sub { max-width: 100%; }
+.symbols-btn { flex: none; padding: 7px 12px; }
+.sy-count:not(:empty) { margin-left: 4px; padding: 0 6px; border-radius: 9px; background: var(--gold); color: #10151c; font-size: 11px; font-weight: 700; }
+.symbols-pop { position: absolute; right: 0; bottom: calc(100% + 8px); width: 280px; max-height: 60vh; overflow-y: auto; padding: 8px 10px; z-index: 13; }
+.sy-title { font: 600 13px var(--display); color: var(--gold-hi); letter-spacing: 0.08em; margin: 2px 0 6px; }
+.sy-group { margin: 8px 0 2px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.sy-item { display: flex; align-items: center; gap: 8px; padding: 4px 2px; cursor: pointer; font-size: 13px; }
+.sy-item input { accent-color: var(--gold); }
+.sy-ic { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #0e121a; box-shadow: 0 0 0 1.5px var(--c); font-size: 12px; }
+.badges { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 2px; }
+.badge { padding: 2px 8px; border-radius: 11px; background: rgba(201, 164, 92, 0.14); border: 1px solid rgba(201, 164, 92, 0.35); font-size: 11.5px; color: var(--gold-hi); }
+.sym-list { list-style: none; margin: 4px 0 0; padding: 0; font-size: 12.5px; }
+.sym-list li { padding: 4px 0; border-bottom: 1px solid var(--line-soft); }
+.sym-list .muted { display: block; font-size: 11.5px; }
+.radar { width: 100%; max-width: 300px; display: block; margin: 4px auto 0; }
+.rd-ring { fill: none; stroke: rgba(255, 255, 255, 0.12); }
+.rd-label { fill: var(--muted); font-size: 11px; }
+@media (max-width: 720px) {
+  .symbols-btn .lens-name { display: none; }
+  .symbols-pop { right: 0; width: min(280px, calc(100vw - 24px)); }
+}

@@ -2,6 +2,7 @@
 
 import { METRICS, TERRAIN_COLORS, terrainShares } from "../metrics.js";
 import { $, esc } from "./dom.js";
+import { radarSvg } from "./radar.js";
 
 export function openDuelPanel(a, b, ctx) {
   const { nation, world, onClose, onSwap, onCard, onLink } = ctx;
@@ -43,6 +44,8 @@ export function openDuelPanel(a, b, ctx) {
         <button class="btn" data-card>🖼️ Kart indir</button>
         <button class="btn" data-link>🔗 Bağlantı</button>
       </div>
+      <h3>Profil</h3>
+      ${radarSvg(a, b, color(a), color(b) === color(a) ? "#bfe3ff" : color(b))}
       ${rows}
       <h3>Yer şekli</h3>
       <div class="duel-terrain"><span>${esc(a.name)}</span>${terrain(a)}<span>${esc(b.name)}</span>${terrain(b)}</div>

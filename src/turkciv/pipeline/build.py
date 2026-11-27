@@ -66,6 +66,7 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
     faults = seismic.load_faults(fetcher, catalog, cfg["map"]["bbox"])
     quake_data = build_seismic(frame, cfg, layers, provinces, quakes, faults)
     step(f"  {len(quakes)} deprem, {len(faults)} fay parçası, {len(quake_data['events'])} işaret")
+    marker_layers: list[dict] = []  # simge katmanları (harikalar, ulaşım, enerji…) sonraki adımlarda eklenir
     world = world_json(frame, cfg, layers)
 
     out = settings.output_dir
@@ -74,6 +75,7 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
         "provinces.json": write_json(out / "provinces.json", provinces),
         "nation.json": write_json(out / "nation.json", nation_json(cfg, provinces, world, stats)),
         "quakes.json": write_json(out / "quakes.json", quake_data),
+        "markers.json": write_json(out / "markers.json", {"version": 1, "layers": marker_layers}),
         "timeseries.json": write_json(out / "timeseries.json", timeseries_json(provinces, stats, fx)),
         "lenses.json": write_json(out / "lenses.json", lenses_json()),
         "sources.json": write_json(out / "sources.json", sources_json(catalog, fetcher.provenance)),

@@ -6,7 +6,7 @@ import { $, esc } from "./dom.js";
 import { sparkline } from "./spark.js";
 
 export function openProvincePanel(p, ctx) {
-  const { nation, world, onClose, onGuide, onCompare, onCard, onLink, series, year, money } = ctx;
+  const { nation, world, onClose, onGuide, onCompare, onCard, onLink, series, year, money, badges = [], symbols = [] } = ctx;
   const gdpMain = money ? money.total(money.convert(p.gdp_try_mn, p.gdp_year)) : fmt.tryMn(p.gdp_try_mn);
   const pcMain = money ? money.perCapita(money.convert(p.gdp_pc_try, p.gdp_pc_year)) : `${fmt.int(p.gdp_pc_try)} ₺`;
   const gdpOther = money ? money.others(p.gdp_try_mn, p.gdp_year, "total") : [];
@@ -34,6 +34,7 @@ export function openProvincePanel(p, ctx) {
       <button class="icon-btn" data-close aria-label="Paneli kapat">✕</button>
     </header>
     <div class="pn-body">
+      ${badges.length ? `<div class="badges">${badges.map((b) => `<span class="badge">${b.emoji} ${esc(b.text)}</span>`).join("")}</div>` : ""}
       <div class="pn-actions">
         <button class="btn" data-compare title="Başka bir ille yan yana karşılaştır">⚔️ Karşılaştır</button>
         <button class="btn" data-card title="Paylaşılabilir PNG kart indir">🖼️ Kart</button>
@@ -55,6 +56,9 @@ export function openProvincePanel(p, ctx) {
       ${series ? `<h3>Zaman içinde</h3>
         ${series.population ? sparkline(series.population, { label: "👥 Nüfus", fmt: fmt.compact, mark: year }) : ""}
         ${pcSeries ? sparkline(pcSeries, { label: `💵 Kişi başı GSYH (${curName})`, fmt: (v) => money.perCapita(v), mark: year, color: "#7fc4b4" }) : ""}` : ""}
+      ${symbols.length ? `<h3>Simgeler</h3><ul class="sym-list">${symbols.map((s) => `<li>${s.layer.emoji} <b>${fmt.int(s.count)}</b> ${esc(s.layer.name)}${
+        s.sum != null ? ` · ${fmt.int(s.sum)} ${esc(s.layer.sum_label)}` : ""}
+        <span class="muted">${s.top.map((t) => esc(t.n)).join(" · ")}${s.count > 3 ? " …" : ""}</span></li>`).join("")}</ul>` : ""}
       <h3>Arazi örtüsü</h3>
       <div class="terrain-bar" role="img" aria-label="Arazi örtüsü">
         ${cover.map((c) => `<span style="flex:${c.share};background:${c.color}" title="${esc(c.name)} ${fmt.pct(c.share)}"></span>`).join("")}

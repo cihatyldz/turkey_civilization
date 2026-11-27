@@ -68,8 +68,9 @@ LENSES = [
      "source": "terrain_tiles", "description": "Altıgen içindeki rakımın standart sapması: arazinin ne kadar kırıklı olduğu."},
 ]
 
-LENS_GROUPS = [{"id": "people", "name": "Halk"}, {"id": "economy", "name": "Ekonomi"}, {"id": "land", "name": "Arazi"},
-               {"id": "hazard", "name": "Afet"}]
+LENS_GROUPS = [{"id": "people", "name": "Halk", "emoji": "👥"}, {"id": "economy", "name": "Ekonomi", "emoji": "💰"},
+               {"id": "land", "name": "Doğa", "emoji": "🌿"}, {"id": "climate", "name": "İklim", "emoji": "🌡️"},
+               {"id": "transport", "name": "Ulaşım", "emoji": "🛣️"}, {"id": "hazard", "name": "Afet", "emoji": "⚠️"}]
 
 
 def nation_json(cfg: dict, provinces: list[dict], world: dict, stats: dict) -> dict:
