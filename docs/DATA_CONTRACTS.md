@@ -36,17 +36,22 @@ Plaka koduna göre sıralı 81 il. Dizideki indeks `world.owner` değeridir.
 | Alan | Açıklama |
 |---|---|
 | `plate`, `iso`, `name` | `"06"`, `"TR-06"`, `"Ankara"` |
-| `region` | Coğrafi bölge kimliği (`nation.regions[].id`). |
+| `region`, `nuts3` | Coğrafi bölge kimliği (`nation.regions[].id`); Eurostat NUTS 3 kodu (`TR510`). |
 | `capital` | `{name, qid, lon, lat, x, y, cell}`: il merkezi (Wikidata) ve altıgeni. |
 | `cells` | İle ait altıgen sayısı. |
-| `population`, `population_year` | TÜİK ADNKS. |
+| `population`, `population_year` | TÜİK ADNKS yıl sonu nüfusu (Eurostat 1 Ocak verisinden). |
 | `area_km2`, `density` | Sınır poligonundan küresel alan; kişi/km². |
-| `gdp_try_mn`, `gdp_usd_mn`, `gdp_year` | İl GSYH (milyon TL / US$). |
-| `gdp_pc_try`, `gdp_pc_usd`, `gdp_pc_year` | Kişi başı GSYH. |
+| `gdp_try_mn`, `gdp_eur_mn`, `gdp_year` | İl GSYH, cari fiyatlarla (milyon TL / milyon €). |
+| `gdp_pc_try`, `gdp_pc_eur`, `gdp_pc_year` | Kişi başı GSYH = GSYH ÷ yıllık ortalama nüfus. |
 | `elev_mean`, `elev_max` | Kara altıgenlerinin ortalama rakımı; en yüksek nokta (m). |
 | `terrain_share` | `{mountain, hills, plateau, plain}` kara altıgeni payları. |
 | `cover_share`, `forest_pct`, `crop_pct` | Kara altıgenlerinde arazi örtüsü payları (0-1); orman ve tarım yüzdesi. |
-| `ranks` | `{population, density, gdp_try_mn, gdp_pc_usd, area_km2, forest_pct, crop_pct}` 81 il içinde sıra (1 = en yüksek). |
+| `ranks` | `{population, density, gdp_try_mn, gdp_pc_eur, area_km2, forest_pct, crop_pct}` 81 il içinde sıra (1 = en yüksek). |
+
+## timeseries.json
+
+Zaman makinesi serileri. Her alan (`population`, `gdp_try_mn`, `gdp_eur_mn`, `gdp_pc_eur`) için
+`{years: [..], values: [il][yıl], national: [yıl]}`; il sırası `provinces.json` ile aynı. Nüfus yılı ADNKS yıl sonudur.
 
 ## nation.json
 

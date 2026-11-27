@@ -60,8 +60,9 @@ Branch düzeni ve katkı kuralları: [docs/BRANCHING.md](docs/BRANCHING.md).
 | İl sınırları | [geoBoundaries](https://www.geoboundaries.org/) gbOpen TUR ADM1 (OpenStreetMap kaynaklı) | CC BY-SA 2.0 / © OpenStreetMap katkıcıları |
 | Rakım | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen Terrarium; SRTM, ETOPO1 vd.) | Kaynak başına atıf ([liste](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)) |
 | Göller | [Natural Earth](https://www.naturalearthdata.com/) 1:10m lakes | Kamu malı |
-| Nüfus | TÜİK ADNKS 2023 ([Wikipedia tablosu](https://en.wikipedia.org/wiki/Provinces_of_Turkey_by_population) üzerinden) | Veri: TÜİK; tablo: CC BY-SA 4.0 |
-| İl GSYH | TÜİK il bazında GSYH 2021 ([Wikipedia tablosu](https://en.wikipedia.org/wiki/List_of_Turkish_provinces_by_GDP) üzerinden) | Veri: TÜİK; tablo: CC BY-SA 4.0 |
+| Nüfus (2007–2024) | TÜİK ADNKS, [Eurostat demo_r_pjanaggr3](https://ec.europa.eu/eurostat/databrowser/view/demo_r_pjanaggr3/default/table) (NUTS 3) üzerinden | Eurostat yeniden kullanım politikası (kaynak gösterilerek) |
+| İl GSYH (2004–2024) | TÜİK Bölgesel Hesaplar, [Eurostat nama_10r_3gdp](https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gdp/default/table) üzerinden | Eurostat yeniden kullanım politikası (kaynak gösterilerek) |
+| Arazi örtüsü | [ESA WorldCover 10 m 2021 v200](https://esa-worldcover.org/) (AWS Open Data, COG önizleme katmanı) | CC BY 4.0 · © ESA WorldCover project 2021 |
 | İl merkezi koordinatları, yüzölçümü | [Wikidata](https://www.wikidata.org/) | CC0 |
 
 Tüm kaynakların ayrıntısı (URL, indirme tarihi, SHA-256) derleme sırasında `app/data/sources.json`'a yazılır ve sitedeki

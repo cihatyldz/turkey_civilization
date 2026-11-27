@@ -43,7 +43,7 @@ export async function downloadCard({ provinces, nation, world, snapshot, url }) 
   g.fillText("TURKCIV · TÜRKİYE STRATEJİ HARİTASI", x0, H - 58);
   g.font = `400 12px ${BODY}`;
   g.fillStyle = MUTED;
-  g.fillText("Kaynak: TÜİK, geoBoundaries (© OpenStreetMap), AWS Terrain Tiles, Wikidata", x0, H - 38);
+  g.fillText("Kaynak: TÜİK (Eurostat), geoBoundaries (© OpenStreetMap), ESA WorldCover, AWS Terrain Tiles", x0, H - 38);
   g.fillText(url.length > 70 ? url.slice(0, 69) + "…" : url, x0, H - 22);
 
   const name = provinces.map((p) => `${p.plate}-${slug(p.name)}`).join("-vs-");

@@ -4,11 +4,11 @@ from __future__ import annotations
 
 YIELDS = [
     {"key": "population", "label": "Nüfus", "emoji": "👥", "color": "#e8d9b0", "unit": "kişi",
-     "field": "population", "source": "wikipedia_population",
-     "description": "Adrese Dayalı Nüfus Kayıt Sistemi'ne göre ilde ikamet eden nüfus (TÜİK ADNKS, 31.12.2023)."},
+     "field": "population", "source": "eurostat_population",
+     "description": "Adrese Dayalı Nüfus Kayıt Sistemi'ne göre ilde ikamet eden nüfus, yıl sonu (TÜİK ADNKS, Eurostat üzerinden)."},
     {"key": "gold", "label": "Altın", "emoji": "💰", "color": "#f2c94c", "unit": "milyon TL",
-     "field": "gdp_try_mn", "source": "wikipedia_gdp",
-     "description": "İl bazında gayrisafi yurt içi hasıla, cari fiyatlarla (TÜİK Bölgesel Hesaplar, 2021)."},
+     "field": "gdp_try_mn", "source": "eurostat_gdp",
+     "description": "İl bazında gayrisafi yurt içi hasıla, cari fiyatlarla (TÜİK Bölgesel Hesaplar, Eurostat üzerinden)."},
 ]
 
 # Planlanan verimler: arayüzde "yakında" olarak görünür (docs/ROADMAP.md).
@@ -22,21 +22,22 @@ PLANNED_YIELDS = [
 
 LENSES = [
     {"id": "region", "group": "people", "name": "Bölgeler", "emoji": "🧭", "scope": "province", "field": "region",
-     "kind": "category", "source": "wikipedia_population",
+     "kind": "category", "source": None,
      "description": "Türkiye'nin 7 coğrafi bölgesi (1941 Birinci Coğrafya Kongresi). İller bölgelerine göre boyanır."},
     {"id": "population", "group": "people", "name": "Nüfus", "emoji": "👥", "scope": "province", "field": "population",
      "kind": "sequential", "scale": "log", "unit": "kişi", "format": "int", "ramp": "people",
-     "source": "wikipedia_population", "description": "İlin toplam nüfusu (ADNKS 2023)."},
+     "source": "eurostat_population", "time": "population", "description": "İlin toplam nüfusu (ADNKS, yıl sonu)."},
     {"id": "density", "group": "people", "name": "Yoğunluk", "emoji": "🏙️", "scope": "province", "field": "density",
      "kind": "sequential", "scale": "log", "unit": "kişi / km²", "format": "int", "ramp": "people",
-     "source": "wikipedia_population",
-     "description": "Nüfus (ADNKS 2023) bölü il yüzölçümü (geoBoundaries sınırından, küresel alan)."},
+     "source": "eurostat_population", "time": "density",
+     "description": "Nüfus (ADNKS) bölü il yüzölçümü (geoBoundaries sınırından, küresel alan)."},
     {"id": "gdp_pc", "group": "economy", "name": "Kişi başı GSYH", "emoji": "💵", "scope": "province",
-     "field": "gdp_pc_usd", "kind": "sequential", "scale": "linear", "unit": "US$ / kişi", "format": "usd",
-     "ramp": "gold", "source": "wikipedia_gdp", "description": "İl kişi başı GSYH, ABD doları (TÜİK, 2024)."},
+     "field": "gdp_pc_eur", "kind": "sequential", "scale": "linear", "unit": "€ / kişi", "format": "eur",
+     "ramp": "gold", "source": "eurostat_gdp", "time": "gdp_pc_eur",
+     "description": "İl kişi başı GSYH, cari fiyatlarla euro (TÜİK Bölgesel Hesaplar)."},
     {"id": "gdp", "group": "economy", "name": "GSYH", "emoji": "💰", "scope": "province", "field": "gdp_try_mn",
      "kind": "sequential", "scale": "log", "unit": "milyon TL", "format": "try_mn", "ramp": "gold",
-     "source": "wikipedia_gdp", "description": "İl GSYH, cari fiyatlarla milyon TL (TÜİK, 2021)."},
+     "source": "eurostat_gdp", "time": "gdp_try_mn", "description": "İl GSYH, cari fiyatlarla milyon TL (TÜİK Bölgesel Hesaplar)."},
     {"id": "forest", "group": "land", "name": "Orman", "emoji": "🌲", "scope": "cell", "field": "cover_pct.forest",
      "kind": "sequential", "scale": "linear", "unit": "%", "format": "int", "ramp": "forest", "source": "esa_worldcover",
      "description": "Altıgenin ağaç örtüsüyle kaplı payı (ESA WorldCover 2021, su hariç)."},
@@ -57,21 +58,23 @@ LENSES = [
 LENS_GROUPS = [{"id": "people", "name": "Halk"}, {"id": "economy", "name": "Ekonomi"}, {"id": "land", "name": "Arazi"}]
 
 
-def nation_json(cfg: dict, provinces: list[dict], world: dict) -> dict:
+def nation_json(cfg: dict, provinces: list[dict], world: dict, stats: dict) -> dict:
     land_cells = sum(1 for w, o in zip(world["water"], world["owner"]) if w == 0 and o >= 0)
-    regions = [{**r} for r in cfg["regions"].values()]
+    nat, yp, yg = stats["national"], stats["latest_pop"], stats["latest_gdp"]
+    regions = [{**r} for r in cfg["regions"]]
     for r in regions:
         members = [p for p in provinces if p["region"] == r["id"]]
         r["provinces"] = len(members)
         r["population"] = sum(p["population"] for p in members)
     return {
         "name": cfg["map"]["name"],
-        "population": sum(p["population"] for p in provinces),
-        "population_year": provinces[0]["population_year"],
+        "population": int(nat["population"][yp]),
+        "population_year": yp,
         "area_km2": round(sum(p["area_km2"] for p in provinces)),
-        "gdp_try_mn": sum(p["gdp_try_mn"] for p in provinces),
-        "gdp_usd_mn": sum(p["gdp_usd_mn"] for p in provinces),
-        "gdp_year": 2021,
+        "gdp_try_mn": round(nat["gdp_try_mn"][yg], 1),
+        "gdp_eur_mn": round(nat["gdp_eur_mn"][yg], 1),
+        "gdp_pc_eur": round(nat["gdp_pc_eur"][yg]),
+        "gdp_year": yg,
         "provinces": len(provinces),
         "land_cells": land_cells,
         "yields": YIELDS,
@@ -93,4 +96,20 @@ def sources_json(catalog: dict, provenance: dict[str, list[dict]]) -> list[dict]
         # Rakım karoları onlarca dosya: künyeye ilk birkaçı yeter, toplamlar yukarıda.
         entry["files"] = files if len(files) <= 5 else files[:3] + [{"note": f"… ve {len(files) - 3} dosya daha"}]
         out.append(entry)
+    return out
+
+
+def timeseries_json(provinces: list[dict], stats: dict) -> dict:
+    """Zaman makinesi serileri: her alan için {years, values: [il][yıl], national: [yıl]} (il sırası provinces.json)."""
+    out = {"note": "Nüfus yılı ADNKS yıl sonudur (Eurostat 1 Ocak Y = ADNKS Y-1). GSYH cari fiyatlarla."}
+    for key in ("population", "gdp_try_mn", "gdp_eur_mn", "gdp_pc_eur"):
+        series = stats[key]
+        years = sorted(set.intersection(*(set(series[p["plate"]]) for p in provinces)))
+        nat = stats["national"][key]
+        digits = 0 if key in ("population", "gdp_pc_eur") else 1
+        out[key] = {
+            "years": years,
+            "values": [[round(series[p["plate"]][y], digits) for y in years] for p in provinces],
+            "national": [round(nat[y], digits) if y in nat else None for y in years],
+        }
     return out
