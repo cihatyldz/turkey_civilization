@@ -45,12 +45,14 @@ export function openHelp() {
       <tr><td>Tekerlek · iki parmak</td><td>Yakınlaş / uzaklaş</td></tr>
       <tr><td>Tıkla</td><td>İli seç ve panelini aç</td></tr>
       <tr><td><kbd>/</kbd></td><td>İl ara (ad ya da plaka)</td></tr>
+      <tr><td>⚔️ Karşılaştır</td><td>İl panelinden; sonra ikinci ili haritadan ya da aramadan seç</td></tr>
+      <tr><td>🖼️ Kart</td><td>İlin ya da düellonun paylaşılabilir PNG kartını indir</td></tr>
       <tr><td><kbd>L</kbd> · <kbd>Shift</kbd>+<kbd>L</kbd></td><td>Sonraki / önceki lens</td></tr>
       <tr><td><kbd>+</kbd> <kbd>−</kbd> · ok tuşları</td><td>Yakınlaş · kaydır</td></tr>
       <tr><td><kbd>0</kbd></td><td>Tüm Türkiye</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Paneli / pencereyi kapat</td></tr>
     </table>
-    <p class="muted">Bağlantı (URL) seçili ili ve lensi taşır; paylaşırsanız aynı görünüm açılır.</p>`;
+    <p class="muted">Bağlantı (URL) seçili ili, düellodaki ikinci ili ve lensi taşır (<code>#il=06&amp;vs=34&amp;lens=density</code>); paylaşırsanız aynı görünüm açılır.</p>`;
   openModal("#help");
 }
 

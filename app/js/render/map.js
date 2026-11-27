@@ -80,7 +80,7 @@ export class MapRenderer {
     // 5) il sınırları: iç şeritler + ince koyu çizgi; ulusal sınır
     const bandPx = Math.min(6, Math.max(1.2, rpx * 0.2));
     for (let o = 0; o < this.provinces.length; o++) {
-      if (o === st.selected) continue;
+      if (o === st.selected || o === st.compare) continue;
       strokeBands(ctx, this.edges.bands[o], st.bandColors[o], bandPx * px, st.dimBands ? 0.55 : 0.9);
     }
     strokeSegments(ctx, this.edges.province, "rgba(24,18,10,0.6)", Math.max(0.7, rpx * 0.05) * px);
@@ -88,11 +88,13 @@ export class MapRenderer {
     strokeSegments(ctx, this.edges.national, "#d6b25e", Math.max(1, rpx * 0.09) * px);
 
     // 6) seçili il ve fare altındaki hücre
-    if (st.selected >= 0) {
-      const b = this.edges.bands[st.selected];
+    // seçili il altın, düellodaki ikinci il açık mavi parıltıyla
+    for (const [o, glow] of [[st.selected, "255,244,214"], [st.compare ?? -1, "200,232,255"]]) {
+      if (o < 0) continue;
+      const b = this.edges.bands[o];
       strokeBands(ctx, b, "rgba(0,0,0,0.5)", (bandPx + 3) * px, 1);
-      strokeBands(ctx, b, st.bandColors[st.selected], bandPx * px, 1);
-      strokeBands(ctx, b, `rgba(255,244,214,${0.55 + 0.3 * Math.sin(st.time / 300)})`, Math.max(1, bandPx * 0.45) * px, 1, bandPx * 0.5 * px);
+      strokeBands(ctx, b, st.bandColors[o], bandPx * px, 1);
+      strokeBands(ctx, b, `rgba(${glow},${0.55 + 0.3 * Math.sin(st.time / 300)})`, Math.max(1, bandPx * 0.45) * px, 1, bandPx * 0.5 * px);
     }
     if (st.hover >= 0 && rpx > 5) {
       const p = new Path2D();
