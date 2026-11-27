@@ -21,6 +21,17 @@ export function openAlmanac(ctx, page = "yields") {
       <p>ESA WorldCover 2021 haritasının (~590 m önizleme katmanı) altıgene düşen örneklerinden her sınıfın payı hesaplanır;
       arazi görünümündeki renk bu sınıf renklerinin oranlara göre karışımıdır. Yüksek platolardaki otlaklar bozkır tonuyla çizilir.</p>
       <ul>${(world.tables.cover || []).map((c) => `<li><i class="sw" style="background:${c.color}"></i> ${esc(c.name)}</li>`).join("")}</ul>`],
+    quakes: ["Deprem", () => `
+      <p><b>Bu bir tehlike haritası değildir.</b> Türkiye'nin resmî deprem tehlike haritası AFAD'ın
+      <a href="https://tdth.afad.gov.tr/" target="_blank" rel="noopener">TDTH</a>'sidir. Buradaki katmanlar geçmişi gösterir:</p>
+      <ul>
+        <li><b>Deprem lensi:</b> USGS ComCat kataloğundaki 1900'den beri M≥4,5 depremlerin sismik momentleri, altıgen merkezinden
+          uzaklığa göre Gauss ağırlığıyla (30 km) toplanır ve tek bir depremin büyüklüğüne (Mw eşdeğeri) çevrilir.</li>
+        <li><b>Diri fay:</b> GEM Global Active Faults (Türkiye için EMME kataloğu) fay izlerine altıgen adımıyla uzaklık.</li>
+        <li><b>İl istatistikleri</b> (M≥5 sayısı, en büyük deprem) katalogdaki merkez üssünün düştüğü ile göredir; büyük depremlerde
+          merkez üssü il sınırına yakın olabilir (ör. 2023 Pazarcık depremi katalogda Gaziantep sınırı içinde).</li>
+        <li>1964 öncesi kayıtlar (ISC-GEM) daha seyrek ve konumları daha belirsizdir.</li>
+      </ul>`],
     rates: ["Kurlar", () => !rates ? "<p>Kur verisi yok.</p>" : `
       <p>GSYH'nin dolar, euro ve gram altın karşılıkları her yılın <b>yıllık ortalama</b> kuruyla hesaplanır
       (${rates.source === "tcmb_evds" ? "TCMB EVDS: döviz alış kuru, külçe altın satış fiyatı" : "ECB euro referans kurları"}).

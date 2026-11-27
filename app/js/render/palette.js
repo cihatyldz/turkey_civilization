@@ -29,6 +29,8 @@ export const RAMPS = {
   crop: ["#2b2818", "#58502a", "#8d7e38", "#bfa94a", "#e3cf68", "#fff1a8"].map(hex),
   built: ["#24262b", "#4a4549", "#7a6660", "#b2826d", "#e09a74", "#ffd2a6"].map(hex),
   diverging: ["#9c3d2c", "#d07a45", "#efd9a8", "#79c0b0", "#2b7f8c"].map(hex), // azalış ← 0 → artış
+  quake: ["#1f2532", "#3a3347", "#6c3a4b", "#a9433f", "#e0653a", "#ffb04a", "#fff0a6"].map(hex),
+  fault: ["#ffd27a", "#f08a4b", "#b8483f", "#5b3346", "#262c38"].map(hex), // yakın (sıcak) → uzak
 };
 const STEPPE = hex("#c3ad72"); // yüksek platolardaki otlak: bozkır tonu
 

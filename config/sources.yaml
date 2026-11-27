@@ -72,6 +72,24 @@ ecb_rates:
   used_for: [GSYH'nin dolar ve euro karşılığı]
   url: https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip
 
+usgs_comcat:
+  title: USGS ANSS Comprehensive Earthquake Catalog (ComCat)
+  publisher: ABD Jeoloji Araştırmaları Kurumu (USGS)
+  homepage: https://earthquake.usgs.gov/data/comcat/
+  license: Kamu malı (ABD hükümeti eseri)
+  vintage: 1900-01-01 – 2026-11-01, M ≥ 4,5 (1964 öncesi ISC-GEM kataloğu)
+  used_for: [Deprem enerjisi lensi, Büyük depremler, İl deprem sayıları]
+  endpoint: https://earthquake.usgs.gov/fdsnws/event/1/query
+
+gem_faults:
+  title: GEM Global Active Faults Database
+  publisher: Global Earthquake Model Foundation (Türkiye için EMME kataloğu)
+  homepage: https://github.com/GEMScienceTools/gem-global-active-faults
+  license: CC BY-SA 4.0
+  vintage: harmonize sürüm (GitHub master)
+  used_for: [Diri fay çizgileri, Diri faya uzaklık lensi]
+  url: https://raw.githubusercontent.com/GEMScienceTools/gem-global-active-faults/master/geojson/gem_active_faults_harmonized.geojson
+
 wikidata_provinces:
   title: Wikidata, Türkiye illeri ve il merkezleri
   publisher: Wikimedia Foundation

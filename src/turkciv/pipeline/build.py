@@ -12,9 +12,10 @@ from turkciv.names import NameIndex
 from turkciv.pipeline.catalog import lenses_json, nation_json, sources_json, timeseries_json
 from turkciv.pipeline.cover import build_cover
 from turkciv.pipeline.provinces import build_provinces
+from turkciv.pipeline.seismic import build_seismic
 from turkciv.pipeline.world import build_world, make_frame, world_json
 from turkciv.settings import Settings
-from turkciv.sources import eurostat, geoboundaries, natural_earth, rates, terrain_tiles, wikidata, worldcover
+from turkciv.sources import eurostat, geoboundaries, natural_earth, rates, seismic, terrain_tiles, wikidata, worldcover
 
 
 def write_json(path: Path, data) -> int:
@@ -60,6 +61,11 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
     layers.update(build_cover(frame, cfg, layers, cover_mosaic))
     step("İller")
     provinces = build_provinces(frame, cfg, geo, capitals, stats, layers)
+    step("Depremler (USGS) ve diri faylar (GEM)")
+    quakes = seismic.load_quakes(fetcher, catalog, cfg["map"]["bbox"], cfg["quakes"])
+    faults = seismic.load_faults(fetcher, catalog, cfg["map"]["bbox"])
+    quake_data = build_seismic(frame, cfg, layers, provinces, quakes, faults)
+    step(f"  {len(quakes)} deprem, {len(faults)} fay parçası, {len(quake_data['events'])} işaret")
     world = world_json(frame, cfg, layers)
 
     out = settings.output_dir
@@ -67,6 +73,7 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
         "world.json": write_json(out / "world.json", world),
         "provinces.json": write_json(out / "provinces.json", provinces),
         "nation.json": write_json(out / "nation.json", nation_json(cfg, provinces, world, stats)),
+        "quakes.json": write_json(out / "quakes.json", quake_data),
         "timeseries.json": write_json(out / "timeseries.json", timeseries_json(provinces, stats, fx)),
         "lenses.json": write_json(out / "lenses.json", lenses_json()),
         "sources.json": write_json(out / "sources.json", sources_json(catalog, fetcher.provenance)),

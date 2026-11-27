@@ -8,7 +8,7 @@ import { Timeline } from "./timeline.js";
 import { makeProjection } from "./projection.js";
 import { Banners } from "./render/banners.js";
 import { buildEdges } from "./render/edges.js";
-import { MapRenderer } from "./render/map.js";
+import { drawSeismic, MapRenderer } from "./render/map.js";
 import { hillshade, lensColors, provinceBandColors, terrainColors } from "./render/palette.js";
 import { openAlmanac, openHelp, closeModals } from "./ui/almanac.js";
 import { downloadCard } from "./ui/card.js";
@@ -34,8 +34,9 @@ const isMobile = () => matchMedia("(max-width: 720px)").matches;
 const PULSE_MS = 1800;
 
 async function main() {
-  const [world, provinces, nation, lenses, sources, timeseries] = await Promise.all([
-    ...["world", "provinces", "nation", "lenses", "sources"].map((n) => loadJSON(n)), loadJSON("timeseries", true)]);
+  const [world, provinces, nation, lenses, sources, timeseries, quakes] = await Promise.all([
+    ...["world", "provinces", "nation", "lenses", "sources"].map((n) => loadJSON(n)),
+    loadJSON("timeseries", true), loadJSON("quakes", true)]);
 
   const grid = new HexGrid(world.grid);
   const proj = makeProjection(world.projection);
@@ -50,7 +51,7 @@ async function main() {
   const money = new Money(timeseries?.rates);
   const timeline = timeseries ? new Timeline(timeseries, provinces, money) : null;
   // Zaman serisi yoksa zaman lenslerini (nüfus değişimi) gösterme
-  lenses.lenses = lenses.lenses.filter((l) => l.time !== "pop_change" || timeline);
+  lenses.lenses = lenses.lenses.filter((l) => (l.time !== "pop_change" || timeline) && (!l.overlay || quakes));
   const lensById = Object.fromEntries(lenses.lenses.map((l) => [l.id, l]));
   const timeLens = (id) => (id && timeline?.supports(lensById[id]) ? lensById[id] : null);
   const colorCache = new Map();
@@ -126,6 +127,8 @@ async function main() {
       colors: colorsFor(state.lens), terrainView: !state.lens, selected: state.selected, compare: state.compare,
       hover: state.hover, bandColors, dimBands: !!state.lens, time: pulsing ? now : Math.PI * 150,
     });
+    const overlay = state.lens ? lensById[state.lens].overlay : null;
+    if (overlay && quakes) drawSeismic(ctx, cam, dpr, quakes, { faults: true, events: overlay === "quakes", strong: overlay === "faults" });
     banners.draw(ctx, cam, dpr, grid.radius * cam.scale, state.selected, state.compare);
     if (animating || pulsing) requestDraw();
   }

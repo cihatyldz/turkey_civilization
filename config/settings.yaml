@@ -36,6 +36,41 @@ landcover:
     - { key: wetland, name: Sulak alan, color: "#5f8f7a" }
     - { key: moss, name: Yosun / liken, color: "#aaa58b" }
 
+quakes:
+  # USGS ComCat sorgusu: tarih aralığı sabit tutulur ki derleme tekrarlanabilir olsun.
+  start: "1900-01-01"
+  end: "2026-11-01"
+  min_mag: 4.5
+  kernel_km: 30           # deprem enerjisi lensi: Gauss çekirdeği yarıçapı
+  marker_min_mag: 5.5     # haritada işaretlenecek en küçük büyüklük
+  fault_simplify_km: 3    # fay çizgilerinde noktalar arası en kısa mesafe
+  # Yaygın adlar: UTC tarihi (aynı gün birden çok ana şok varsa "tarih@büyüklük") → ad. Ad, o günün (ya da o
+  # büyüklükteki) en büyük olayına verilir; katalog merkez üssü il sınırına yakın düştüğünde il adı yanıltıcı olabilir.
+  names:
+    "1939-12-26": Erzincan depremi
+    "1942-12-20": Niksar–Erbaa depremi
+    "1943-11-26": Tosya–Ladik depremi
+    "1944-02-01": Bolu–Gerede depremi
+    "1953-03-18": Yenice–Gönen depremi
+    "1957-05-26": Abant depremi
+    "1966-08-19": Varto depremi
+    "1967-07-22": Mudurnu depremi
+    "1970-03-28": Gediz depremi
+    "1971-05-22": Bingöl depremi
+    "1975-09-06": Lice depremi
+    "1976-11-24": Çaldıran depremi
+    "1983-10-30": Horasan–Narman depremi
+    "1992-03-13": Erzincan depremi
+    "1995-10-01": Dinar depremi
+    "1998-06-27": Adana–Ceyhan depremi
+    "1999-08-17": Marmara (Gölcük) depremi
+    "1999-11-12": Düzce depremi
+    "2011-10-23": Van (Erciş) depremi
+    "2020-01-24": Elazığ (Sivrice) depremi
+    "2020-10-30": İzmir (Sisam) depremi
+    "2023-02-06@7.8": Pazarcık (Kahramanmaraş) depremi
+    "2023-02-06@7.5": Elbistan (Kahramanmaraş) depremi
+
 terrain:
   # Altıgenin kara sayılması için kara (rakım > 0) örneklerinin oranı.
   land_fraction: 0.5
