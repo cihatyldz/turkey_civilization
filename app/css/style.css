@@ -250,4 +250,11 @@ body.panel-open #lens-area { left: calc((100vw - 408px) / 2); max-width: calc(10
 table.rates { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; margin-top: 8px; }
 table.rates th, table.rates td { padding: 5px 8px; border-bottom: 1px solid var(--line-soft); text-align: right; }
 table.rates th:first-child, table.rates td:first-child { text-align: left; color: var(--gold-hi); }
-@media (max-width: 720px) { .currency { padding: 5px 4px; } }
+@media (max-width: 720px) {
+  .currency { padding: 5px 2px; width: 64px; flex: none; }
+  .search { min-width: 90px; }
+  body.has-timebar .legend { bottom: 138px; }
+}
+@media (max-width: 420px) {
+  .brand-text { display: none; }
+}

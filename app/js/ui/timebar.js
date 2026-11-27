@@ -16,6 +16,7 @@ export function initTimebar({ onYear, onPlay }) {
 
 export function renderTimebar(years, year, playing) {
   const el = $("#timebar");
+  document.body.classList.toggle("has-timebar", !!years);
   if (!years) {
     el.hidden = true;
     return;
