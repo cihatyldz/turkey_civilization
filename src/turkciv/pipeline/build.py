@@ -1,0 +1,67 @@
+"""Tüm veri hattı: kaynakları indir → katmanları üret → app/data/*.json yaz."""
+
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+
+from turkciv.geo.projection import make_projection
+from turkciv.http import Fetcher
+from turkciv.names import NameIndex
+from turkciv.pipeline.catalog import lenses_json, nation_json, sources_json
+from turkciv.pipeline.provinces import build_provinces
+from turkciv.pipeline.world import build_world, make_frame, world_json
+from turkciv.settings import Settings
+from turkciv.sources import geoboundaries, natural_earth, terrain_tiles, tuik, wikidata
+
+
+def write_json(path: Path, data) -> int:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    path.write_text(text, encoding="utf-8")
+    return len(text.encode("utf-8"))
+
+
+def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int]:
+    cfg, catalog = settings.config, settings.sources
+    fetcher = Fetcher(settings.cache_dir, settings.user_agent, refresh=refresh)
+    t0 = time.time()
+
+    def step(msg: str) -> None:
+        log(f"[{time.time() - t0:5.1f}s] {msg}")
+
+    step("İl sınırları (geoBoundaries)")
+    geo = geoboundaries.load_provinces(fetcher, catalog)
+    index = NameIndex({p["plate"]: p["name"] for p in geo}, cfg.get("name_aliases"))
+
+    step("İl merkezleri (Wikidata)")
+    capitals = wikidata.load_capitals(fetcher, catalog, settings.root)
+    step("Nüfus (TÜİK ADNKS)")
+    population = tuik.load_population(fetcher, catalog, index)
+    step("GSYH (TÜİK)")
+    gdp = tuik.load_gdp(fetcher, catalog, index)
+
+    frame = make_frame(make_projection(cfg["projection"]), cfg["map"]["bbox"], cfg["grid"]["hex_radius_km"])
+    step(f"Izgara {frame.grid.cols}×{frame.grid.rows} = {frame.grid.size} altıgen")
+    step("Göller (Natural Earth)")
+    lakes = natural_earth.load_lakes(fetcher, catalog, frame.lonlat_envelope(), cfg.get("lake_names"))
+    step("Rakım karoları (AWS Terrain Tiles)")
+    mosaic = terrain_tiles.load_mosaic(fetcher, catalog, frame.lonlat_envelope(), cfg["elevation"]["zoom"])
+
+    step("Dünya katmanları")
+    layers = build_world(frame, cfg, geo, lakes, mosaic)
+    step("İller")
+    provinces = build_provinces(frame, cfg, geo, capitals, population, gdp, layers)
+    world = world_json(frame, cfg, layers)
+
+    out = settings.output_dir
+    sizes = {
+        "world.json": write_json(out / "world.json", world),
+        "provinces.json": write_json(out / "provinces.json", provinces),
+        "nation.json": write_json(out / "nation.json", nation_json(cfg, provinces, world)),
+        "lenses.json": write_json(out / "lenses.json", lenses_json()),
+        "sources.json": write_json(out / "sources.json", sources_json(catalog, fetcher.provenance)),
+    }
+    step("Bitti: " + ", ".join(f"{k} {v / 1024:.0f} KB" for k, v in sizes.items()))
+    return sizes

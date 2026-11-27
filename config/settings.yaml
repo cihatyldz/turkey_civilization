@@ -1,0 +1,83 @@
+# turkciv veri hattı ayarları. Ortam (yollar, User-Agent) .env'den; harita ve kurallar buradan.
+
+map:
+  name: Türkiye
+  # Haritanın kapsadığı alan: lon_min, lat_min, lon_max, lat_max. Komşu kıyılar ve denizler de görünsün.
+  bbox: [25.3, 34.4, 45.3, 42.6]
+
+projection:
+  # Lambert konik konform (küresel). Türkiye için standart paralel 37° ve 41°.
+  kind: lcc
+  lat0: 39.0
+  lon0: 35.0
+  lat1: 37.0
+  lat2: 41.0
+
+grid:
+  orientation: pointy  # sivri tepeli altıgenler, "odd-r" ofset satırları
+  hex_radius_km: 7.0   # merkezden köşeye; ~127 km² altıgen, Türkiye ~6.200 kara altıgeni
+
+elevation:
+  # AWS Terrain Tiles (Terrarium) yakınlaştırma seviyesi. 7: ~0,95 km piksel, altıgen başına ~140 örnek.
+  zoom: 7
+
+terrain:
+  # Altıgenin kara sayılması için kara (rakım > 0) örneklerinin oranı.
+  land_fraction: 0.5
+  # İl sınırı içinde kalan kıyı altıgenleri için daha düşük eşik (adalar ve girintili kıyılar kaybolmasın).
+  land_fraction_in_province: 0.3
+  # Sınıflar sırayla denenir; ilk tutan kural kazanır. relief = altıgen içi rakımın standart sapması (m).
+  classes:
+    - key: mountain
+      name: Dağ
+      rule: "relief ≥ 260 m, ya da en yüksek nokta ≥ 2.400 m ve relief ≥ 180 m"
+      relief_min: 260
+      alt: { elev_max_min: 2400, relief_min: 180 }
+    - key: hills
+      name: Tepelik
+      rule: "relief ≥ 110 m"
+      relief_min: 110
+    - key: plateau
+      name: Plato / bozkır
+      rule: "ortalama rakım ≥ 900 m, düz"
+      elev_min: 900
+    - key: plain
+      name: Ova
+      rule: "ortalama rakım < 900 m, düz"
+
+regions:
+  # Wikipedia tablosundaki (İngilizce) bölge adı → kimlik, Türkçe ad, harita rengi
+  "Marmara": { id: marmara, name: Marmara, color: "#c8554b" }
+  "Aegean": { id: ege, name: Ege, color: "#3f8fc4" }
+  "Mediterranean": { id: akdeniz, name: Akdeniz, color: "#e0a23a" }
+  "Central Anatolia": { id: ic_anadolu, name: İç Anadolu, color: "#b3884f" }
+  "Black Sea": { id: karadeniz, name: Karadeniz, color: "#3f9a6a" }
+  "Eastern Anatolia": { id: dogu_anadolu, name: Doğu Anadolu, color: "#8a6bbd" }
+  "Southeastern Anatolia": { id: guneydogu_anadolu, name: Güneydoğu Anadolu, color: "#c9733f" }
+
+# Natural Earth göl adı ("name" alanı) → haritada görünecek Türkçe ad. Listede olmayanlar için name_tr kullanılır.
+# (NE'de Karakaya'nın name_tr'si hatalı: "Şakşak Dağı".)
+lake_names:
+  "Lake Van": Van Gölü
+  "Lake Tuz": Tuz Gölü
+  "Beyşehir": Beyşehir Gölü
+  "Eğirdir": Eğirdir Gölü
+  "Saksak Dagi": Karakaya Baraj Gölü
+  "Ataturk Barajt": Atatürk Baraj Gölü
+  "Keban Baraji": Keban Baraj Gölü
+  "Lake Sevan": Sevan Gölü
+  "Lake Urmia": Urmiye Gölü
+  "Buhayrat al-Assad": Esad Gölü
+
+# Kaynaklardaki il adı yazımları farklı olabilir (İzmir/Izmir, Hakkâri/Hakkari...). Ad normalize edildikten sonra
+# hâlâ eşleşmeyenler için takma adlar: normalize edilmiş ad → plaka kodu.
+name_aliases:
+  afyon: "03"
+  icel: "33"
+  k maras: "46"
+  maras: "46"
+  urfa: "63"
+  antep: "27"
+  izmit: "41"
+  adapazari: "54"
+  antakya: "31"

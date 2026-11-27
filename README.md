@@ -6,9 +6,17 @@ Altıgen arazi, 81 il "şehir" olarak, il sınırları "kültür sınırı" olar
 Fikir Andrej Karpathy'nin [usaciv](https://karpathy.ai/usaciv/) projesinden geliyor. Bu depo kodunu kopyalamıyor;
 aynı fikri Türkiye verisiyle, kendi kodumuzla ve usaciv'de olmayan katmanlarla yeniden kuruyor.
 
-> Durum: **prototip (v0.1)**. Ayrıntılar için [docs/ROADMAP.md](docs/ROADMAP.md).
+> Durum: **prototip (v0.1)**. Ayrıntılar ve sıradaki işler için [docs/ROADMAP.md](docs/ROADMAP.md).
+
+![turkciv önizleme: Türkiye'nin altıgen strateji haritası](docs/img/onizleme.png)
+
+**Şu an neler var:** ~14 bin altıgenlik arazi (dağ, tepelik, plato, ova, göller, deniz derinliği), 81 il plakalı şehir
+afişleriyle, bölge renginde il sınırları, il paneli (nüfus, yüzölçümü, yoğunluk, GSYH, kişi başı GSYH, arazi bileşimi,
+81 il içindeki sıralar), 7 lens, il arama, kaynak künyesini gösteren Almanak, paylaşılabilir bağlantı (`#il=06&lens=density`).
 
 ## Hızlı başlangıç
+
+Windows'ta tek komut: `powershell -ExecutionPolicy Bypass -File scripts/setup_dev.ps1`
 
 ```bash
 python -m venv .venv
@@ -19,6 +27,9 @@ turkciv serve          # http://localhost:8000: app/data hazır geldiği için h
 turkciv build          # veriyi kaynaklardan yeniden üretir (ağ erişimi gerekir)
 python -m pytest       # testler
 ```
+
+Yayınlama: `main`'e her birleşmede `.github/workflows/pages.yml` `app/` klasörünü GitHub Pages'e yükler
+(bir kez Settings → Pages → Source: **GitHub Actions** seçin). Her push ve PR'da `ci.yml` testleri çalıştırır.
 
 Docker:
 
