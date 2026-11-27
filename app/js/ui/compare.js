@@ -13,7 +13,7 @@ export function openDuelPanel(a, b, ctx) {
       <div class="duel-name">${esc(p.name)}</div>
       <div class="pn-sub">${esc(p.regionName)}</div>
     </div>`;
-  const rows = METRICS.map((m) => {
+  const rows = METRICS.filter((m) => m.get(a) != null && m.get(b) != null).map((m) => {
     const va = m.get(a), vb = m.get(b);
     const share = va + vb > 0 ? va / (va + vb) : 0.5;
     const win = va === vb ? 0 : va > vb ? -1 : 1;

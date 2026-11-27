@@ -3,12 +3,25 @@
 from __future__ import annotations
 
 YIELDS = [
-    {"key": "population", "label": "Nüfus", "emoji": "👥", "color": "#e8d9b0", "unit": "kişi",
+    {"key": "population", "label": "Nüfus", "emoji": "👥", "color": "#e8d9b0", "unit": "kişi", "year_field": "population_year",
      "field": "population", "source": "eurostat_population",
      "description": "Adrese Dayalı Nüfus Kayıt Sistemi'ne göre ilde ikamet eden nüfus, yıl sonu (TÜİK ADNKS, Eurostat üzerinden)."},
-    {"key": "gold", "label": "GSYH", "emoji": "💰", "color": "#f2c94c", "unit": "milyon TL",
+    {"key": "gold", "label": "GSYH", "emoji": "💰", "color": "#f2c94c", "unit": "milyon TL", "money": True, "year_field": "gdp_year",
      "field": "gdp_try_mn", "source": "eurostat_gdp",
      "description": "İl bazında gayrisafi yurt içi hasıla, cari fiyatlarla (TÜİK Bölgesel Hesaplar, Eurostat üzerinden)."},
+]
+
+# TÜİK anahtarıyla dolan göstergeler (alan nation.json'da yoksa gösterilmez).
+TUIK_YIELDS = [
+    {"key": "food", "label": "Yiyecek", "emoji": "🌾", "color": "#9fcf6a", "field": "gva_agri_try_mn", "money": True,
+     "year_field": "gdp_year", "source": "tuik_sdmx",
+     "description": "Tarım, ormancılık ve balıkçılık katma değeri, cari fiyatlarla (TÜİK Bölgesel Hesaplar)."},
+    {"key": "production", "label": "Üretim", "emoji": "⚙️", "color": "#d9a066", "field": "gva_ind_try_mn", "money": True,
+     "year_field": "gdp_year", "source": "tuik_sdmx",
+     "description": "Sanayi (madencilik, imalat, enerji) ve inşaat katma değeri, cari fiyatlarla (TÜİK Bölgesel Hesaplar)."},
+    {"key": "culture", "label": "Kültür", "emoji": "🎭", "color": "#d58fd0", "field": "museum_visitors", "unit": "ziyaretçi",
+     "year_field": "museum_year", "source": "tuik_sdmx",
+     "description": "Müze ve ören yeri ziyaretçi sayısı (TÜİK Kültür İstatistikleri)."},
 ]
 
 # Planlanan verimler: arayüzde "yakında" olarak görünür (docs/ROADMAP.md).
@@ -43,6 +56,36 @@ LENSES = [
      "field": "population", "kind": "diverging", "scale": "linear", "unit": "%", "format": "pct", "ramp": "diverging",
      "source": "eurostat_population", "time": "pop_change",
      "description": "Seçili yıldaki nüfusun 2007'ye (ADNKS'nin ilk yılı) göre değişimi."},
+    {"id": "hdi", "group": "people", "name": "İnsani gelişme", "emoji": "🎓", "scope": "province", "field": "hdi",
+     "kind": "sequential", "scale": "linear", "unit": "endeks", "format": "dec3", "ramp": "people", "source": "tuik_sdmx",
+     "description": "İnsani Gelişme Endeksi: eğitim, gelir ve yaşam beklentisi alt endekslerinin bileşimi (TÜİK, il düzeyi)."},
+    {"id": "infant", "group": "people", "name": "Bebek ölümü", "emoji": "🍼", "scope": "province", "field": "infant_mortality",
+     "kind": "sequential", "scale": "linear", "unit": "‰", "format": "dec1", "ramp": "built", "source": "tuik_sdmx",
+     "description": "Bebek ölüm hızı: bin canlı doğumda bir yaşını doldurmadan ölen bebek sayısı (TÜİK Ölüm İstatistikleri)."},
+    {"id": "agri", "group": "economy", "name": "Tarım (Yiyecek)", "emoji": "🌾", "scope": "province", "field": "gva_agri_try_mn",
+     "kind": "sequential", "scale": "log", "unit": "toplam", "format": "money", "money": "total", "ramp": "crop",
+     "source": "tuik_sdmx", "time": "gva_agri_try_mn",
+     "description": "Tarım, ormancılık ve balıkçılık katma değeri (TÜİK Bölgesel Hesaplar), seçilen para biriminde."},
+    {"id": "industry", "group": "economy", "name": "Sanayi (Üretim)", "emoji": "⚙️", "scope": "province", "field": "gva_ind_try_mn",
+     "kind": "sequential", "scale": "log", "unit": "toplam", "format": "money", "money": "total", "ramp": "built",
+     "source": "tuik_sdmx", "time": "gva_ind_try_mn",
+     "description": "Sanayi (madencilik, imalat, enerji) ve inşaat katma değeri (TÜİK Bölgesel Hesaplar), seçilen para biriminde."},
+    {"id": "agri_share", "group": "economy", "name": "Tarımın payı", "emoji": "🚜", "scope": "province", "field": "agri_share",
+     "kind": "sequential", "scale": "linear", "unit": "%", "format": "share", "ramp": "crop", "source": "tuik_sdmx",
+     "description": "Tarımın il katma değeri içindeki payı (TÜİK, son yıl)."},
+    {"id": "ind_share", "group": "economy", "name": "Sanayinin payı", "emoji": "🏭", "scope": "province", "field": "ind_share",
+     "kind": "sequential", "scale": "linear", "unit": "%", "format": "share", "ramp": "built", "source": "tuik_sdmx",
+     "description": "Sanayi ve inşaatın il katma değeri içindeki payı (TÜİK, son yıl)."},
+    {"id": "museum_visitors", "group": "culture", "name": "Müze ziyaretçisi", "emoji": "🎭", "scope": "province",
+     "field": "museum_visitors", "kind": "sequential", "scale": "log", "unit": "ziyaretçi", "format": "int", "ramp": "gold",
+     "source": "tuik_sdmx", "time": "museum_visitors_series",
+     "description": "Müze ve ören yeri ziyaretçi sayısı (TÜİK Kültür İstatistikleri). Pandemi yılları (2020-21) belirgin düşüştür."},
+    {"id": "museums", "group": "culture", "name": "Müze sayısı", "emoji": "🏛️", "scope": "province", "field": "museums",
+     "kind": "sequential", "scale": "sqrt", "unit": "müze", "format": "int", "ramp": "gold", "source": "tuik_sdmx",
+     "description": "Bakanlığa bağlı, özel ve Millî Saraylar müzeleri toplamı (TÜİK)."},
+    {"id": "vehicles", "group": "transport", "name": "Araç sahipliği", "emoji": "🚗", "scope": "province", "field": "vehicles_per_1000",
+     "kind": "sequential", "scale": "linear", "unit": "araç / 1000 kişi", "format": "int", "ramp": "people", "source": "tuik_sdmx",
+     "description": "Trafiğe kayıtlı motorlu kara taşıtı sayısı, bin kişi başına (TÜİK, son ay)."},
     {"id": "forest", "group": "land", "name": "Orman", "emoji": "🌲", "scope": "cell", "field": "cover_pct.forest",
      "kind": "sequential", "scale": "linear", "unit": "%", "format": "int", "ramp": "forest", "source": "esa_worldcover",
      "description": "Altıgenin ağaç örtüsüyle kaplı payı (ESA WorldCover 2021, su hariç)."},
@@ -69,6 +112,7 @@ LENSES = [
 ]
 
 LENS_GROUPS = [{"id": "people", "name": "Halk", "emoji": "👥"}, {"id": "economy", "name": "Ekonomi", "emoji": "💰"},
+               {"id": "culture", "name": "Kültür", "emoji": "🎭"},
                {"id": "land", "name": "Doğa", "emoji": "🌿"}, {"id": "climate", "name": "İklim", "emoji": "🌡️"},
                {"id": "transport", "name": "Ulaşım", "emoji": "🛣️"}, {"id": "hazard", "name": "Afet", "emoji": "⚠️"}]
 
@@ -77,6 +121,12 @@ def nation_json(cfg: dict, provinces: list[dict], world: dict, stats: dict) -> d
     land_cells = sum(1 for w, o in zip(world["water"], world["owner"]) if w == 0 and o >= 0)
     nat, yp, yg = stats["national"], stats["latest_pop"], stats["latest_gdp"]
     regions = [{**r} for r in cfg["regions"]]
+    extra, yields = {}, list(YIELDS)
+    if stats.get("source") == "tuik":
+        extra = {f"gva_{k}_try_mn": round(nat[f"gva_{k}_try_mn"][yg], 1) for k in ("agri", "ind", "serv")}
+        extra["museum_visitors"] = sum(p["museum_visitors"] for p in provinces)
+        extra["museum_year"] = provinces[0]["museum_year"]
+        yields += TUIK_YIELDS
     for r in regions:
         members = [p for p in provinces if p["region"] == r["id"]]
         r["provinces"] = len(members)
@@ -90,16 +140,24 @@ def nation_json(cfg: dict, provinces: list[dict], world: dict, stats: dict) -> d
         "gdp_eur_mn": round(nat["gdp_eur_mn"][yg], 1),
         "gdp_pc_eur": round(nat["gdp_pc_eur"][yg]),
         "gdp_year": yg,
+        "data_source": stats.get("source", "eurostat"),
         "provinces": len(provinces),
         "land_cells": land_cells,
-        "yields": YIELDS,
-        "planned_yields": PLANNED_YIELDS,
+        **extra,
+        "yields": yields,
+        "planned_yields": [y for y in PLANNED_YIELDS if y["key"] not in {t["key"] for t in yields}],
         "regions": regions,
     }
 
 
-def lenses_json() -> dict:
-    return {"groups": LENS_GROUPS, "lenses": LENSES}
+def lenses_json(provinces: list[dict], world: dict) -> dict:
+    """Verisi olan katmanlar (ör. TÜİK anahtarı yoksa TÜİK'e özgü katmanlar düşer)."""
+    def has(lens):
+        if lens["scope"] == "province":
+            return all(p.get(lens["field"]) is not None for p in provinces)
+        head = lens["field"].split(".")[0]
+        return head in world
+    return {"groups": LENS_GROUPS, "lenses": [lens for lens in LENSES if has(lens)]}
 
 
 def sources_json(catalog: dict, provenance: dict[str, list[dict]]) -> list[dict]:
@@ -139,11 +197,13 @@ def timeseries_json(provinces: list[dict], stats: dict, rates: dict | None = Non
     if "gdp_pc_try" not in stats:
         pc = per_capita_try(stats)
         stats = {**stats, "gdp_pc_try": pc["by_plate"], "national": {**stats["national"], "gdp_pc_try": pc["national"]}}
-    for key in ("population", "gdp_try_mn", "gdp_eur_mn", "gdp_pc_eur", "gdp_pc_try"):
+    keys = ["population", "gdp_try_mn", "gdp_eur_mn", "gdp_pc_eur", "gdp_pc_try"]
+    keys += [k for k in ("gva_agri_try_mn", "gva_ind_try_mn", "gva_serv_try_mn", "museum_visitors_series") if k in stats]
+    for key in keys:
         series = stats[key]
         years = sorted(set.intersection(*(set(series[p["plate"]]) for p in provinces)))
         nat = stats["national"][key]
-        digits = 0 if key in ("population", "gdp_pc_eur", "gdp_pc_try") else 1
+        digits = 0 if key in ("population", "gdp_pc_eur", "gdp_pc_try", "museum_visitors_series") else 1
         out[key] = {
             "years": years,
             "values": [[round(series[p["plate"]][y], digits) for y in years] for p in provinces],

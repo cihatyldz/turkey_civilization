@@ -53,6 +53,30 @@ export function openProvincePanel(p, ctx) {
         <div><dt>⛰️ Rakım</dt><dd>ort. ${p.elev_mean != null ? fmt.m(p.elev_mean) : "—"}
           <span class="muted" title="~1 km'lik rakım örneklerinin en yükseği; gerçek zirve daha yüksektir">en yüksek ≈ ${p.elev_max != null ? fmt.m(p.elev_max) : "—"}</span></dd></div>
       </dl>
+      ${p.agri_share != null ? `<h3>Ekonomik yapı <small class="muted">${p.gdp_year}</small></h3>
+        <div class="terrain-bar" role="img" aria-label="Katma değerin sektörlere dağılımı">
+          <span style="flex:${p.agri_share};background:#9fcf6a" title="Tarım %${fmt.int(p.agri_share * 100)}"></span>
+          <span style="flex:${p.ind_share};background:#d9a066" title="Sanayi ve inşaat %${fmt.int(p.ind_share * 100)}"></span>
+          <span style="flex:${p.serv_share};background:#7fa7d9" title="Hizmetler %${fmt.int(p.serv_share * 100)}"></span>
+        </div>
+        <ul class="terrain-legend">
+          <li><i style="background:#9fcf6a"></i>🌾 Tarım <b>${fmt.pct(p.agri_share)}</b></li>
+          <li><i style="background:#d9a066"></i>⚙️ Sanayi + inşaat <b>${fmt.pct(p.ind_share)}</b></li>
+          <li><i style="background:#7fa7d9"></i>🛎️ Hizmetler <b>${fmt.pct(p.serv_share)}</b></li>
+        </ul>
+        <p class="muted small">Tarım katma değeri ${esc(money ? money.total(money.convert(p.gva_agri_try_mn, p.gdp_year)) : fmt.tryMn(p.gva_agri_try_mn))} (${p.ranks.gva_agri_try_mn}.),
+          sanayi ${esc(money ? money.total(money.convert(p.gva_ind_try_mn, p.gdp_year)) : fmt.tryMn(p.gva_ind_try_mn))} (${p.ranks.gva_ind_try_mn}.)</p>` : ""}
+      ${p.hdi != null ? `<h3>Toplum ve kültür</h3>
+        <dl class="stats">
+          <div><dt>🎓 İnsani gelişme <small>${p.hdi_year}</small></dt><dd>${p.hdi.toLocaleString("tr-TR", { minimumFractionDigits: 3 })} ${rank("hdi")}
+            <span class="muted">eğitim ${p.hdi_edu.toLocaleString("tr-TR")} · gelir ${p.hdi_income.toLocaleString("tr-TR")} · yaşam ${p.hdi_life.toLocaleString("tr-TR")}</span></dd></div>
+          ${p.infant_mortality != null ? `<div><dt>🍼 Bebek ölümü <small>${p.infant_year}</small></dt><dd>‰${p.infant_mortality.toLocaleString("tr-TR")} ${rank("infant_mortality")}
+            <span class="muted">bin canlı doğumda; sıra yüksekten düşüğe</span></dd></div>` : ""}
+          <div><dt>🎭 Müze <small>${p.museum_year}</small></dt><dd>${fmt.int(p.museums)} müze ${rank("museums")}
+            <span class="muted">${fmt.int(p.museum_visitors)} ziyaretçi (${p.ranks.museum_visitors}.)</span></dd></div>
+          ${p.vehicles_per_1000 != null ? `<div><dt>🚗 Araç sahipliği</dt><dd>${fmt.int(p.vehicles_per_1000)} / 1000 kişi ${rank("vehicles_per_1000")}
+            <span class="muted">otomobil ${fmt.int(p.cars_per_1000)} / 1000 · ${esc(p.vehicles_month)}</span></dd></div>` : ""}
+        </dl>` : ""}
       ${series ? `<h3>Zaman içinde</h3>
         ${series.population ? sparkline(series.population, { label: "👥 Nüfus", fmt: fmt.compact, mark: year }) : ""}
         ${pcSeries ? sparkline(pcSeries, { label: `💵 Kişi başı GSYH (${curName})`, fmt: (v) => money.perCapita(v), mark: year, color: "#7fc4b4" }) : ""}` : ""}
@@ -78,7 +102,7 @@ export function openProvincePanel(p, ctx) {
       <div class="planned">
         ${nation.planned_yields.map((y) => `<span class="chip" title="${esc(y.note)}">${y.emoji} ${esc(y.label)}</span>`).join("")}
       </div>
-      <p class="pn-foot">${p.cells} altıgen · Kaynak: TÜİK (ADNKS ${p.population_year}, il GSYH ${p.gdp_year}; Eurostat üzerinden), geoBoundaries, AWS Terrain Tiles, ESA WorldCover, Wikidata.
+      <p class="pn-foot">${p.cells} altıgen · Kaynak: TÜİK (ADNKS ${p.population_year}, il GSYH ${p.gdp_year}${p.hdi != null ? "" : "; Eurostat üzerinden"}), geoBoundaries, AWS Terrain Tiles, ESA WorldCover, Wikidata.
         <button class="link" data-guide>Rehberde kaynaklar ve yöntem</button></p>
     </div>`;
   el.hidden = false;

@@ -42,6 +42,7 @@ class Settings:
     user_agent: str
     port: int
     evds_key: str | None = None
+    tuik_key: str | None = None
     config: dict = field(default_factory=dict)
     sources: dict = field(default_factory=dict)
 
@@ -65,6 +66,7 @@ class Settings:
             user_agent=env.get("TURKCIV_USER_AGENT") or DEFAULT_USER_AGENT,
             port=int(env.get("TURKCIV_PORT", "8000")),
             evds_key=env.get("TURKCIV_EVDS_KEY") or env.get("EVDS") or None,
+            tuik_key=env.get("TURKCIV_TUIK_KEY") or env.get("TUIK") or None,
             config=config,
             sources=sources,
         )

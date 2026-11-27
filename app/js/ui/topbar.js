@@ -6,8 +6,8 @@ import { $, esc } from "./dom.js";
 export function renderTopbar(nation, money = null) {
   const live = nation.yields.map((y) => {
     const v = nation[y.field];
-    const text = y.key === "gold" ? (money ? money.total(money.convert(v, nation.gdp_year)) : fmt.tryMn(v)) : fmt.compact(v);
-    const year = y.key === "gold" ? nation.gdp_year : nation.population_year;
+    const year = nation[y.year_field] ?? nation.population_year;
+    const text = y.money ? (money ? money.total(money.convert(v, year)) : fmt.tryMn(v)) : fmt.compact(v);
     return `<span class="yield" style="--c:${y.color}" title="${esc(`${y.label} (${year}): ${y.description}`)}">
       <span class="yield-ic" aria-hidden="true">${y.emoji}</span><b>${esc(text)}</b></span>`;
   });
