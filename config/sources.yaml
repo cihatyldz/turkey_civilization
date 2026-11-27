@@ -38,6 +38,14 @@ natural_earth_lakes:
   url: https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_lakes.geojson
 
 
+tuik_sdmx:
+  title: TÜİK Veri Portalı SDMX servisi
+  publisher: Türkiye İstatistik Kurumu
+  homepage: https://veriportali.tuik.gov.tr/
+  license: TÜİK veri kullanım koşulları · kaynak gösterilerek
+  vintage: ADNKS (2007–son yıl), Bölgesel GSYH ve sektörler, İnsani Gelişme Endeksi, müze, ölüm, motorlu kara taşıtları
+  used_for: [İl nüfusu, İl GSYH ve sektörel katma değer, İnsani gelişme, Müze ve ziyaretçi, Bebek ölüm hızı, Araç sahipliği]
+
 eurostat_population:
   title: Bölgesel nüfus, NUTS 3 (demo_r_pjanaggr3)
   publisher: TÜİK Adrese Dayalı Nüfus Kayıt Sistemi · Eurostat

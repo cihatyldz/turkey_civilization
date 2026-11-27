@@ -48,6 +48,11 @@ Plaka koduna göre sıralı 81 il. Dizideki indeks `world.owner` değeridir.
 | `elev_mean`, `elev_max` | Kara altıgenlerinin ortalama rakımı; en yüksek nokta (m). |
 | `terrain_share` | `{mountain, hills, plateau, plain}` kara altıgeni payları. |
 | `cover_share`, `forest_pct`, `crop_pct` | Kara altıgenlerinde arazi örtüsü payları (0-1); orman ve tarım yüzdesi. |
+| `gva_agri_try_mn`, `gva_ind_try_mn`, `gva_serv_try_mn`, `agri_share`, `ind_share`, `serv_share` | TÜİK: tarım, sanayi+inşaat, hizmet katma değeri (milyon TL) ve payları (yalnız TÜİK anahtarıyla). |
+| `hdi`, `hdi_edu`, `hdi_income`, `hdi_life`, `hdi_year` | TÜİK İnsani Gelişme Endeksi ve alt endeksleri. |
+| `museums`, `museum_visitors`, `museum_year` | Müze sayısı ve müze/ören yeri ziyaretçisi. |
+| `infant_mortality`, `infant_year` | Bebek ölüm hızı (‰). |
+| `vehicles_per_1000`, `cars_per_1000`, `vehicles_month` | Bin kişi başına motorlu kara taşıtı ve otomobil (son ay). |
 | `quakes_m5`, `quake_max`, `quake_mw_max`, `fault_km_min` | Merkez üssü il içinde M≥5 deprem sayısı, en büyüğü `{mag, date}`, en yüksek Mw eşdeğeri, en yakın faya uzaklık. |
 | `ranks` | `{population, density, gdp_try_mn, gdp_pc_eur, area_km2, forest_pct, crop_pct, quakes_m5}` 81 il içinde sıra (1 = en yüksek). |
 

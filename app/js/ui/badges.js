@@ -11,6 +11,10 @@ const RULES = [
   { emoji: "⚠️", text: "M≥5 depremde ilk 10", test: (p) => p.ranks.quakes_m5 <= 10 },
   { emoji: "🏔️", text: "Ortalama rakımı 1.500 m üstü", test: (p) => p.elev_mean >= 1500 },
   { emoji: "🌊", text: "Kıyı ili", test: (p) => p.coastal },
+  { emoji: "🎓", text: "İnsani gelişmede ilk 5", test: (p) => p.ranks.hdi <= 5 },
+  { emoji: "🏭", text: "Sanayi payında ilk 5", test: (p) => p.ranks.ind_share <= 5 },
+  { emoji: "🚜", text: "Tarım payında ilk 5", test: (p) => p.ranks.agri_share <= 5 },
+  { emoji: "🎭", text: "Müze ziyaretçisinde ilk 5", test: (p) => p.ranks.museum_visitors <= 5 },
 ];
 
 export function badgesFor(p, provinces, extra = {}) {
