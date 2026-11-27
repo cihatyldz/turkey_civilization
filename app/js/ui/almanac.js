@@ -1,0 +1,67 @@
+// Almanak: her sayının ne olduğu ve nereden geldiği. Yardım penceresi de burada.
+
+import * as fmt from "../format.js";
+import { $, esc } from "./dom.js";
+
+export function openAlmanac(ctx, page = "yields") {
+  const { nation, lenses, world, sources } = ctx;
+  const pages = {
+    yields: ["Verimler", () => `
+      <p>Üst bardaki verimler Civilization'daki şehir verimlerinin gerçek karşılıkları. Şimdilik ikisi veriyle dolu, diğerleri yolda.</p>
+      ${nation.yields.map((y) => `<h4>${y.emoji} ${esc(y.label)}</h4><p>${esc(y.description)}</p>`).join("")}
+      <h4>Yakında</h4><ul>${nation.planned_yields.map((y) => `<li>${y.emoji} <b>${esc(y.label)}</b>: ${esc(y.note)}</li>`).join("")}</ul>`],
+    lenses: ["Lensler", () => lenses.lenses.map((l) => `<h4>${l.emoji} ${esc(l.name)}</h4><p>${esc(l.description)}
+      <span class="muted">${l.scope === "province" ? "İl düzeyinde" : "Altıgen düzeyinde"}${l.unit ? " · " + esc(l.unit) : ""}</span></p>`).join("")],
+    terrain: ["Arazi", () => `
+      <p>Her altıgen ≈ ${fmt.int(3 * Math.sqrt(3) / 2 * world.grid.radius ** 2)} km². Arazi sınıfı, altıgene düşen ~1 km'lik rakım örneklerinden
+      (ortalama, en yüksek ve standart sapma) kurallarla çıkar; sırayla denenir, ilk tutan kazanır:</p>
+      <ul>${world.tables.terrain.map((t) => `<li><b>${esc(t.name)}</b>: ${esc(t.rule)}</li>`).join("")}</ul>
+      ${Object.entries(world.tables.notes).map(([k, v]) => `<p><b>${esc(k)}</b>: ${esc(v)}</p>`).join("")}
+      <p class="muted">Bitki örtüsü (orman, tarla) henüz yok: ESA WorldCover ile eklenecek.</p>`],
+    sources: ["Kaynaklar", () => sources.map((s) => `
+      <div class="src">
+        <h4><a href="${esc(s.homepage)}" target="_blank" rel="noopener">${esc(s.title)}</a></h4>
+        <div class="muted">${esc(s.publisher)} · ${esc(s.license)}</div>
+        <div>Sürüm: ${esc(s.vintage)} · Kullanıldığı yer: ${s.used_for.map(esc).join(", ")}</div>
+        <div class="muted">${s.file_count} dosya, ${fmt.int(s.bytes / 1024)} KB${s.files[0]?.retrieved ? " · indirildi " + esc(s.files[0].retrieved) : ""}${s.files[0]?.revision ? " · revizyon " + s.files[0].revision : ""}</div>
+      </div>`).join("")],
+  };
+  $("#almanac-nav").innerHTML = Object.entries(pages).map(([id, [name]]) =>
+    `<button data-page="${id}" aria-current="${id === page}">${esc(name)}</button>`).join("");
+  $("#almanac-body").innerHTML = `<h2>${esc(pages[page][0])}</h2>${pages[page][1]()}`;
+  $("#almanac-nav").onclick = (e) => {
+    const b = e.target.closest("[data-page]");
+    if (b) openAlmanac(ctx, b.dataset.page);
+  };
+  openModal("#almanac");
+}
+
+export function openHelp() {
+  $("#help .modal-card").innerHTML = `
+    <button class="icon-btn close" data-close aria-label="Kapat">✕</button>
+    <h2>Nasıl kullanılır</h2>
+    <table class="keys">
+      <tr><td>Sürükle</td><td>Haritayı kaydır</td></tr>
+      <tr><td>Tekerlek · iki parmak</td><td>Yakınlaş / uzaklaş</td></tr>
+      <tr><td>Tıkla</td><td>İli seç ve panelini aç</td></tr>
+      <tr><td><kbd>/</kbd></td><td>İl ara (ad ya da plaka)</td></tr>
+      <tr><td><kbd>L</kbd> · <kbd>Shift</kbd>+<kbd>L</kbd></td><td>Sonraki / önceki lens</td></tr>
+      <tr><td><kbd>+</kbd> <kbd>−</kbd> · ok tuşları</td><td>Yakınlaş · kaydır</td></tr>
+      <tr><td><kbd>0</kbd></td><td>Tüm Türkiye</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Paneli / pencereyi kapat</td></tr>
+    </table>
+    <p class="muted">Bağlantı (URL) seçili ili ve lensi taşır; paylaşırsanız aynı görünüm açılır.</p>`;
+  openModal("#help");
+}
+
+function openModal(sel) {
+  const m = $(sel);
+  m.hidden = false;
+  m.onclick = (e) => { if (e.target === m || e.target.closest("[data-close]")) m.hidden = true; };
+}
+
+export function closeModals() {
+  let closed = false;
+  for (const m of document.querySelectorAll(".modal")) if (!m.hidden) { m.hidden = true; closed = true; }
+  return closed;
+}

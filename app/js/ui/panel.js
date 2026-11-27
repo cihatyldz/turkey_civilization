@@ -1,0 +1,60 @@
+// İl paneli: seçili ilin "şehir ekranı".
+
+import * as fmt from "../format.js";
+import { $, esc } from "./dom.js";
+
+const TERRAIN_COLORS = { mountain: "#8c806f", hills: "#a19a5f", plateau: "#c4ad6e", plain: "#8fae5a" };
+
+export function openProvincePanel(p, ctx) {
+  const { nation, world, onClose, onAlmanac } = ctx;
+  const region = nation.regions.find((r) => r.id === p.region);
+  const rank = (k) => `<span class="rank" title="81 il içinde sıra">${p.ranks[k]}.</span>`;
+  const gdpShare = p.gdp_try_mn / nation.gdp_try_mn;
+  const terrain = world.tables.terrain
+    .map((t) => ({ ...t, share: p.terrain_share[t.key] || 0 }))
+    .filter((t) => t.share > 0);
+
+  const el = $("#panel");
+  el.innerHTML = `
+    <header class="pn-head" style="--rc:${region?.color || "#888"}">
+      <div class="pn-plate">${esc(p.plate)}</div>
+      <div class="pn-titles">
+        <h2>${esc(p.name)}${p.plate === "06" ? ' <span class="capital" title="Başkent">★</span>' : ""}</h2>
+        <div class="pn-sub"><span class="dot"></span>${esc(region?.name || "")} Bölgesi · merkez ${esc(p.capital.name)}</div>
+      </div>
+      <button class="icon-btn" data-close aria-label="Paneli kapat">✕</button>
+    </header>
+    <div class="pn-body">
+      <dl class="stats">
+        <div><dt>👥 Nüfus <small>${p.population_year}</small></dt><dd>${fmt.int(p.population)} ${rank("population")}</dd></div>
+        <div><dt>📐 Yüzölçümü</dt><dd>${fmt.km2(p.area_km2)} ${rank("area_km2")}</dd></div>
+        <div><dt>🏙️ Yoğunluk</dt><dd>${fmt.int(p.density)} kişi/km² ${rank("density")}</dd></div>
+        <div><dt>💰 GSYH <small>${p.gdp_year}</small></dt><dd>${fmt.tryMn(p.gdp_try_mn)} ${rank("gdp_try_mn")}
+          <span class="muted">${fmt.usdMn(p.gdp_usd_mn)} · Türkiye payı ${fmt.pct(gdpShare)}</span></dd></div>
+        <div><dt>💵 Kişi başı GSYH <small>${p.gdp_pc_year}</small></dt><dd>${fmt.usd(p.gdp_pc_usd)} ${rank("gdp_pc_usd")}
+          <span class="muted">${fmt.int(p.gdp_pc_try)} ₺</span></dd></div>
+        <div><dt>⛰️ Rakım</dt><dd>ort. ${p.elev_mean != null ? fmt.m(p.elev_mean) : "—"}
+          <span class="muted" title="~1 km'lik rakım örneklerinin en yükseği; gerçek zirve daha yüksektir">en yüksek ≈ ${p.elev_max != null ? fmt.m(p.elev_max) : "—"}</span></dd></div>
+      </dl>
+      <h3>Arazi</h3>
+      <div class="terrain-bar" role="img" aria-label="Arazi bileşimi">
+        ${terrain.map((t) => `<span style="flex:${t.share};background:${TERRAIN_COLORS[t.key]}" title="${esc(t.name)} ${fmt.pct(t.share)}"></span>`).join("")}
+      </div>
+      <ul class="terrain-legend">
+        ${terrain.map((t) => `<li><i style="background:${TERRAIN_COLORS[t.key]}"></i>${esc(t.name)} <b>${fmt.pct(t.share)}</b></li>`).join("")}
+      </ul>
+      <h3>Yakında</h3>
+      <div class="planned">
+        ${nation.planned_yields.map((y) => `<span class="chip" title="${esc(y.note)}">${y.emoji} ${esc(y.label)}</span>`).join("")}
+      </div>
+      <p class="pn-foot">${p.cells} altıgen · Kaynak: TÜİK (ADNKS ${p.population_year}, il GSYH), geoBoundaries, AWS Terrain Tiles, Wikidata.
+        <button class="link" data-almanac>Almanak'ta ayrıntılar</button></p>
+    </div>`;
+  el.hidden = false;
+  el.querySelector("[data-close]").onclick = onClose;
+  el.querySelector("[data-almanac]").onclick = onAlmanac;
+}
+
+export function closeProvincePanel() {
+  $("#panel").hidden = true;
+}
