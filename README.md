@@ -63,6 +63,8 @@ Branch düzeni ve katkı kuralları: [docs/BRANCHING.md](docs/BRANCHING.md).
 | Nüfus (2007–2024) | TÜİK ADNKS, [Eurostat demo_r_pjanaggr3](https://ec.europa.eu/eurostat/databrowser/view/demo_r_pjanaggr3/default/table) (NUTS 3) üzerinden | Eurostat yeniden kullanım politikası (kaynak gösterilerek) |
 | İl GSYH (2004–2024) | TÜİK Bölgesel Hesaplar, [Eurostat nama_10r_3gdp](https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gdp/default/table) üzerinden | Eurostat yeniden kullanım politikası (kaynak gösterilerek) |
 | Arazi örtüsü | [ESA WorldCover 10 m 2021 v200](https://esa-worldcover.org/) (AWS Open Data, COG önizleme katmanı) | CC BY 4.0 · © ESA WorldCover project 2021 |
+| Depremler | [USGS ComCat](https://earthquake.usgs.gov/data/comcat/) (1900+, M≥4,5) | Kamu malı |
+| Diri faylar | [GEM Global Active Faults](https://github.com/GEMScienceTools/gem-global-active-faults) (EMME) | CC BY-SA 4.0 |
 | Döviz kurları, gram altın | [TCMB EVDS](https://evds3.tcmb.gov.tr/) (yıllık ortalama; API anahtarı gerekir) · yedek: [ECB referans kurları](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) | Kaynak gösterilerek |
 | İl merkezi koordinatları | [Wikidata](https://www.wikidata.org/) | CC0 |
 

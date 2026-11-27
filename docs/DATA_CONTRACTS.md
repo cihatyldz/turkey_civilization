@@ -21,6 +21,8 @@ Koordinatlar **dünya km'si** cinsindendir: Lambert konik konform projeksiyon (b
 | `elev_max` | int[N] | Hücredeki en yüksek kara rakımı (m). |
 | `relief` | int[N] | Hücre içi rakımın standart sapması (m). |
 | `lake` | int[N] | Göl hücrelerinde `lake_names` indeksi, diğerlerinde -1. |
+| `quake_mw` | float[N] | Tarihsel deprem enerjisi, Mw eşdeğeri (1900+, M≥4,5, 30 km Gauss çekirdeği); denizde 0. |
+| `fault_km` | int[N] | En yakın diri fay izine uzaklık (km, altıgen adımıyla); denizde -1. |
 | `cover` | int[N] | Baskın arazi örtüsü (`tables.cover` indeksi); kara dışında -1. |
 | `cover_pct` | obje | `{forest, shrub, grass, crop, built, bare, snow, wetland, moss}`: her biri int[N], sınıfın yüzdesi (su hariç, 0-100). |
 | `lake_names` | string[] | Göl adları. |
@@ -46,7 +48,14 @@ Plaka koduna göre sıralı 81 il. Dizideki indeks `world.owner` değeridir.
 | `elev_mean`, `elev_max` | Kara altıgenlerinin ortalama rakımı; en yüksek nokta (m). |
 | `terrain_share` | `{mountain, hills, plateau, plain}` kara altıgeni payları. |
 | `cover_share`, `forest_pct`, `crop_pct` | Kara altıgenlerinde arazi örtüsü payları (0-1); orman ve tarım yüzdesi. |
-| `ranks` | `{population, density, gdp_try_mn, gdp_pc_eur, area_km2, forest_pct, crop_pct}` 81 il içinde sıra (1 = en yüksek). |
+| `quakes_m5`, `quake_max`, `quake_mw_max`, `fault_km_min` | Merkez üssü il içinde M≥5 deprem sayısı, en büyüğü `{mag, date}`, en yüksek Mw eşdeğeri, en yakın faya uzaklık. |
+| `ranks` | `{population, density, gdp_try_mn, gdp_pc_eur, area_km2, forest_pct, crop_pct, quakes_m5}` 81 il içinde sıra (1 = en yüksek). |
+
+## quakes.json
+
+`{version, range: {start, end, min_mag, marker_min_mag}, kernel_km, count, events: [...], faults: [...]}`.
+`events`: M ≥ `marker_min_mag` depremler `{date, year, mag, depth, x, y, cell, prov, place, usgs, name?}` (`prov` il indeksi
+ya da -1; `name` config'teki yaygın ad). `faults`: `{slip, rate, pts: [x0, y0, x1, y1, …]}` dünya km (sadeleştirilmiş).
 
 ## timeseries.json
 
@@ -72,6 +81,7 @@ source, description}`; `field` provinces.json'daki alan). `regions[]`: `{id, nam
 | `id`, `group`, `name`, `emoji`, `description`, `source` | Kimlik ve metinler; `source` sources.json kimliği. |
 | `scope` | `province` (değer `provinces[].field`) ya da `cell` (değer `world[field][i]`). |
 | `field` | Okunacak alan; noktalı yol olabilir (`cover_pct.forest`). |
+| `overlay` | `quakes` ya da `faults`: lens açıkken `quakes.json`'dan deprem daireleri ve/veya fay çizgileri çizilir. |
 | `kind` | `sequential`, `diverging` (0 ortada, simetrik alan) ya da `category` (kategori: bölge rengi). |
 | `time` | Varsa lens zaman makinesini destekler: `population`, `density`, `pop_change`, `gdp_try_mn`, `gdp_pc_eur` (`timeseries.json`). |
 | `time_domain` | `year`: renk alanı yalnız seçili yıldan (nominal TL); yoksa tüm yıllardan (yıllar karşılaştırılabilir). |

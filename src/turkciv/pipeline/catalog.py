@@ -52,6 +52,14 @@ LENSES = [
     {"id": "built", "group": "land", "name": "Yapılaşma", "emoji": "🏘️", "scope": "cell", "field": "cover_pct.built",
      "kind": "sequential", "scale": "sqrt", "unit": "%", "format": "int", "ramp": "built", "source": "esa_worldcover",
      "description": "Altıgenin bina, yol ve diğer yapay yüzeylerle kaplı payı (ESA WorldCover 2021)."},
+    {"id": "quake", "group": "hazard", "name": "Deprem", "emoji": "⚠️", "scope": "cell", "field": "quake_mw",
+     "kind": "sequential", "scale": "linear", "unit": "Mw eşdeğeri", "format": "mw", "ramp": "quake", "source": "usgs_comcat",
+     "overlay": "quakes",
+     "description": "1900'den beri M≥4,5 depremlerin altıgen çevresinde (30 km) açığa çıkardığı toplam enerji, tek bir depremin büyüklüğü olarak. Resmî tehlike haritası değildir (bkz. AFAD TDTH)."},
+    {"id": "fault", "group": "hazard", "name": "Diri fay", "emoji": "〰️", "scope": "cell", "field": "fault_km",
+     "kind": "sequential", "scale": "sqrt", "unit": "km", "format": "int", "ramp": "fault", "source": "gem_faults",
+     "overlay": "faults",
+     "description": "Altıgenden en yakın diri fay izine uzaklık (GEM Global Active Faults, altıgen adımıyla ~12 km çözünürlük)."},
     {"id": "elevation", "group": "land", "name": "Rakım", "emoji": "⛰️", "scope": "cell", "field": "elev",
      "kind": "sequential", "scale": "linear", "unit": "m", "format": "int", "ramp": "elevation",
      "source": "terrain_tiles", "description": "Altıgenin ortalama kara rakımı (AWS Terrain Tiles, ~1 km örnekler)."},
@@ -60,7 +68,8 @@ LENSES = [
      "source": "terrain_tiles", "description": "Altıgen içindeki rakımın standart sapması: arazinin ne kadar kırıklı olduğu."},
 ]
 
-LENS_GROUPS = [{"id": "people", "name": "Halk"}, {"id": "economy", "name": "Ekonomi"}, {"id": "land", "name": "Arazi"}]
+LENS_GROUPS = [{"id": "people", "name": "Halk"}, {"id": "economy", "name": "Ekonomi"}, {"id": "land", "name": "Arazi"},
+               {"id": "hazard", "name": "Afet"}]
 
 
 def nation_json(cfg: dict, provinces: list[dict], world: dict, stats: dict) -> dict:

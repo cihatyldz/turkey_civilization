@@ -176,3 +176,61 @@ function lakeLabelPositions(grid, world) {
   });
   return acc.filter((a) => a.cells > 0).map((a) => ({ ...a, x: a.x / a.cells, y: a.y / a.cells }));
 }
+
+// Deprem katmanı: diri fay çizgileri (dünya uzayında) ve büyük deprem daireleri + etiketler (ekran uzayında).
+export function drawSeismic(ctx, cam, dpr, data, { faults, events, strong }) {
+  const s = cam.scale, px = 1 / s;
+  if (faults) {
+    ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * (cam.w / 2 - cam.cx * s), dpr * (cam.h / 2 - cam.cy * s));
+    ctx.lineJoin = ctx.lineCap = "round";
+    for (const [color, w] of [["rgba(20,10,8,0.75)", strong ? 4 : 3], [strong ? "#ff5a3c" : "rgba(255,110,70,0.9)", strong ? 2 : 1.3]]) {
+      ctx.beginPath();
+      for (const f of data.faults) {
+        const p = f.pts;
+        ctx.moveTo(p[0], p[1]);
+        for (let k = 2; k < p.length; k += 2) ctx.lineTo(p[k], p[k + 1]);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = w * px;
+      ctx.stroke();
+    }
+  }
+  if (!events) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const z = Math.min(1.7, Math.max(0.8, (16 * s) / 20));
+  const minMag = s * 7 < 5 ? 6 : 5.5; // uzakta yalnız M≥6
+  const list = data.events.filter((e) => e.mag >= minMag).sort((a, b) => a.mag - b.mag);
+  for (const e of list) {
+    const [sx, sy] = cam.toScreen(e.x, e.y);
+    if (sx < -40 || sy < -40 || sx > cam.w + 40 || sy > cam.h + 40) continue;
+    const r = (3 + (e.mag - 5.5) * 5) * z;
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.fillStyle = e.mag >= 7 ? "rgba(255,80,50,0.45)" : "rgba(255,140,80,0.3)";
+    ctx.fill();
+    ctx.lineWidth = e.mag >= 7 ? 1.6 : 1;
+    ctx.strokeStyle = e.mag >= 7 ? "#ffd2b0" : "rgba(255,200,160,0.8)";
+    ctx.stroke();
+  }
+  // etiketler: M≥7 (yakında M≥6,5), çakışanlar atlanır
+  ctx.font = "600 11.5px Inter, system-ui, sans-serif";
+  ctx.textBaseline = "middle";
+  const placed = [];
+  for (const e of [...list].reverse()) {
+    if (e.mag < (s * 7 > 8 ? 6.5 : 7)) continue;
+    const [sx, sy] = cam.toScreen(e.x, e.y);
+    const text = `${e.year} · M${e.mag.toFixed(1).replace(".", ",")}${e.name ? " · " + e.name.replace(/ depremi$/, "") : ""}`;
+    const w = ctx.measureText(text).width + 10, h = 18;
+    const box = { x: sx + 10, y: sy - h / 2, w, h };
+    if (placed.some((b) => box.x < b.x + b.w && b.x < box.x + box.w && box.y < b.y + b.h && b.y < box.y + box.h)) continue;
+    placed.push(box);
+    ctx.fillStyle = "rgba(24,10,8,0.82)";
+    ctx.fillRect(box.x, box.y, box.w, box.h);
+    ctx.strokeStyle = "rgba(255,150,110,0.7)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1);
+    ctx.fillStyle = "#ffe2cf";
+    ctx.textAlign = "left";
+    ctx.fillText(text, box.x + 5, sy + 0.5);
+  }
+}

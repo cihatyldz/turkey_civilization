@@ -53,6 +53,6 @@ export function renderLegend(lens, ctx) {
     <div class="lg-ticks"><span>${esc(fmt.lensValue({ ...lens, unit: "" }, lo))}</span>
       <span class="muted">${lens.kind === "diverging" ? "0" : lens.scale === "log" ? "log ölçek" : lens.scale === "sqrt" ? "karekök ölçek" : ""}${lens.time_domain === "year" ? " · yıl içi ölçek" : ""}</span>
       <span>${esc(fmt.lensValue({ ...lens, unit: "" }, hi))}</span></div>
-    <p class="lg-desc">${esc(lens.description)}</p>`;
+    <p class="lg-desc">${esc(lens.description)}${lens.overlay === "quakes" ? " Daireler: M≥5,5 depremler (uzakta M≥6); çizgiler: diri faylar." : lens.overlay === "faults" ? " Çizgiler: diri fay izleri." : ""}</p>`;
   el.hidden = false;
 }

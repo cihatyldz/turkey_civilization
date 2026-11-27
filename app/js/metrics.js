@@ -17,6 +17,7 @@ export const METRICS = [
   { key: "gdp_pc", label: "Kişi başı GSYH", emoji: "💵", get: (p) => moneyCtx.convert(p.gdp_pc_try, p.gdp_pc_year), fmt: (v) => moneyCtx.perCapita(v), rank: "gdp_pc_eur" },
   { key: "forest", label: "Orman", emoji: "🌲", get: (p) => p.forest_pct, fmt: (v) => `%${fmt.int(v)}`, rank: "forest_pct" },
   { key: "crop", label: "Tarım arazisi", emoji: "🌾", get: (p) => p.crop_pct, fmt: (v) => `%${fmt.int(v)}`, rank: "crop_pct" },
+  { key: "quakes", label: "M≥5 deprem (1900+)", emoji: "⚠️", get: (p) => p.quakes_m5, fmt: fmt.int, rank: "quakes_m5" },
   { key: "elev", label: "Ortalama rakım", emoji: "⛰️", get: (p) => p.elev_mean, fmt: fmt.m },
 ];
 

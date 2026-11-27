@@ -47,6 +47,8 @@ export function openProvincePanel(p, ctx) {
           <span class="muted">${esc([...gdpOther, `Türkiye payı ${fmt.pct(gdpShare)}`].join(" · "))}</span></dd></div>
         <div><dt>💵 Kişi başı GSYH <small>${p.gdp_pc_year}</small></dt><dd>${esc(pcMain)} ${rank("gdp_pc_eur")}
           <span class="muted">${esc(pcOther.join(" · "))}</span></dd></div>
+        ${p.quakes_m5 != null ? `<div><dt>⚠️ Deprem <small>1900+</small></dt><dd>${fmt.int(p.quakes_m5)} adet M≥5 ${rank("quakes_m5")}
+          <span class="muted">${p.quake_max ? `en büyük M${p.quake_max.mag.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} (${new Date(p.quake_max.date).toLocaleDateString("tr-TR")})` : "il içinde M≥5 kaydı yok"}${p.fault_km_min == null || p.fault_km_min < 0 ? "" : p.fault_km_min === 0 ? " · il içinden diri fay geçiyor" : ` · en yakın diri fay ~${fmt.int(p.fault_km_min)} km`}</span></dd></div>` : ""}
         <div><dt>⛰️ Rakım</dt><dd>ort. ${p.elev_mean != null ? fmt.m(p.elev_mean) : "—"}
           <span class="muted" title="~1 km'lik rakım örneklerinin en yükseği; gerçek zirve daha yüksektir">en yüksek ≈ ${p.elev_max != null ? fmt.m(p.elev_max) : "—"}</span></dd></div>
       </dl>
