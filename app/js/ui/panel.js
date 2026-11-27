@@ -6,7 +6,17 @@ import { $, esc } from "./dom.js";
 import { sparkline } from "./spark.js";
 
 export function openProvincePanel(p, ctx) {
-  const { nation, world, onClose, onAlmanac, onCompare, onCard, onLink, series, year } = ctx;
+  const { nation, world, onClose, onAlmanac, onCompare, onCard, onLink, series, year, money } = ctx;
+  const gdpMain = money ? money.total(money.convert(p.gdp_try_mn, p.gdp_year)) : fmt.tryMn(p.gdp_try_mn);
+  const pcMain = money ? money.perCapita(money.convert(p.gdp_pc_try, p.gdp_pc_year)) : `${fmt.int(p.gdp_pc_try)} ₺`;
+  const gdpOther = money ? money.others(p.gdp_try_mn, p.gdp_year, "total") : [];
+  const pcOther = money ? money.others(p.gdp_pc_try, p.gdp_pc_year, "pc") : [];
+  const cur = money?.currency || "try";
+  const pcSeries = series?.gdp_pc_try && money ? {
+    years: series.gdp_pc_try.years,
+    values: series.gdp_pc_try.values.map((v, k) => money.convert(v, series.gdp_pc_try.years[k])),
+  } : null;
+  const curName = { try: "₺, cari", usd: "$", eur: "€", gold: "gram altın" }[cur];
   const region = nation.regions.find((r) => r.id === p.region);
   const rank = (k) => `<span class="rank" title="81 il içinde sıra">${p.ranks[k]}.</span>`;
   const gdpShare = p.gdp_try_mn / nation.gdp_try_mn;
@@ -33,16 +43,16 @@ export function openProvincePanel(p, ctx) {
         <div><dt>👥 Nüfus <small>${p.population_year}</small></dt><dd>${fmt.int(p.population)} ${rank("population")}</dd></div>
         <div><dt>📐 Yüzölçümü</dt><dd>${fmt.km2(p.area_km2)} ${rank("area_km2")}</dd></div>
         <div><dt>🏙️ Yoğunluk</dt><dd>${fmt.int(p.density)} kişi/km² ${rank("density")}</dd></div>
-        <div><dt>💰 GSYH <small>${p.gdp_year}</small></dt><dd>${fmt.tryMn(p.gdp_try_mn)} ${rank("gdp_try_mn")}
-          <span class="muted">${fmt.eurMn(p.gdp_eur_mn)} · Türkiye payı ${fmt.pct(gdpShare)}</span></dd></div>
-        <div><dt>💵 Kişi başı GSYH <small>${p.gdp_pc_year}</small></dt><dd>${fmt.eur(p.gdp_pc_eur)} ${rank("gdp_pc_eur")}
-          <span class="muted">${fmt.int(p.gdp_pc_try)} ₺</span></dd></div>
+        <div><dt>💰 GSYH <small>${p.gdp_year}</small></dt><dd>${esc(gdpMain)} ${rank("gdp_try_mn")}
+          <span class="muted">${esc([...gdpOther, `Türkiye payı ${fmt.pct(gdpShare)}`].join(" · "))}</span></dd></div>
+        <div><dt>💵 Kişi başı GSYH <small>${p.gdp_pc_year}</small></dt><dd>${esc(pcMain)} ${rank("gdp_pc_eur")}
+          <span class="muted">${esc(pcOther.join(" · "))}</span></dd></div>
         <div><dt>⛰️ Rakım</dt><dd>ort. ${p.elev_mean != null ? fmt.m(p.elev_mean) : "—"}
           <span class="muted" title="~1 km'lik rakım örneklerinin en yükseği; gerçek zirve daha yüksektir">en yüksek ≈ ${p.elev_max != null ? fmt.m(p.elev_max) : "—"}</span></dd></div>
       </dl>
       ${series ? `<h3>Zaman içinde</h3>
         ${series.population ? sparkline(series.population, { label: "👥 Nüfus", fmt: fmt.compact, mark: year }) : ""}
-        ${series.gdp_pc_eur ? sparkline(series.gdp_pc_eur, { label: "💶 Kişi başı GSYH (€)", fmt: fmt.eur, mark: year, color: "#7fc4b4" }) : ""}` : ""}
+        ${pcSeries ? sparkline(pcSeries, { label: `💵 Kişi başı GSYH (${curName})`, fmt: (v) => money.perCapita(v), mark: year, color: "#7fc4b4" }) : ""}` : ""}
       <h3>Arazi örtüsü</h3>
       <div class="terrain-bar" role="img" aria-label="Arazi örtüsü">
         ${cover.map((c) => `<span style="flex:${c.share};background:${c.color}" title="${esc(c.name)} ${fmt.pct(c.share)}"></span>`).join("")}

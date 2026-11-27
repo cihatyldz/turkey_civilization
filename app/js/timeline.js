@@ -1,6 +1,7 @@
 // Zaman makinesi verisi: timeseries.json'dan lens değerleri ve renk alanları.
 // Lens tanımındaki "time" alanı hangi serinin kullanılacağını söyler:
-//   population · gdp_try_mn · gdp_eur_mn · gdp_pc_eur: doğrudan seri
+//   population · gdp_try_mn · gdp_pc_try · gdp_eur_mn · gdp_pc_eur: doğrudan seri
+//   (lens.money varsa TL serisi, money.currency birimine o yılın ortalama kuruyla çevrilir)
 //   density: nüfus ÷ yüzölçümü
 //   pop_change: nüfusun serinin ilk yılına göre değişimi (oran)
 
@@ -9,9 +10,10 @@ import { scaleFn } from "./render/palette.js";
 const DERIVED = { density: "population", pop_change: "population" };
 
 export class Timeline {
-  constructor(ts, provinces) {
+  constructor(ts, provinces, money = null) {
     this.ts = ts;
     this.provinces = provinces;
+    this.money = money;
     this.domainCache = new Map();
   }
 
@@ -42,6 +44,7 @@ export class Timeline {
     if (v == null) return null;
     if (lens.time === "density") return v / this.provinces[i].area_km2;
     if (lens.time === "pop_change") return v / s.values[i][0] - 1;
+    if (lens.money && this.money) return this.money.convert(v, year);
     return v;
   }
 
@@ -52,7 +55,8 @@ export class Timeline {
   // Renk alanı: "global" lenslerde tüm yıllar (renkler yıllar arası karşılaştırılabilir),
   // "year" lenslerde yalnızca o yıl (ör. nominal TL: enflasyon yıllar arası karşılaştırmayı anlamsız kılar).
   domain(lens, year) {
-    const key = lens.time_domain === "year" ? `${lens.id}:${year}` : lens.id;
+    const cur = lens.money && this.money ? this.money.currency : "";
+    const key = `${lens.id}:${cur}:${lens.time_domain === "year" ? year : "*"}`;
     if (this.domainCache.has(key)) return this.domainCache.get(key);
     const years = lens.time_domain === "year" ? [year] : this.years(lens);
     const all = years.flatMap((y) => this.values(lens, y)).filter((v) => v != null);
@@ -66,6 +70,6 @@ export class Timeline {
   // İl paneli için ham seriler.
   provinceSeries(i) {
     const pick = (k) => (this.ts[k] ? { years: this.ts[k].years, values: this.ts[k].values[i], national: this.ts[k].national } : null);
-    return { population: pick("population"), gdp_pc_eur: pick("gdp_pc_eur") };
+    return { population: pick("population"), gdp_pc_try: pick("gdp_pc_try") };
   }
 }

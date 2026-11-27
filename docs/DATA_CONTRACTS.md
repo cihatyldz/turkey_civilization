@@ -50,8 +50,12 @@ Plaka koduna göre sıralı 81 il. Dizideki indeks `world.owner` değeridir.
 
 ## timeseries.json
 
-Zaman makinesi serileri. Her alan (`population`, `gdp_try_mn`, `gdp_eur_mn`, `gdp_pc_eur`) için
+Zaman makinesi serileri. Her alan (`population`, `gdp_try_mn`, `gdp_eur_mn`, `gdp_pc_eur`, `gdp_pc_try`) için
 `{years: [..], values: [il][yıl], national: [yıl]}`; il sırası `provinces.json` ile aynı. Nüfus yılı ADNKS yıl sonudur.
+`gdp_pc_try` = GSYH ÷ yıllık ortalama nüfus.
+
+`rates`: `{source: "tcmb_evds" | "ecb_rates", years, usd_try, eur_try, gold_try_gram}`: yıllık ortalama TL karşılıkları
+(1 $, 1 €, 1 gram altın; ECB yedeğinde altın `null`). Para lensleri TL serisini bu kurlarla çevirir.
 
 ## nation.json
 
@@ -71,8 +75,9 @@ source, description}`; `field` provinces.json'daki alan). `regions[]`: `{id, nam
 | `kind` | `sequential`, `diverging` (0 ortada, simetrik alan) ya da `category` (kategori: bölge rengi). |
 | `time` | Varsa lens zaman makinesini destekler: `population`, `density`, `pop_change`, `gdp_try_mn`, `gdp_pc_eur` (`timeseries.json`). |
 | `time_domain` | `year`: renk alanı yalnız seçili yıldan (nominal TL); yoksa tüm yıllardan (yıllar karşılaştırılabilir). |
+| `money` | `total` ya da `per_capita`: değer TL'dir, arayüz seçilen para birimine (₺, $, €, gram altın) çevirir; TL'de ölçek yıl içidir. |
 | `scale` | `linear`, `log`, `sqrt`. |
-| `unit`, `format` | Gösterim: `int`, `eur`, `usd`, `try_mn`, `pct` (işaretli yüzde). |
+| `unit`, `format` | Gösterim: `int`, `eur`, `usd`, `try_mn`, `pct` (işaretli yüzde), `money` (para birimine göre). |
 | `ramp` | Renk rampası adı (`app/js/ui/lenses.js`). |
 
 ## sources.json

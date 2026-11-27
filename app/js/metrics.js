@@ -2,12 +2,19 @@
 
 import * as fmt from "./format.js";
 
+// Para birimi bağlamı: main.js para birimi değişince günceller (varsayılan TL).
+export const moneyCtx = {
+  convert: (tryValue) => tryValue,
+  total: fmt.tryMn,
+  perCapita: (v) => `${fmt.int(v)} ₺`,
+};
+
 export const METRICS = [
   { key: "population", label: "Nüfus", emoji: "👥", get: (p) => p.population, fmt: fmt.int, rank: "population" },
   { key: "area", label: "Yüzölçümü", emoji: "📐", get: (p) => p.area_km2, fmt: fmt.km2, rank: "area_km2" },
   { key: "density", label: "Yoğunluk", emoji: "🏙️", get: (p) => p.density, fmt: (v) => `${fmt.int(v)} kişi/km²`, rank: "density" },
-  { key: "gdp", label: "GSYH", emoji: "💰", get: (p) => p.gdp_try_mn, fmt: fmt.tryMn, rank: "gdp_try_mn" },
-  { key: "gdp_pc", label: "Kişi başı GSYH", emoji: "💵", get: (p) => p.gdp_pc_eur, fmt: fmt.eur, rank: "gdp_pc_eur" },
+  { key: "gdp", label: "GSYH", emoji: "💰", get: (p) => moneyCtx.convert(p.gdp_try_mn, p.gdp_year), fmt: (v) => moneyCtx.total(v), rank: "gdp_try_mn" },
+  { key: "gdp_pc", label: "Kişi başı GSYH", emoji: "💵", get: (p) => moneyCtx.convert(p.gdp_pc_try, p.gdp_pc_year), fmt: (v) => moneyCtx.perCapita(v), rank: "gdp_pc_eur" },
   { key: "forest", label: "Orman", emoji: "🌲", get: (p) => p.forest_pct, fmt: (v) => `%${fmt.int(v)}`, rank: "forest_pct" },
   { key: "crop", label: "Tarım arazisi", emoji: "🌾", get: (p) => p.crop_pct, fmt: (v) => `%${fmt.int(v)}`, rank: "crop_pct" },
   { key: "elev", label: "Ortalama rakım", emoji: "⛰️", get: (p) => p.elev_mean, fmt: fmt.m },

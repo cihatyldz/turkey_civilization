@@ -2,6 +2,8 @@
 
 import { Camera } from "./camera.js";
 import { HexGrid } from "./hex.js";
+import { moneyCtx } from "./metrics.js";
+import { Money } from "./money.js";
 import { Timeline } from "./timeline.js";
 import { makeProjection } from "./projection.js";
 import { Banners } from "./render/banners.js";
@@ -45,7 +47,8 @@ async function main() {
   const renderer = new MapRenderer({ grid, world, provinces, edges, proj });
   const banners = new Banners(provinces, nation);
   const bandColors = provinceBandColors(provinces, nation);
-  const timeline = timeseries ? new Timeline(timeseries, provinces) : null;
+  const money = new Money(timeseries?.rates);
+  const timeline = timeseries ? new Timeline(timeseries, provinces, money) : null;
   // Zaman serisi yoksa zaman lenslerini (nüfus değişimi) gösterme
   lenses.lenses = lenses.lenses.filter((l) => l.time !== "pop_change" || timeline);
   const lensById = Object.fromEntries(lenses.lenses.map((l) => [l.id, l]));
@@ -79,7 +82,7 @@ async function main() {
 
   const state = { lens: null, year: null, playing: false, selected: -1, compare: -1, picking: false, hover: -1, pulseUntil: 0 };
   const ui = {
-    world, provinces, nation, lenses, sources,
+    world, provinces, nation, lenses, sources, rates: timeseries?.rates,
     domainFor: (lens) => (timeline?.supports(lens) ? timeline.domain(lens, timeline.clampYear(lens, state.year)) : null),
     yearFor: (lens) => (timeline?.supports(lens) ? timeline.clampYear(lens, state.year) : null),
   };
@@ -134,6 +137,7 @@ async function main() {
     if (state.compare >= 0) params.set("vs", provinces[state.compare].plate);
     if (state.lens) params.set("lens", state.lens);
     if (state.year != null && timeLens(state.lens)) params.set("yil", state.year);
+    if (money.currency !== "try") params.set("para", money.currency);
     const h = params.toString();
     history.replaceState(null, "", h ? `#${h}` : location.pathname + location.search);
   }
@@ -169,6 +173,7 @@ async function main() {
       onCard: card,
       onLink: copyLink,
       series: timeline?.provinceSeries(i),
+      money,
       year: timeLens(state.lens) ? timeline.clampYear(timeLens(state.lens), state.year) : null,
     });
     if (fly) flyTo([i]);
@@ -267,6 +272,26 @@ async function main() {
     state.lens = id && lensById[id] ? id : null;
     setActiveLens(state.lens);
     refreshTime();
+  }
+
+  // --- para birimi ---
+  function setCurrency(cur) {
+    money.currency = money.available().some((c) => c.id === cur) ? cur : "try";
+    moneyCtx.convert = (v, year) => money.convert(v, year);
+    moneyCtx.total = (v) => money.total(v);
+    moneyCtx.perCapita = (v) => money.perCapita(v);
+    for (const l of lenses.lenses) {
+      if (!l.money) continue;
+      l.moneyFmt = l.money === "total" ? (v) => money.total(v) : (v) => money.perCapita(v);
+      const sym = { try: "₺", usd: "$", eur: "€", gold: l.money === "total" ? "ton altın" : "gr altın" }[money.currency];
+      l.unit = l.money === "total" ? sym : `${sym} / kişi`;
+      l.time_domain = money.currency === "try" ? "year" : undefined; // TL: enflasyon → yıl içi ölçek
+    }
+    $("#currency").value = money.currency;
+    colorCache.clear();
+    renderTopbar(nation, money);
+    refreshTime();
+    if (state.selected >= 0) state.compare >= 0 ? compare(state.compare, { fly: false }) : select(state.selected, { fly: false });
   }
 
   // --- zaman makinesi ---
@@ -444,7 +469,8 @@ async function main() {
   });
 
   // --- arayüz ---
-  renderTopbar(nation);
+  $("#currency").innerHTML = money.available().map((c) => `<option value="${c.id}">${c.label}</option>`).join("");
+  $("#currency").addEventListener("change", (e) => setCurrency(e.target.value));
   initTimebar({ onYear: (y) => { if (state.playing) togglePlay(); setYear(y); }, onPlay: togglePlay });
   initSearch(provinces, (i) => select(i));
   $("#btn-almanac").onclick = () => openAlmanac(ui);
@@ -452,11 +478,13 @@ async function main() {
   $("#btn-home").onclick = resetView;
   addEventListener("resize", resize);
 
-  // URL'deki durum: #il=06&vs=34&lens=density&yil=2015
+  // URL'deki durum: #il=06&vs=34&lens=density&yil=2015&para=usd
   const params = new URLSearchParams(location.hash.slice(1));
   resize();
   if (params.get("yil")) state.year = Number(params.get("yil"));
-  setLens(params.get("lens"));
+  state.lens = params.get("lens") && lensById[params.get("lens")] ? params.get("lens") : null;
+  setActiveLens(state.lens);
+  setCurrency(params.get("para") || "try"); // lensleri, üst barı ve göstergeyi de tazeler
   const fromHash = provinces.findIndex((p) => p.plate === params.get("il"));
   if (fromHash >= 0) {
     const vs = provinces.findIndex((p) => p.plate === params.get("vs"));
@@ -467,7 +495,7 @@ async function main() {
   }
 
   $("#loading").hidden = true;
-  window.turkciv = { state, cam, select, compare, setLens, setYear, togglePlay, provinces, snapshot }; // geliştirici konsolu için
+  window.turkciv = { state, cam, select, compare, setLens, setYear, setCurrency, togglePlay, provinces, snapshot, money }; // geliştirici konsolu için
 }
 
 main().catch((err) => {
