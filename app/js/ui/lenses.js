@@ -28,11 +28,13 @@ export function setActiveLens(id) {
 export function renderLegend(lens, ctx) {
   const el = $("#legend");
   if (!lens) {
-    const terr = ctx.world.tables.terrain;
-    const colors = { mountain: "#8c806f", hills: "#a19a5f", plateau: "#c4ad6e", plain: "#8fae5a" };
-    el.innerHTML = `<div class="lg-title">Arazi</div>
-      <ul class="lg-cats">${terr.map((t) => `<li title="${esc(t.rule)}"><i style="background:${colors[t.key]}"></i>${esc(t.name)}</li>`).join("")}
-      <li><i style="background:#5aa7c9"></i>Göl</li><li><i class="foreign"></i>Yurt dışı</li></ul>`;
+    const shown = ["forest", "grass", "crop", "shrub", "bare", "built", "snow"];
+    const cover = (ctx.world.tables.cover || []).filter((c) => shown.includes(c.key));
+    const name = (c) => (c.key === "grass" ? "Otlak / bozkır" : c.name);
+    el.innerHTML = `<div class="lg-title">Arazi örtüsü</div>
+      <ul class="lg-cats">${cover.map((c) => `<li><i style="background:${c.color}"></i>${esc(name(c))}</li>`).join("")}
+      <li><i style="background:#5aa7c9"></i>Göl</li><li><i class="foreign"></i>Yurt dışı</li></ul>
+      <p class="lg-desc">Renkler altıgendeki örtü oranlarının karışımı (ESA WorldCover). Simgeler: ▲ dağ · ⌒ tepelik · 🌲 orman (≥ %50).</p>`;
     el.hidden = false;
     return;
   }

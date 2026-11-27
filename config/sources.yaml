@@ -19,6 +19,15 @@ terrain_tiles:
   used_for: [Rakım, Arazi engebesi, Arazi sınıfı, Kara/deniz ayrımı, Deniz derinliği]
   url_template: https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png
 
+esa_worldcover:
+  title: ESA WorldCover 10 m 2021 v200
+  publisher: Avrupa Uzay Ajansı (ESA) · VITO · AWS Open Data
+  homepage: https://esa-worldcover.org/
+  license: CC BY 4.0 · © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium
+  vintage: 2021 (v200), COG önizleme katmanı ~590 m
+  used_for: [Arazi örtüsü, Orman, Tarım arazisi, Yerleşim, Altıgen renkleri]
+  url_template: https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{tile}_Map.tif
+
 natural_earth_lakes:
   title: Natural Earth 1:10m Lakes
   publisher: Natural Earth

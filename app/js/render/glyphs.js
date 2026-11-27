@@ -34,3 +34,20 @@ export function drawHills(ctx, x, y, r, i) {
   ctx.arc(x + r * 0.3 + j, y + r * 0.08, r * 0.22, Math.PI * 1.1, Math.PI * 1.9);
   ctx.stroke();
 }
+
+// Orman: birkaç küçük çam ağacı.
+export function drawTrees(ctx, x, y, r, i, density) {
+  const n = density > 0.75 ? 3 : 2;
+  const spots = [[-0.32, 0.18], [0.3, 0.22], [-0.02, -0.12]];
+  for (let k = 0; k < n; k++) {
+    const jx = (noise(i + 17 * k) - 0.5) * 0.16 * r;
+    const tx = x + spots[k][0] * r + jx, by = y + spots[k][1] * r + r * 0.22;
+    const h = r * 0.5, w = r * 0.2;
+    ctx.fillStyle = "rgba(60,40,24,0.85)";
+    ctx.fillRect(tx - r * 0.025, by - r * 0.04, r * 0.05, r * 0.08);
+    ctx.fillStyle = "rgba(30,62,32,0.92)";
+    ctx.beginPath(); ctx.moveTo(tx, by - h); ctx.lineTo(tx - w, by - 0.02 * r); ctx.lineTo(tx + w, by - 0.02 * r); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(92,140,70,0.55)";
+    ctx.beginPath(); ctx.moveTo(tx, by - h); ctx.lineTo(tx - w, by - 0.02 * r); ctx.lineTo(tx - w * 0.15, by - 0.02 * r); ctx.closePath(); ctx.fill();
+  }
+}

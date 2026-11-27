@@ -7,7 +7,7 @@ import numpy as np
 from turkciv.geo.projection import ring_area_km2
 from turkciv.pipeline.world import WATER_LAND, Frame
 
-RANKED = ("population", "density", "gdp_try_mn", "gdp_pc_usd", "area_km2")
+RANKED = ("population", "density", "gdp_try_mn", "gdp_pc_usd", "area_km2", "forest_pct", "crop_pct")
 
 
 def polygon_area_km2(geometry: dict) -> float:
@@ -55,6 +55,8 @@ def build_provinces(frame: Frame, cfg: dict, geo: list[dict], capitals: dict, po
             raise ValueError(f"Bilinmeyen bölge: {pop['region_en']} (config/settings.yaml regions)")
         area = polygon_area_km2(p["geometry"])
         g = gdp[plate]
+        cover_share = {key: round(float(arr[land].mean()) / 100, 3) if land.any() else 0.0
+                       for key, arr in layers["cover_pct"].items()}
         terrain_counts = np.bincount(layers["terrain"][land], minlength=len(classes)) if land.any() else np.zeros(len(classes))
 
         out.append({
@@ -78,6 +80,9 @@ def build_provinces(frame: Frame, cfg: dict, geo: list[dict], capitals: dict, po
             "elev_mean": int(round(float(layers["elev"][land].mean()))) if land.any() else None,
             "elev_max": int(layers["elev_max"][mine].max()) if mine.any() else None,
             "terrain_share": {c["key"]: round(float(n) / max(int(land.sum()), 1), 3) for c, n in zip(classes, terrain_counts)},
+            "cover_share": cover_share,
+            "forest_pct": round(cover_share.get("forest", 0) * 100, 1),
+            "crop_pct": round(cover_share.get("crop", 0) * 100, 1),
         })
 
     for key in RANKED:

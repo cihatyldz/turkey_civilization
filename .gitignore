@@ -35,3 +35,7 @@ desktop.ini
 
 # Doğrulama ekran görüntüleri
 screenshots/
+
+# Claude Code yerel çalışma dosyaları
+.claude/scheduled_tasks.lock
+.claude/settings.local.json
