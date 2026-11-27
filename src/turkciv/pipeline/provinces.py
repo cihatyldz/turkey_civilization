@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from turkciv.geo.projection import ring_area_km2
-from turkciv.pipeline.world import WATER_LAND, Frame
+from turkciv.pipeline.world import WATER_LAND, WATER_SEA, Frame
 
 RANKED = ("population", "density", "gdp_try_mn", "gdp_pc_eur", "area_km2", "forest_pct", "crop_pct")
 
@@ -61,6 +61,8 @@ def build_provinces(frame: Frame, cfg: dict, geo: list[dict], capitals: dict, st
         avg_pop = (pops[yg - 1] + pops[yg]) / 2 if yg - 1 in pops and yg in pops else None
         pc_eur = gdp_eur * 1e6 / avg_pop if avg_pop else stats["gdp_pc_eur"][plate][yg]
         pc_try = gdp_try * 1e6 / avg_pop if avg_pop else pc_eur * gdp_try / gdp_eur
+        coastal = any(n >= 0 and layers["water"][n] == WATER_SEA
+                      for c in np.flatnonzero(land) for n in frame.grid.neighbors(int(c)))
         cover_share = {key: round(float(arr[land].mean()) / 100, 3) if land.any() else 0.0
                        for key, arr in layers["cover_pct"].items()}
         terrain_counts = np.bincount(layers["terrain"][land], minlength=len(classes)) if land.any() else np.zeros(len(classes))
@@ -88,6 +90,7 @@ def build_provinces(frame: Frame, cfg: dict, geo: list[dict], capitals: dict, st
             "elev_max": int(layers["elev_max"][mine].max()) if mine.any() else None,
             "terrain_share": {c["key"]: round(float(n) / max(int(land.sum()), 1), 3) for c, n in zip(classes, terrain_counts)},
             "cover_share": cover_share,
+            "coastal": bool(coastal),
             "forest_pct": round(cover_share.get("forest", 0) * 100, 1),
             "crop_pct": round(cover_share.get("crop", 0) * 100, 1),
         })

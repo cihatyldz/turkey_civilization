@@ -9,6 +9,9 @@ import { makeProjection } from "./projection.js";
 import { Banners } from "./render/banners.js";
 import { buildEdges } from "./render/edges.js";
 import { drawSeismic, MapRenderer } from "./render/map.js";
+import { Markers } from "./render/markers.js";
+import { badgesFor, growthRanks } from "./ui/badges.js";
+import { initSymbols, setSymbolsChecked } from "./ui/symbols.js";
 import { hillshade, lensColors, provinceBandColors, terrainColors } from "./render/palette.js";
 import { openGuide, openHelp, closeModals } from "./ui/guide.js";
 import { downloadCard } from "./ui/card.js";
@@ -18,7 +21,7 @@ import { initLensDock, renderLegend, setActiveLens } from "./ui/layers.js";
 import { closeProvincePanel, openProvincePanel } from "./ui/panel.js";
 import { initSearch } from "./ui/search.js";
 import { initTimebar, renderTimebar } from "./ui/timebar.js";
-import { hideTooltip, showCellTooltip } from "./ui/tooltip.js";
+import { hideTooltip, showCellTooltip, showMarkerTooltip } from "./ui/tooltip.js";
 import { renderTopbar } from "./ui/topbar.js";
 
 async function loadJSON(name, optional = false) {
@@ -37,6 +40,8 @@ async function main() {
   const [world, provinces, nation, lenses, sources, timeseries, quakes] = await Promise.all([
     ...["world", "provinces", "nation", "lenses", "sources"].map((n) => loadJSON(n)),
     loadJSON("timeseries", true), loadJSON("quakes", true)]);
+  const markers = new Markers(await loadJSON("markers", true));
+  const growth = growthRanks(timeseries);
 
   const grid = new HexGrid(world.grid);
   const proj = makeProjection(world.projection);
@@ -81,7 +86,7 @@ async function main() {
     }
   }
 
-  const state = { lens: null, year: null, playing: false, selected: -1, compare: -1, picking: false, hover: -1, pulseUntil: 0 };
+  const state = { symbols: [], lens: null, year: null, playing: false, selected: -1, compare: -1, picking: false, hover: -1, pulseUntil: 0 };
   const ui = {
     world, provinces, nation, lenses, sources, rates: timeseries?.rates,
     domainFor: (lens) => (timeline?.supports(lens) ? timeline.domain(lens, timeline.clampYear(lens, state.year)) : null),
@@ -128,7 +133,9 @@ async function main() {
       hover: state.hover, bandColors, dimBands: !!state.lens, time: pulsing ? now : Math.PI * 150,
     });
     const overlay = state.lens ? lensById[state.lens].overlay : null;
+    if (state.symbols.length) markers.drawLines(ctx, cam, dpr, state.symbols);
     if (overlay && quakes) drawSeismic(ctx, cam, dpr, quakes, { faults: true, events: overlay === "quakes", strong: overlay === "faults" });
+    if (state.symbols.length) markers.drawPoints(ctx, cam, dpr, state.symbols, grid.radius * cam.scale);
     banners.draw(ctx, cam, dpr, grid.radius * cam.scale, state.selected, state.compare);
     if (animating || pulsing) requestDraw();
   }
@@ -141,6 +148,7 @@ async function main() {
     if (state.lens) params.set("katman", state.lens);
     if (state.year != null && timeLens(state.lens)) params.set("yil", state.year);
     if (money.currency !== "try") params.set("para", money.currency);
+    if (state.symbols.length) params.set("simge", state.symbols.join(","));
     const h = params.toString();
     history.replaceState(null, "", h ? `#${h}` : location.pathname + location.search);
   }
@@ -177,6 +185,8 @@ async function main() {
       onLink: copyLink,
       series: timeline?.provinceSeries(i),
       money,
+      badges: badgesFor(provinces[i], provinces, { growthRank: growth?.[i] }),
+      symbols: markers.provinceSummary(i),
       year: timeLens(state.lens) ? timeline.clampYear(timeLens(state.lens), state.year) : null,
     });
     if (fly) flyTo([i]);
@@ -422,6 +432,12 @@ async function main() {
   }
 
   function hover(sx, sy) {
+    const mk = markers.hit(sx, sy);
+    if (mk) {
+      canvas.style.cursor = "help";
+      showMarkerTooltip(sx, sy, mk);
+      return;
+    }
     const bi = banners.hit(sx, sy);
     const i = cellAtScreen(sx, sy);
     canvas.style.cursor = bi >= 0 || (i >= 0 && world.owner[i] >= 0) ? "pointer" : "grab";
@@ -444,7 +460,14 @@ async function main() {
     else deselect();
   }
 
-  const lensOrder = initLensDock(lenses.lenses, setLens);
+  const lensOrder = initLensDock(lenses.lenses, lenses.groups, setLens);
+  function setSymbols(ids) {
+    state.symbols = ids.filter((id) => markers.byId[id]);
+    setSymbolsChecked(state.symbols);
+    writeHash();
+    requestDraw();
+  }
+  initSymbols(markers, setSymbols);
   addEventListener("keydown", (e) => {
     if (e.target instanceof Element && e.target.closest("input, textarea")) return;
     const step = 80;
@@ -488,7 +511,8 @@ async function main() {
   const lensParam = params.get("katman") || params.get("lens"); // eski bağlantılar: lens=
   state.lens = lensParam && lensById[lensParam] ? lensParam : null;
   setActiveLens(state.lens);
-  setCurrency(params.get("para") || "try"); // lensleri, üst barı ve göstergeyi de tazeler
+  setCurrency(params.get("para") || "try"); // katmanları, üst barı ve göstergeyi de tazeler
+  if (params.get("simge")) setSymbols(params.get("simge").split(","));
   const fromHash = provinces.findIndex((p) => p.plate === params.get("il"));
   if (fromHash >= 0) {
     const vs = provinces.findIndex((p) => p.plate === params.get("vs"));

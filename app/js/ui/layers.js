@@ -5,24 +5,55 @@ import * as fmt from "../format.js";
 import { lensDomain, RAMPS } from "../render/palette.js";
 import { $, esc } from "./dom.js";
 
-const TERRAIN_LENS = { id: "terrain", name: "Arazi", emoji: "🗺️" };
+// Alt sırada gruplar (🗺️ Arazi görünümü + Halk, Ekonomi, Doğa, Afet…), üst sırada açık grubun katmanları.
+let dock = null;
 
-export function initLensDock(lenses, onPick) {
-  const all = [TERRAIN_LENS, ...lenses];
-  $("#lens-dock").innerHTML = all.map((l) =>
-    `<button class="lens-btn" data-lens="${l.id}" title="${esc(l.description || "Arazi görünümü: dağlar, tepeler, platolar ve ovalar")}">
-      <span aria-hidden="true">${l.emoji}</span><span class="lens-name">${esc(l.name)}</span></button>`).join("");
+export function initLensDock(lenses, groups, onPick) {
+  const byGroup = groups.map((g) => ({ ...g, lenses: lenses.filter((l) => l.group === g.id) })).filter((g) => g.lenses.length);
+  dock = { byGroup, open: null, onPick, lensGroup: Object.fromEntries(lenses.map((l) => [l.id, l.group])) };
+  $("#lens-dock").innerHTML = `<button class="lens-btn" data-lens="terrain" title="Arazi görünümü: yer şekli ve bitki örtüsü">
+      <span aria-hidden="true">🗺️</span><span class="lens-name">Arazi</span></button>
+    <span class="dock-sep" aria-hidden="true"></span>` +
+    byGroup.map((g) => `<button class="lens-btn group-btn" data-group="${g.id}" aria-expanded="false" title="${esc(g.name)} katmanları">
+      <span aria-hidden="true">${g.emoji || "•"}</span><span class="lens-name">${esc(g.name)}</span><span class="caret" aria-hidden="true">▴</span></button>`).join("");
   $("#lens-dock").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-lens]");
-    if (b) onPick(b.dataset.lens === "terrain" ? null : b.dataset.lens);
+    const b = e.target.closest("[data-lens], [data-group]");
+    if (!b) return;
+    if (b.dataset.lens) { openGroup(null); onPick(null); return; }
+    openGroup(dock.open === b.dataset.group ? null : b.dataset.group);
   });
-  return all.map((l) => l.id);
+  $("#lens-sub").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-lens]");
+    if (b) onPick(b.dataset.lens);
+  });
+  return ["terrain", ...byGroup.flatMap((g) => g.lenses.map((l) => l.id))];
+}
+
+function openGroup(id) {
+  dock.open = id;
+  const sub = $("#lens-sub");
+  const g = dock.byGroup.find((x) => x.id === id);
+  for (const b of document.querySelectorAll("#lens-dock [data-group]")) b.setAttribute("aria-expanded", String(b.dataset.group === id));
+  if (!g) { sub.hidden = true; return; }
+  sub.innerHTML = g.lenses.map((l) => `<button class="lens-btn" data-lens="${l.id}" title="${esc(l.description || "")}">
+    <span aria-hidden="true">${l.emoji}</span><span class="lens-name">${esc(l.name)}</span></button>`).join("");
+  sub.hidden = false;
+  markActive();
+}
+
+let activeId = null;
+function markActive() {
+  for (const b of document.querySelectorAll("#lens-dock [data-lens], #lens-sub [data-lens]")) {
+    b.setAttribute("aria-pressed", String(b.dataset.lens === (activeId || "terrain")));
+  }
+  const group = activeId ? dock.lensGroup[activeId] : null;
+  for (const b of document.querySelectorAll("#lens-dock [data-group]")) b.classList.toggle("has-active", b.dataset.group === group);
 }
 
 export function setActiveLens(id) {
-  for (const b of document.querySelectorAll("#lens-dock [data-lens]")) {
-    b.setAttribute("aria-pressed", String(b.dataset.lens === (id || "terrain")));
-  }
+  activeId = id;
+  if (id && dock && dock.open !== dock.lensGroup[id]) openGroup(dock.lensGroup[id]);
+  markActive();
 }
 
 export function renderLegend(lens, ctx) {

@@ -38,7 +38,13 @@
   <div id="legend" class="panel legend" hidden role="group" aria-label="Gösterge"></div>
   <div id="lens-area">
     <div id="timebar" class="panel timebar" hidden role="group" aria-label="Zaman makinesi"></div>
-    <nav id="lens-dock" class="panel lens-dock" aria-label="Harita katmanları"></nav>
+    <div id="lens-sub" class="panel lens-dock lens-sub" hidden role="toolbar" aria-label="Grubun katmanları"></div>
+    <div class="dock-row">
+      <nav id="lens-dock" class="panel lens-dock" aria-label="Harita katmanları"></nav>
+      <button id="btn-symbols" class="panel lens-btn symbols-btn" aria-haspopup="true" aria-expanded="false" title="Haritada simge göster: harikalar, santraller, yollar…">
+        <span aria-hidden="true">📍</span><span class="lens-name">Simgeler</span><span class="sy-count"></span></button>
+      <div id="symbols-pop" class="panel symbols-pop" hidden></div>
+    </div>
   </div>
 
   <div id="guide" class="modal" hidden>
