@@ -60,15 +60,99 @@ terrain:
       name: Ova
       rule: "ortalama rakım < 900 m, düz"
 
+# Türkiye'nin 7 coğrafi bölgesi (1941 Birinci Coğrafya Kongresi): kimlik, Türkçe ad, harita rengi.
 regions:
-  # Wikipedia tablosundaki (İngilizce) bölge adı → kimlik, Türkçe ad, harita rengi
-  "Marmara": { id: marmara, name: Marmara, color: "#c8554b" }
-  "Aegean": { id: ege, name: Ege, color: "#3f8fc4" }
-  "Mediterranean": { id: akdeniz, name: Akdeniz, color: "#e0a23a" }
-  "Central Anatolia": { id: ic_anadolu, name: İç Anadolu, color: "#b3884f" }
-  "Black Sea": { id: karadeniz, name: Karadeniz, color: "#3f9a6a" }
-  "Eastern Anatolia": { id: dogu_anadolu, name: Doğu Anadolu, color: "#8a6bbd" }
-  "Southeastern Anatolia": { id: guneydogu_anadolu, name: Güneydoğu Anadolu, color: "#c9733f" }
+  - { id: marmara, name: Marmara, color: "#c8554b" }
+  - { id: ege, name: Ege, color: "#3f8fc4" }
+  - { id: akdeniz, name: Akdeniz, color: "#e0a23a" }
+  - { id: ic_anadolu, name: İç Anadolu, color: "#b3884f" }
+  - { id: karadeniz, name: Karadeniz, color: "#3f9a6a" }
+  - { id: dogu_anadolu, name: Doğu Anadolu, color: "#8a6bbd" }
+  - { id: guneydogu_anadolu, name: Güneydoğu Anadolu, color: "#c9733f" }
+
+# Plaka → bölge (il merkezinin bulunduğu bölge; TÜİK ve ders kitaplarındaki yaygın atama).
+province_regions:
+  "01": akdeniz
+  "02": guneydogu_anadolu
+  "03": ege
+  "04": dogu_anadolu
+  "05": karadeniz
+  "06": ic_anadolu
+  "07": akdeniz
+  "08": karadeniz
+  "09": ege
+  "10": marmara
+  "11": marmara
+  "12": dogu_anadolu
+  "13": dogu_anadolu
+  "14": karadeniz
+  "15": akdeniz
+  "16": marmara
+  "17": marmara
+  "18": ic_anadolu
+  "19": karadeniz
+  "20": ege
+  "21": guneydogu_anadolu
+  "22": marmara
+  "23": dogu_anadolu
+  "24": dogu_anadolu
+  "25": dogu_anadolu
+  "26": ic_anadolu
+  "27": guneydogu_anadolu
+  "28": karadeniz
+  "29": karadeniz
+  "30": dogu_anadolu
+  "31": akdeniz
+  "32": akdeniz
+  "33": akdeniz
+  "34": marmara
+  "35": ege
+  "36": dogu_anadolu
+  "37": karadeniz
+  "38": ic_anadolu
+  "39": marmara
+  "40": ic_anadolu
+  "41": marmara
+  "42": ic_anadolu
+  "43": ege
+  "44": dogu_anadolu
+  "45": ege
+  "46": akdeniz
+  "47": guneydogu_anadolu
+  "48": ege
+  "49": dogu_anadolu
+  "50": ic_anadolu
+  "51": ic_anadolu
+  "52": karadeniz
+  "53": karadeniz
+  "54": marmara
+  "55": karadeniz
+  "56": guneydogu_anadolu
+  "57": karadeniz
+  "58": ic_anadolu
+  "59": marmara
+  "60": karadeniz
+  "61": karadeniz
+  "62": dogu_anadolu
+  "63": guneydogu_anadolu
+  "64": ege
+  "65": dogu_anadolu
+  "66": ic_anadolu
+  "67": karadeniz
+  "68": ic_anadolu
+  "69": karadeniz
+  "70": ic_anadolu
+  "71": ic_anadolu
+  "72": guneydogu_anadolu
+  "73": guneydogu_anadolu
+  "74": karadeniz
+  "75": dogu_anadolu
+  "76": dogu_anadolu
+  "77": marmara
+  "78": karadeniz
+  "79": guneydogu_anadolu
+  "80": akdeniz
+  "81": karadeniz
 
 # Natural Earth göl adı ("name" alanı) → haritada görünecek Türkçe ad. Listede olmayanlar için name_tr kullanılır.
 # (NE'de Karakaya'nın name_tr'si hatalı: "Şakşak Dağı".)

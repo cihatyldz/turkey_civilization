@@ -33,8 +33,8 @@ export function openProvincePanel(p, ctx) {
         <div><dt>📐 Yüzölçümü</dt><dd>${fmt.km2(p.area_km2)} ${rank("area_km2")}</dd></div>
         <div><dt>🏙️ Yoğunluk</dt><dd>${fmt.int(p.density)} kişi/km² ${rank("density")}</dd></div>
         <div><dt>💰 GSYH <small>${p.gdp_year}</small></dt><dd>${fmt.tryMn(p.gdp_try_mn)} ${rank("gdp_try_mn")}
-          <span class="muted">${fmt.usdMn(p.gdp_usd_mn)} · Türkiye payı ${fmt.pct(gdpShare)}</span></dd></div>
-        <div><dt>💵 Kişi başı GSYH <small>${p.gdp_pc_year}</small></dt><dd>${fmt.usd(p.gdp_pc_usd)} ${rank("gdp_pc_usd")}
+          <span class="muted">${fmt.eurMn(p.gdp_eur_mn)} · Türkiye payı ${fmt.pct(gdpShare)}</span></dd></div>
+        <div><dt>💵 Kişi başı GSYH <small>${p.gdp_pc_year}</small></dt><dd>${fmt.eur(p.gdp_pc_eur)} ${rank("gdp_pc_eur")}
           <span class="muted">${fmt.int(p.gdp_pc_try)} ₺</span></dd></div>
         <div><dt>⛰️ Rakım</dt><dd>ort. ${p.elev_mean != null ? fmt.m(p.elev_mean) : "—"}
           <span class="muted" title="~1 km'lik rakım örneklerinin en yükseği; gerçek zirve daha yüksektir">en yüksek ≈ ${p.elev_max != null ? fmt.m(p.elev_max) : "—"}</span></dd></div>
@@ -58,7 +58,7 @@ export function openProvincePanel(p, ctx) {
       <div class="planned">
         ${nation.planned_yields.map((y) => `<span class="chip" title="${esc(y.note)}">${y.emoji} ${esc(y.label)}</span>`).join("")}
       </div>
-      <p class="pn-foot">${p.cells} altıgen · Kaynak: TÜİK (ADNKS ${p.population_year}, il GSYH), geoBoundaries, AWS Terrain Tiles, ESA WorldCover, Wikidata.
+      <p class="pn-foot">${p.cells} altıgen · Kaynak: TÜİK (ADNKS ${p.population_year}, il GSYH ${p.gdp_year}; Eurostat üzerinden), geoBoundaries, AWS Terrain Tiles, ESA WorldCover, Wikidata.
         <button class="link" data-almanac>Almanak'ta ayrıntılar</button></p>
     </div>`;
   el.hidden = false;

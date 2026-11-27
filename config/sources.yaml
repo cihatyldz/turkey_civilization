@@ -37,25 +37,22 @@ natural_earth_lakes:
   used_for: [Göller]
   url: https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_lakes.geojson
 
-wikipedia_population:
-  title: Provinces of Turkey by population (Wikipedia)
-  publisher: TÜİK Adrese Dayalı Nüfus Kayıt Sistemi · tablo Wikipedia
-  homepage: https://en.wikipedia.org/wiki/Provinces_of_Turkey_by_population
-  license: Veri TÜİK; tablo metni CC BY-SA 4.0
-  vintage: ADNKS 2023 (31 Aralık 2023)
-  used_for: [İl nüfusu, Coğrafi bölge]
-  wiki: { lang: en, page: Provinces of Turkey by population }
-  expected_total: 85372377   # TÜİK ADNKS 2023 Türkiye toplamı; il toplamı bundan sapmamalı
 
-wikipedia_gdp:
-  title: List of Turkish provinces by GDP (Wikipedia)
-  publisher: TÜİK Bölgesel Hesaplar · tablo Wikipedia
-  homepage: https://en.wikipedia.org/wiki/List_of_Turkish_provinces_by_GDP
-  license: Veri TÜİK; tablo metni CC BY-SA 4.0
-  vintage: İl GSYH 2021 · kişi başı GSYH 2024
-  used_for: [İl GSYH (altın), Kişi başı GSYH]
-  wiki: { lang: en, page: List of Turkish provinces by GDP }
-  expected_total_try_mn: 7248789   # TÜİK 2021 Türkiye GSYH (milyon TL)
+eurostat_population:
+  title: Bölgesel nüfus, NUTS 3 (demo_r_pjanaggr3)
+  publisher: TÜİK Adrese Dayalı Nüfus Kayıt Sistemi · Eurostat
+  homepage: https://ec.europa.eu/eurostat/databrowser/view/demo_r_pjanaggr3/default/table
+  license: Eurostat yeniden kullanım politikası (kaynak gösterilerek serbest) · veri TÜİK
+  vintage: 1 Ocak nüfusu (= ADNKS 31 Aralık), 2007–son yıl
+  used_for: [İl nüfusu, Yoğunluk, Nüfus zaman serisi]
+
+eurostat_gdp:
+  title: Bölgesel GSYH, NUTS 3 (nama_10r_3gdp)
+  publisher: TÜİK Bölgesel Hesaplar · Eurostat
+  homepage: https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gdp/default/table
+  license: Eurostat yeniden kullanım politikası (kaynak gösterilerek serbest) · veri TÜİK
+  vintage: Cari fiyatlarla milyon TL, milyon euro, kişi başı euro; 2004–son yıl
+  used_for: [İl GSYH (altın), Kişi başı GSYH, GSYH zaman serisi]
 
 wikidata_provinces:
   title: Wikidata, Türkiye illeri ve il merkezleri

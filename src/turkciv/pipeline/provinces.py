@@ -7,7 +7,7 @@ import numpy as np
 from turkciv.geo.projection import ring_area_km2
 from turkciv.pipeline.world import WATER_LAND, Frame
 
-RANKED = ("population", "density", "gdp_try_mn", "gdp_pc_usd", "area_km2", "forest_pct", "crop_pct")
+RANKED = ("population", "density", "gdp_try_mn", "gdp_pc_eur", "area_km2", "forest_pct", "crop_pct")
 
 
 def polygon_area_km2(geometry: dict) -> float:
@@ -31,10 +31,10 @@ def capital_cell(frame: Frame, owner: np.ndarray, index: int, x: float, y: float
     return int(mine[np.argmin((cx - x) ** 2 + (cy - y) ** 2)])
 
 
-def build_provinces(frame: Frame, cfg: dict, geo: list[dict], capitals: dict, population: dict, gdp: dict,
-                    layers: dict) -> list[dict]:
+def build_provinces(frame: Frame, cfg: dict, geo: list[dict], capitals: dict, stats: dict, layers: dict) -> list[dict]:
     owner = layers["owner"]
-    regions = cfg["regions"]
+    region_ids = {r["id"] for r in cfg["regions"]}
+    yp, yg = stats["latest_pop"], stats["latest_gdp"]
     classes = cfg["terrain"]["classes"]
     out = []
     for i, p in enumerate(geo):
@@ -49,12 +49,18 @@ def build_provinces(frame: Frame, cfg: dict, geo: list[dict], capitals: dict, po
         mine = owner == i
         land = mine & (layers["water"] == WATER_LAND)
 
-        pop = population[plate]
-        region = regions.get(pop["region_en"])
-        if region is None:
-            raise ValueError(f"Bilinmeyen bölge: {pop['region_en']} (config/settings.yaml regions)")
+        region = cfg["province_regions"].get(plate)
+        if region not in region_ids:
+            raise ValueError(f"{p['name']} ({plate}) için bölge yok: config/settings.yaml province_regions")
         area = polygon_area_km2(p["geometry"])
-        g = gdp[plate]
+        pop = stats["population"][plate][yp]
+        gdp_try, gdp_eur = stats["gdp_try_mn"][plate][yg], stats["gdp_eur_mn"][plate][yg]
+        # Kişi başı: GSYH ÷ yıllık ortalama nüfus (yıl başı ve yıl sonu ortalaması; Eurostat'ın paydası).
+        # Eurostat'ın hazır kişi başı serisi 100 €'ya yuvarlı olduğu için sıralamada eşitlik yaratıyor.
+        pops = stats["population"][plate]
+        avg_pop = (pops[yg - 1] + pops[yg]) / 2 if yg - 1 in pops and yg in pops else None
+        pc_eur = gdp_eur * 1e6 / avg_pop if avg_pop else stats["gdp_pc_eur"][plate][yg]
+        pc_try = gdp_try * 1e6 / avg_pop if avg_pop else pc_eur * gdp_try / gdp_eur
         cover_share = {key: round(float(arr[land].mean()) / 100, 3) if land.any() else 0.0
                        for key, arr in layers["cover_pct"].items()}
         terrain_counts = np.bincount(layers["terrain"][land], minlength=len(classes)) if land.any() else np.zeros(len(classes))
@@ -63,20 +69,21 @@ def build_provinces(frame: Frame, cfg: dict, geo: list[dict], capitals: dict, po
             "plate": plate,
             "iso": p["iso"],
             "name": p["name"],
-            "region": region["id"],
+            "region": region,
+            "nuts3": stats["nuts3"][plate],
             "capital": {"name": cap["name"], "qid": cap["qid"], "lon": round(cap["lon"], 5), "lat": round(cap["lat"], 5),
                         "x": round(x, 2), "y": round(y, 2), "cell": cell},
             "cells": int(mine.sum()),
-            "population": pop["population"],
-            "population_year": pop["year"],
+            "population": int(pop),
+            "population_year": yp,
             "area_km2": round(area, 1),
-            "density": round(pop["population"] / area, 2),
-            "gdp_try_mn": g["gdp_try_mn"],
-            "gdp_usd_mn": g["gdp_usd_mn"],
-            "gdp_year": 2021,
-            "gdp_pc_try": g["gdp_pc_try"],
-            "gdp_pc_usd": g["gdp_pc_usd"],
-            "gdp_pc_year": 2024,
+            "density": round(pop / area, 2),
+            "gdp_try_mn": round(gdp_try, 1),
+            "gdp_eur_mn": round(gdp_eur, 1),
+            "gdp_year": yg,
+            "gdp_pc_eur": round(pc_eur),
+            "gdp_pc_try": round(pc_try),
+            "gdp_pc_year": yg,
             "elev_mean": int(round(float(layers["elev"][land].mean()))) if land.any() else None,
             "elev_max": int(layers["elev_max"][mine].max()) if mine.any() else None,
             "terrain_share": {c["key"]: round(float(n) / max(int(land.sum()), 1), 3) for c, n in zip(classes, terrain_counts)},
