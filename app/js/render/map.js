@@ -1,8 +1,8 @@
 // Harita çizici: altıgenler, arazi simgeleri, kıyılar, sınırlar, vurgular, deniz ve göl adları.
 
 import { hexPath } from "../hex.js";
-import { drawHills, drawMountain } from "./glyphs.js";
-import { OCEAN_BG, SNOW_LINE } from "./palette.js";
+import { drawHills, drawMountain, drawTrees } from "./glyphs.js";
+import { LENS_BG, OCEAN_BG, SNOW_LINE } from "./palette.js";
 
 const SEA_LABELS = [
   { name: "KARADENİZ", lon: 34.6, lat: 42.25, size: 1.0 },
@@ -21,13 +21,14 @@ export class MapRenderer {
     this.lakeLabels = lakeLabelPositions(grid, world);
     this.mountainKey = world.tables.terrain.findIndex((t) => t.key === "mountain");
     this.hillsKey = world.tables.terrain.findIndex((t) => t.key === "hills");
+    this.forest = world.cover_pct?.forest || null;
   }
 
   draw(ctx, cam, dpr, st) {
     const { grid, world } = this;
     const s = cam.scale, R = grid.radius, rpx = R * s;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = OCEAN_BG;
+    ctx.fillStyle = st.terrainView ? OCEAN_BG : LENS_BG;
     ctx.fillRect(0, 0, cam.w, cam.h);
 
     const [x0, y0] = cam.toWorld(0, 0);
@@ -68,7 +69,9 @@ export class MapRenderer {
         const i = r * grid.cols + c;
         if (world.water[i] !== 0) continue;
         const t = world.terrain[i];
+        const forest = this.forest ? this.forest[i] / 100 : 0;
         if (t === this.mountainKey) drawMountain(ctx, grid.cx[i], grid.cy[i], R, i, world.elev_max[i] >= SNOW_LINE);
+        else if (forest >= 0.5 && rpx > 9) drawTrees(ctx, grid.cx[i], grid.cy[i], R, i, forest);
         else if (t === this.hillsKey && rpx > 11) drawHills(ctx, grid.cx[i], grid.cy[i], R, i);
       }
     }
@@ -80,7 +83,7 @@ export class MapRenderer {
     // 5) il sınırları: iç şeritler + ince koyu çizgi; ulusal sınır
     const bandPx = Math.min(6, Math.max(1.2, rpx * 0.2));
     for (let o = 0; o < this.provinces.length; o++) {
-      if (o === st.selected) continue;
+      if (o === st.selected || o === st.compare) continue;
       strokeBands(ctx, this.edges.bands[o], st.bandColors[o], bandPx * px, st.dimBands ? 0.55 : 0.9);
     }
     strokeSegments(ctx, this.edges.province, "rgba(24,18,10,0.6)", Math.max(0.7, rpx * 0.05) * px);
@@ -88,11 +91,13 @@ export class MapRenderer {
     strokeSegments(ctx, this.edges.national, "#d6b25e", Math.max(1, rpx * 0.09) * px);
 
     // 6) seçili il ve fare altındaki hücre
-    if (st.selected >= 0) {
-      const b = this.edges.bands[st.selected];
+    // seçili il altın, düellodaki ikinci il açık mavi parıltıyla
+    for (const [o, glow] of [[st.selected, "255,244,214"], [st.compare ?? -1, "200,232,255"]]) {
+      if (o < 0) continue;
+      const b = this.edges.bands[o];
       strokeBands(ctx, b, "rgba(0,0,0,0.5)", (bandPx + 3) * px, 1);
-      strokeBands(ctx, b, st.bandColors[st.selected], bandPx * px, 1);
-      strokeBands(ctx, b, `rgba(255,244,214,${0.55 + 0.3 * Math.sin(st.time / 300)})`, Math.max(1, bandPx * 0.45) * px, 1, bandPx * 0.5 * px);
+      strokeBands(ctx, b, st.bandColors[o], bandPx * px, 1);
+      strokeBands(ctx, b, `rgba(${glow},${0.55 + 0.3 * Math.sin(st.time / 300)})`, Math.max(1, bandPx * 0.45) * px, 1, bandPx * 0.5 * px);
     }
     if (st.hover >= 0 && rpx > 5) {
       const p = new Path2D();
@@ -170,4 +175,62 @@ function lakeLabelPositions(grid, world) {
     acc[l].cells++;
   });
   return acc.filter((a) => a.cells > 0).map((a) => ({ ...a, x: a.x / a.cells, y: a.y / a.cells }));
+}
+
+// Deprem katmanı: diri fay çizgileri (dünya uzayında) ve büyük deprem daireleri + etiketler (ekran uzayında).
+export function drawSeismic(ctx, cam, dpr, data, { faults, events, strong }) {
+  const s = cam.scale, px = 1 / s;
+  if (faults) {
+    ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * (cam.w / 2 - cam.cx * s), dpr * (cam.h / 2 - cam.cy * s));
+    ctx.lineJoin = ctx.lineCap = "round";
+    for (const [color, w] of [["rgba(20,10,8,0.75)", strong ? 4 : 3], [strong ? "#ff5a3c" : "rgba(255,110,70,0.9)", strong ? 2 : 1.3]]) {
+      ctx.beginPath();
+      for (const f of data.faults) {
+        const p = f.pts;
+        ctx.moveTo(p[0], p[1]);
+        for (let k = 2; k < p.length; k += 2) ctx.lineTo(p[k], p[k + 1]);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = w * px;
+      ctx.stroke();
+    }
+  }
+  if (!events) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const z = Math.min(1.7, Math.max(0.8, (16 * s) / 20));
+  const minMag = s * 7 < 5 ? 6 : 5.5; // uzakta yalnız M≥6
+  const list = data.events.filter((e) => e.mag >= minMag).sort((a, b) => a.mag - b.mag);
+  for (const e of list) {
+    const [sx, sy] = cam.toScreen(e.x, e.y);
+    if (sx < -40 || sy < -40 || sx > cam.w + 40 || sy > cam.h + 40) continue;
+    const r = (3 + (e.mag - 5.5) * 5) * z;
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.fillStyle = e.mag >= 7 ? "rgba(255,80,50,0.45)" : "rgba(255,140,80,0.3)";
+    ctx.fill();
+    ctx.lineWidth = e.mag >= 7 ? 1.6 : 1;
+    ctx.strokeStyle = e.mag >= 7 ? "#ffd2b0" : "rgba(255,200,160,0.8)";
+    ctx.stroke();
+  }
+  // etiketler: M≥7 (yakında M≥6,5), çakışanlar atlanır
+  ctx.font = "600 11.5px Inter, system-ui, sans-serif";
+  ctx.textBaseline = "middle";
+  const placed = [];
+  for (const e of [...list].reverse()) {
+    if (e.mag < (s * 7 > 8 ? 6.5 : 7)) continue;
+    const [sx, sy] = cam.toScreen(e.x, e.y);
+    const text = `${e.year} · M${e.mag.toFixed(1).replace(".", ",")}${e.name ? " · " + e.name.replace(/ depremi$/, "") : ""}`;
+    const w = ctx.measureText(text).width + 10, h = 18;
+    const box = { x: sx + 10, y: sy - h / 2, w, h };
+    if (placed.some((b) => box.x < b.x + b.w && b.x < box.x + box.w && box.y < b.y + b.h && b.y < box.y + box.h)) continue;
+    placed.push(box);
+    ctx.fillStyle = "rgba(24,10,8,0.82)";
+    ctx.fillRect(box.x, box.y, box.w, box.h);
+    ctx.strokeStyle = "rgba(255,150,110,0.7)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1);
+    ctx.fillStyle = "#ffe2cf";
+    ctx.textAlign = "left";
+    ctx.fillText(text, box.x + 5, sy + 0.5);
+  }
 }

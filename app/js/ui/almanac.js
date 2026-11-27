@@ -4,7 +4,7 @@ import * as fmt from "../format.js";
 import { $, esc } from "./dom.js";
 
 export function openAlmanac(ctx, page = "yields") {
-  const { nation, lenses, world, sources } = ctx;
+  const { nation, lenses, world, sources, rates } = ctx;
   const pages = {
     yields: ["Verimler", () => `
       <p>Üst bardaki verimler Civilization'daki şehir verimlerinin gerçek karşılıkları. Şimdilik ikisi veriyle dolu, diğerleri yolda.</p>
@@ -17,7 +17,29 @@ export function openAlmanac(ctx, page = "yields") {
       (ortalama, en yüksek ve standart sapma) kurallarla çıkar; sırayla denenir, ilk tutan kazanır:</p>
       <ul>${world.tables.terrain.map((t) => `<li><b>${esc(t.name)}</b>: ${esc(t.rule)}</li>`).join("")}</ul>
       ${Object.entries(world.tables.notes).map(([k, v]) => `<p><b>${esc(k)}</b>: ${esc(v)}</p>`).join("")}
-      <p class="muted">Bitki örtüsü (orman, tarla) henüz yok: ESA WorldCover ile eklenecek.</p>`],
+      <h4>Arazi örtüsü</h4>
+      <p>ESA WorldCover 2021 haritasının (~590 m önizleme katmanı) altıgene düşen örneklerinden her sınıfın payı hesaplanır;
+      arazi görünümündeki renk bu sınıf renklerinin oranlara göre karışımıdır. Yüksek platolardaki otlaklar bozkır tonuyla çizilir.</p>
+      <ul>${(world.tables.cover || []).map((c) => `<li><i class="sw" style="background:${c.color}"></i> ${esc(c.name)}</li>`).join("")}</ul>`],
+    quakes: ["Deprem", () => `
+      <p><b>Bu bir tehlike haritası değildir.</b> Türkiye'nin resmî deprem tehlike haritası AFAD'ın
+      <a href="https://tdth.afad.gov.tr/" target="_blank" rel="noopener">TDTH</a>'sidir. Buradaki katmanlar geçmişi gösterir:</p>
+      <ul>
+        <li><b>Deprem lensi:</b> USGS ComCat kataloğundaki 1900'den beri M≥4,5 depremlerin sismik momentleri, altıgen merkezinden
+          uzaklığa göre Gauss ağırlığıyla (30 km) toplanır ve tek bir depremin büyüklüğüne (Mw eşdeğeri) çevrilir.</li>
+        <li><b>Diri fay:</b> GEM Global Active Faults (Türkiye için EMME kataloğu) fay izlerine altıgen adımıyla uzaklık.</li>
+        <li><b>İl istatistikleri</b> (M≥5 sayısı, en büyük deprem) katalogdaki merkez üssünün düştüğü ile göredir; büyük depremlerde
+          merkez üssü il sınırına yakın olabilir (ör. 2023 Pazarcık depremi katalogda Gaziantep sınırı içinde).</li>
+        <li>1964 öncesi kayıtlar (ISC-GEM) daha seyrek ve konumları daha belirsizdir.</li>
+      </ul>`],
+    rates: ["Kurlar", () => !rates ? "<p>Kur verisi yok.</p>" : `
+      <p>GSYH'nin dolar, euro ve gram altın karşılıkları her yılın <b>yıllık ortalama</b> kuruyla hesaplanır
+      (${rates.source === "tcmb_evds" ? "TCMB EVDS: döviz alış kuru, külçe altın satış fiyatı" : "ECB euro referans kurları"}).
+      Nominal TL yıllar arasında enflasyon yüzünden karşılaştırılamaz; dolar, euro ya da altın daha tutarlı bir ölçü verir.</p>
+      <table class="rates"><thead><tr><th>Yıl</th><th>1 $</th><th>1 €</th><th>1 gr altın</th></tr></thead><tbody>
+      ${rates.years.map((y, k) => `<tr><td>${y}</td>${["usd_try", "eur_try", "gold_try_gram"].map((key) =>
+        `<td>${rates[key][k] == null ? "—" : rates[key][k].toLocaleString("tr-TR", { maximumFractionDigits: 2 }) + " ₺"}</td>`).join("")}</tr>`).reverse().join("")}
+      </tbody></table>`],
     sources: ["Kaynaklar", () => sources.map((s) => `
       <div class="src">
         <h4><a href="${esc(s.homepage)}" target="_blank" rel="noopener">${esc(s.title)}</a></h4>
@@ -45,12 +67,15 @@ export function openHelp() {
       <tr><td>Tekerlek · iki parmak</td><td>Yakınlaş / uzaklaş</td></tr>
       <tr><td>Tıkla</td><td>İli seç ve panelini aç</td></tr>
       <tr><td><kbd>/</kbd></td><td>İl ara (ad ya da plaka)</td></tr>
+      <tr><td>⚔️ Karşılaştır</td><td>İl panelinden; sonra ikinci ili haritadan ya da aramadan seç</td></tr>
+      <tr><td>🖼️ Kart</td><td>İlin ya da düellonun paylaşılabilir PNG kartını indir</td></tr>
       <tr><td><kbd>L</kbd> · <kbd>Shift</kbd>+<kbd>L</kbd></td><td>Sonraki / önceki lens</td></tr>
       <tr><td><kbd>+</kbd> <kbd>−</kbd> · ok tuşları</td><td>Yakınlaş · kaydır</td></tr>
       <tr><td><kbd>0</kbd></td><td>Tüm Türkiye</td></tr>
+      <tr><td><kbd>[</kbd> <kbd>]</kbd> · <kbd>boşluk</kbd></td><td>Zaman lenslerinde önceki / sonraki yıl · oynat</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Paneli / pencereyi kapat</td></tr>
     </table>
-    <p class="muted">Bağlantı (URL) seçili ili ve lensi taşır; paylaşırsanız aynı görünüm açılır.</p>`;
+    <p class="muted">Bağlantı (URL) seçili ili, düellodaki ikinci ili ve lensi taşır (<code>#il=06&amp;vs=34&amp;lens=density</code>); paylaşırsanız aynı görünüm açılır.</p>`;
   openModal("#help");
 }
 

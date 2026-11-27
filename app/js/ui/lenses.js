@@ -28,11 +28,13 @@ export function setActiveLens(id) {
 export function renderLegend(lens, ctx) {
   const el = $("#legend");
   if (!lens) {
-    const terr = ctx.world.tables.terrain;
-    const colors = { mountain: "#8c806f", hills: "#a19a5f", plateau: "#c4ad6e", plain: "#8fae5a" };
-    el.innerHTML = `<div class="lg-title">Arazi</div>
-      <ul class="lg-cats">${terr.map((t) => `<li title="${esc(t.rule)}"><i style="background:${colors[t.key]}"></i>${esc(t.name)}</li>`).join("")}
-      <li><i style="background:#5aa7c9"></i>Göl</li><li><i class="foreign"></i>Yurt dışı</li></ul>`;
+    const shown = ["forest", "grass", "crop", "shrub", "bare", "built", "snow"];
+    const cover = (ctx.world.tables.cover || []).filter((c) => shown.includes(c.key));
+    const name = (c) => (c.key === "grass" ? "Otlak / bozkır" : c.name);
+    el.innerHTML = `<div class="lg-title">Arazi örtüsü</div>
+      <ul class="lg-cats">${cover.map((c) => `<li><i style="background:${c.color}"></i>${esc(name(c))}</li>`).join("")}
+      <li><i style="background:#5aa7c9"></i>Göl</li><li><i class="foreign"></i>Yurt dışı</li></ul>
+      <p class="lg-desc">Renkler altıgendeki örtü oranlarının karışımı (ESA WorldCover). Simgeler: ▲ dağ · ⌒ tepelik · 🌲 orman (≥ %50).</p>`;
     el.hidden = false;
     return;
   }
@@ -42,14 +44,15 @@ export function renderLegend(lens, ctx) {
     el.hidden = false;
     return;
   }
-  const { lo, hi } = lensDomain(lens, ctx.world, ctx.provinces);
+  const { lo, hi } = ctx.domainFor?.(lens) || lensDomain(lens, ctx.world, ctx.provinces);
   const stops = RAMPS[lens.ramp] || RAMPS.people;
   const grad = Array.from({ length: 11 }, (_, k) => css(ramp(stops, k / 10))).join(",");
-  el.innerHTML = `<div class="lg-title">${esc(lens.name)} <span class="muted">${esc(lens.unit || "")}</span></div>
+  const year = ctx.yearFor?.(lens);
+  el.innerHTML = `<div class="lg-title">${esc(lens.name)} <span class="muted">${esc(lens.format === "pct" ? "" : lens.unit || "")}</span>${year ? `<span class="lg-year">${year}</span>` : ""}</div>
     <div class="lg-ramp" style="background:linear-gradient(90deg,${grad})"></div>
     <div class="lg-ticks"><span>${esc(fmt.lensValue({ ...lens, unit: "" }, lo))}</span>
-      <span class="muted">${lens.scale === "log" ? "log ölçek" : lens.scale === "sqrt" ? "karekök ölçek" : ""}</span>
+      <span class="muted">${lens.kind === "diverging" ? "0" : lens.scale === "log" ? "log ölçek" : lens.scale === "sqrt" ? "karekök ölçek" : ""}${lens.time_domain === "year" ? " · yıl içi ölçek" : ""}</span>
       <span>${esc(fmt.lensValue({ ...lens, unit: "" }, hi))}</span></div>
-    <p class="lg-desc">${esc(lens.description)}</p>`;
+    <p class="lg-desc">${esc(lens.description)}${lens.overlay === "quakes" ? " Daireler: M≥5,5 depremler (uzakta M≥6); çizgiler: diri faylar." : lens.overlay === "faults" ? " Çizgiler: diri fay izleri." : ""}</p>`;
   el.hidden = false;
 }

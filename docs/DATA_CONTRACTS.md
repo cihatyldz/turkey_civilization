@@ -21,8 +21,12 @@ Koordinatlar **dünya km'si** cinsindendir: Lambert konik konform projeksiyon (b
 | `elev_max` | int[N] | Hücredeki en yüksek kara rakımı (m). |
 | `relief` | int[N] | Hücre içi rakımın standart sapması (m). |
 | `lake` | int[N] | Göl hücrelerinde `lake_names` indeksi, diğerlerinde -1. |
+| `quake_mw` | float[N] | Tarihsel deprem enerjisi, Mw eşdeğeri (1900+, M≥4,5, 30 km Gauss çekirdeği); denizde 0. |
+| `fault_km` | int[N] | En yakın diri fay izine uzaklık (km, altıgen adımıyla); denizde -1. |
+| `cover` | int[N] | Baskın arazi örtüsü (`tables.cover` indeksi); kara dışında -1. |
+| `cover_pct` | obje | `{forest, shrub, grass, crop, built, bare, snow, wetland, moss}`: her biri int[N], sınıfın yüzdesi (su hariç, 0-100). |
 | `lake_names` | string[] | Göl adları. |
-| `tables` | obje | `water`, `terrain` (`{id, key, name, rule}`) ve `notes`. |
+| `tables` | obje | `water`, `terrain` (`{id, key, name, rule}`), `cover` (`{id, key, name, color}`) ve `notes`. |
 
 Hücre indeksi `i = row * cols + col`. Merkez: `x = √3·R·(col + 0.5·(row & 1)) + √3·R/2`, `y = 1.5·R·row + R`.
 Komşu sırası `[D, GD, GB, B, KB, KD]`: `src/turkciv/geo/hexgrid.py` ve `app/js/hex.js` aynı sırayı kullanır.
@@ -34,16 +38,33 @@ Plaka koduna göre sıralı 81 il. Dizideki indeks `world.owner` değeridir.
 | Alan | Açıklama |
 |---|---|
 | `plate`, `iso`, `name` | `"06"`, `"TR-06"`, `"Ankara"` |
-| `region` | Coğrafi bölge kimliği (`nation.regions[].id`). |
+| `region`, `nuts3` | Coğrafi bölge kimliği (`nation.regions[].id`); Eurostat NUTS 3 kodu (`TR510`). |
 | `capital` | `{name, qid, lon, lat, x, y, cell}`: il merkezi (Wikidata) ve altıgeni. |
 | `cells` | İle ait altıgen sayısı. |
-| `population`, `population_year` | TÜİK ADNKS. |
+| `population`, `population_year` | TÜİK ADNKS yıl sonu nüfusu (Eurostat 1 Ocak verisinden). |
 | `area_km2`, `density` | Sınır poligonundan küresel alan; kişi/km². |
-| `gdp_try_mn`, `gdp_usd_mn`, `gdp_year` | İl GSYH (milyon TL / US$). |
-| `gdp_pc_try`, `gdp_pc_usd`, `gdp_pc_year` | Kişi başı GSYH. |
+| `gdp_try_mn`, `gdp_eur_mn`, `gdp_year` | İl GSYH, cari fiyatlarla (milyon TL / milyon €). |
+| `gdp_pc_try`, `gdp_pc_eur`, `gdp_pc_year` | Kişi başı GSYH = GSYH ÷ yıllık ortalama nüfus. |
 | `elev_mean`, `elev_max` | Kara altıgenlerinin ortalama rakımı; en yüksek nokta (m). |
 | `terrain_share` | `{mountain, hills, plateau, plain}` kara altıgeni payları. |
-| `ranks` | `{population, density, gdp_try_mn, gdp_pc_usd, area_km2}` 81 il içinde sıra (1 = en yüksek). |
+| `cover_share`, `forest_pct`, `crop_pct` | Kara altıgenlerinde arazi örtüsü payları (0-1); orman ve tarım yüzdesi. |
+| `quakes_m5`, `quake_max`, `quake_mw_max`, `fault_km_min` | Merkez üssü il içinde M≥5 deprem sayısı, en büyüğü `{mag, date}`, en yüksek Mw eşdeğeri, en yakın faya uzaklık. |
+| `ranks` | `{population, density, gdp_try_mn, gdp_pc_eur, area_km2, forest_pct, crop_pct, quakes_m5}` 81 il içinde sıra (1 = en yüksek). |
+
+## quakes.json
+
+`{version, range: {start, end, min_mag, marker_min_mag}, kernel_km, count, events: [...], faults: [...]}`.
+`events`: M ≥ `marker_min_mag` depremler `{date, year, mag, depth, x, y, cell, prov, place, usgs, name?}` (`prov` il indeksi
+ya da -1; `name` config'teki yaygın ad). `faults`: `{slip, rate, pts: [x0, y0, x1, y1, …]}` dünya km (sadeleştirilmiş).
+
+## timeseries.json
+
+Zaman makinesi serileri. Her alan (`population`, `gdp_try_mn`, `gdp_eur_mn`, `gdp_pc_eur`, `gdp_pc_try`) için
+`{years: [..], values: [il][yıl], national: [yıl]}`; il sırası `provinces.json` ile aynı. Nüfus yılı ADNKS yıl sonudur.
+`gdp_pc_try` = GSYH ÷ yıllık ortalama nüfus.
+
+`rates`: `{source: "tcmb_evds" | "ecb_rates", years, usd_try, eur_try, gold_try_gram}`: yıllık ortalama TL karşılıkları
+(1 $, 1 €, 1 gram altın; ECB yedeğinde altın `null`). Para lensleri TL serisini bu kurlarla çevirir.
 
 ## nation.json
 
@@ -59,10 +80,14 @@ source, description}`; `field` provinces.json'daki alan). `regions[]`: `{id, nam
 |---|---|
 | `id`, `group`, `name`, `emoji`, `description`, `source` | Kimlik ve metinler; `source` sources.json kimliği. |
 | `scope` | `province` (değer `provinces[].field`) ya da `cell` (değer `world[field][i]`). |
-| `field` | Okunacak alan. |
-| `kind` | `sequential` ya da `category` (kategori: bölge rengi). |
+| `field` | Okunacak alan; noktalı yol olabilir (`cover_pct.forest`). |
+| `overlay` | `quakes` ya da `faults`: lens açıkken `quakes.json`'dan deprem daireleri ve/veya fay çizgileri çizilir. |
+| `kind` | `sequential`, `diverging` (0 ortada, simetrik alan) ya da `category` (kategori: bölge rengi). |
+| `time` | Varsa lens zaman makinesini destekler: `population`, `density`, `pop_change`, `gdp_try_mn`, `gdp_pc_eur` (`timeseries.json`). |
+| `time_domain` | `year`: renk alanı yalnız seçili yıldan (nominal TL); yoksa tüm yıllardan (yıllar karşılaştırılabilir). |
+| `money` | `total` ya da `per_capita`: değer TL'dir, arayüz seçilen para birimine (₺, $, €, gram altın) çevirir; TL'de ölçek yıl içidir. |
 | `scale` | `linear`, `log`, `sqrt`. |
-| `unit`, `format` | Gösterim: `int`, `usd`. |
+| `unit`, `format` | Gösterim: `int`, `eur`, `usd`, `try_mn`, `pct` (işaretli yüzde), `money` (para birimine göre). |
 | `ramp` | Renk rampası adı (`app/js/ui/lenses.js`). |
 
 ## sources.json

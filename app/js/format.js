@@ -20,13 +20,19 @@ export function compact(v) {
 export const tryMn = (mn) => `${compact(mn * 1e6)} ₺`;
 export const usdMn = (mn) => `${compact(mn * 1e6)} $`;
 export const usd = (v) => `${nf0.format(v)} $`;
+export const eur = (v) => `${nf0.format(v)} €`;
+export const eurMn = (mn) => `${compact(mn * 1e6)} €`;
 export const pct = (v) => `%${nf1.format(v * 100)}`;
 export const km2 = (v) => `${nf0.format(v)} km²`;
 export const m = (v) => `${nf0.format(v)} m`;
 
 export function lensValue(lens, v) {
   if (v == null || Number.isNaN(v)) return "—";
+  if (lens.format === "money" && lens.moneyFmt) return lens.moneyFmt(v);
   if (lens.format === "usd") return usd(v);
+  if (lens.format === "eur") return eur(v);
+  if (lens.format === "mw") return `M ${nf1.format(v)}`;
+  if (lens.format === "pct") return `${v > 0 ? "+" : v < 0 ? "−" : ""}%${nf1.format(Math.abs(v) * 100)}`;
   if (lens.format === "try_mn") return tryMn(v);
   const s = Math.abs(v) >= 1e5 ? compact(v) : int(v);
   return lens.unit ? `${s} ${lens.unit}` : s;

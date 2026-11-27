@@ -19,6 +19,15 @@ terrain_tiles:
   used_for: [Rakım, Arazi engebesi, Arazi sınıfı, Kara/deniz ayrımı, Deniz derinliği]
   url_template: https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png
 
+esa_worldcover:
+  title: ESA WorldCover 10 m 2021 v200
+  publisher: Avrupa Uzay Ajansı (ESA) · VITO · AWS Open Data
+  homepage: https://esa-worldcover.org/
+  license: CC BY 4.0 · © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium
+  vintage: 2021 (v200), COG önizleme katmanı ~590 m
+  used_for: [Arazi örtüsü, Orman, Tarım arazisi, Yerleşim, Altıgen renkleri]
+  url_template: https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{tile}_Map.tif
+
 natural_earth_lakes:
   title: Natural Earth 1:10m Lakes
   publisher: Natural Earth
@@ -28,25 +37,58 @@ natural_earth_lakes:
   used_for: [Göller]
   url: https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_lakes.geojson
 
-wikipedia_population:
-  title: Provinces of Turkey by population (Wikipedia)
-  publisher: TÜİK Adrese Dayalı Nüfus Kayıt Sistemi · tablo Wikipedia
-  homepage: https://en.wikipedia.org/wiki/Provinces_of_Turkey_by_population
-  license: Veri TÜİK; tablo metni CC BY-SA 4.0
-  vintage: ADNKS 2023 (31 Aralık 2023)
-  used_for: [İl nüfusu, Coğrafi bölge]
-  wiki: { lang: en, page: Provinces of Turkey by population }
-  expected_total: 85372377   # TÜİK ADNKS 2023 Türkiye toplamı; il toplamı bundan sapmamalı
 
-wikipedia_gdp:
-  title: List of Turkish provinces by GDP (Wikipedia)
-  publisher: TÜİK Bölgesel Hesaplar · tablo Wikipedia
-  homepage: https://en.wikipedia.org/wiki/List_of_Turkish_provinces_by_GDP
-  license: Veri TÜİK; tablo metni CC BY-SA 4.0
-  vintage: İl GSYH 2021 · kişi başı GSYH 2024
-  used_for: [İl GSYH (altın), Kişi başı GSYH]
-  wiki: { lang: en, page: List of Turkish provinces by GDP }
-  expected_total_try_mn: 7248789   # TÜİK 2021 Türkiye GSYH (milyon TL)
+eurostat_population:
+  title: Bölgesel nüfus, NUTS 3 (demo_r_pjanaggr3)
+  publisher: TÜİK Adrese Dayalı Nüfus Kayıt Sistemi · Eurostat
+  homepage: https://ec.europa.eu/eurostat/databrowser/view/demo_r_pjanaggr3/default/table
+  license: Eurostat yeniden kullanım politikası (kaynak gösterilerek serbest) · veri TÜİK
+  vintage: 1 Ocak nüfusu (= ADNKS 31 Aralık), 2007–son yıl
+  used_for: [İl nüfusu, Yoğunluk, Nüfus zaman serisi]
+
+eurostat_gdp:
+  title: Bölgesel GSYH, NUTS 3 (nama_10r_3gdp)
+  publisher: TÜİK Bölgesel Hesaplar · Eurostat
+  homepage: https://ec.europa.eu/eurostat/databrowser/view/nama_10r_3gdp/default/table
+  license: Eurostat yeniden kullanım politikası (kaynak gösterilerek serbest) · veri TÜİK
+  vintage: Cari fiyatlarla milyon TL, milyon euro, kişi başı euro; 2004–son yıl
+  used_for: [İl GSYH (altın), Kişi başı GSYH, GSYH zaman serisi]
+
+tcmb_evds:
+  title: TCMB Elektronik Veri Dağıtım Sistemi (EVDS3)
+  publisher: Türkiye Cumhuriyet Merkez Bankası
+  homepage: https://evds3.tcmb.gov.tr/
+  license: TCMB EVDS kullanım koşulları · kaynak gösterilerek
+  vintage: Yıllık ortalama; USD ve EUR döviz alış kuru (TP.DK.USD.A.YTL, TP.DK.EUR.A.YTL), külçe altın satış fiyatı TL/gr (TP.MK.KUL.YTL)
+  used_for: [GSYH'nin dolar, euro ve gram altın karşılığı, Kur tablosu]
+  endpoint: https://evds3.tcmb.gov.tr/igmevdsms-dis/
+
+ecb_rates:
+  title: ECB euro referans kurları (EVDS anahtarı yoksa yedek)
+  publisher: Avrupa Merkez Bankası
+  homepage: https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html
+  license: ECB yeniden kullanım koşulları · kaynak gösterilerek
+  vintage: Günlük referans kurlarının yıllık ortalaması (EUR/TRY, EUR/USD)
+  used_for: [GSYH'nin dolar ve euro karşılığı]
+  url: https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip
+
+usgs_comcat:
+  title: USGS ANSS Comprehensive Earthquake Catalog (ComCat)
+  publisher: ABD Jeoloji Araştırmaları Kurumu (USGS)
+  homepage: https://earthquake.usgs.gov/data/comcat/
+  license: Kamu malı (ABD hükümeti eseri)
+  vintage: 1900-01-01 – 2026-11-01, M ≥ 4,5 (1964 öncesi ISC-GEM kataloğu)
+  used_for: [Deprem enerjisi lensi, Büyük depremler, İl deprem sayıları]
+  endpoint: https://earthquake.usgs.gov/fdsnws/event/1/query
+
+gem_faults:
+  title: GEM Global Active Faults Database
+  publisher: Global Earthquake Model Foundation (Türkiye için EMME kataloğu)
+  homepage: https://github.com/GEMScienceTools/gem-global-active-faults
+  license: CC BY-SA 4.0
+  vintage: harmonize sürüm (GitHub master)
+  used_for: [Diri fay çizgileri, Diri faya uzaklık lensi]
+  url: https://raw.githubusercontent.com/GEMScienceTools/gem-global-active-faults/master/geojson/gem_active_faults_harmonized.geojson
 
 wikidata_provinces:
   title: Wikidata, Türkiye illeri ve il merkezleri

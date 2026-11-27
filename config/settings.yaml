@@ -21,6 +21,56 @@ elevation:
   # AWS Terrain Tiles (Terrarium) yakınlaştırma seviyesi. 7: ~0,95 km piksel, altıgen başına ~140 örnek.
   zoom: 7
 
+landcover:
+  # ESA WorldCover önizleme katmanı: kenarı bu pikseli geçmeyen en büyük katman (3° karo için 562 px ≈ 590 m).
+  overview_max_px: 600
+  # Sıra world.cover indeksidir. Renkler arazi görünümünde altıgen rengini oranlara göre karıştırır.
+  classes:
+    - { key: forest, name: Orman, color: "#456f37" }
+    - { key: shrub, name: Çalılık / maki, color: "#9b9a5e" }
+    - { key: grass, name: Otlak / mera, color: "#98b562" }
+    - { key: crop, name: Tarım arazisi, color: "#cdbb6a" }
+    - { key: built, name: Yerleşim, color: "#a0928a" }
+    - { key: bare, name: Çıplak / seyrek bitki, color: "#c4b394" }
+    - { key: snow, name: Kar / buzul, color: "#efefea" }
+    - { key: wetland, name: Sulak alan, color: "#5f8f7a" }
+    - { key: moss, name: Yosun / liken, color: "#aaa58b" }
+
+quakes:
+  # USGS ComCat sorgusu: tarih aralığı sabit tutulur ki derleme tekrarlanabilir olsun.
+  start: "1900-01-01"
+  end: "2026-11-01"
+  min_mag: 4.5
+  kernel_km: 30           # deprem enerjisi lensi: Gauss çekirdeği yarıçapı
+  marker_min_mag: 5.5     # haritada işaretlenecek en küçük büyüklük
+  fault_simplify_km: 3    # fay çizgilerinde noktalar arası en kısa mesafe
+  # Yaygın adlar: UTC tarihi (aynı gün birden çok ana şok varsa "tarih@büyüklük") → ad. Ad, o günün (ya da o
+  # büyüklükteki) en büyük olayına verilir; katalog merkez üssü il sınırına yakın düştüğünde il adı yanıltıcı olabilir.
+  names:
+    "1939-12-26": Erzincan depremi
+    "1942-12-20": Niksar–Erbaa depremi
+    "1943-11-26": Tosya–Ladik depremi
+    "1944-02-01": Bolu–Gerede depremi
+    "1953-03-18": Yenice–Gönen depremi
+    "1957-05-26": Abant depremi
+    "1966-08-19": Varto depremi
+    "1967-07-22": Mudurnu depremi
+    "1970-03-28": Gediz depremi
+    "1971-05-22": Bingöl depremi
+    "1975-09-06": Lice depremi
+    "1976-11-24": Çaldıran depremi
+    "1983-10-30": Horasan–Narman depremi
+    "1992-03-13": Erzincan depremi
+    "1995-10-01": Dinar depremi
+    "1998-06-27": Adana–Ceyhan depremi
+    "1999-08-17": Marmara (Gölcük) depremi
+    "1999-11-12": Düzce depremi
+    "2011-10-23": Van (Erciş) depremi
+    "2020-01-24": Elazığ (Sivrice) depremi
+    "2020-10-30": İzmir (Sisam) depremi
+    "2023-02-06@7.8": Pazarcık (Kahramanmaraş) depremi
+    "2023-02-06@7.5": Elbistan (Kahramanmaraş) depremi
+
 terrain:
   # Altıgenin kara sayılması için kara (rakım > 0) örneklerinin oranı.
   land_fraction: 0.5
@@ -45,15 +95,99 @@ terrain:
       name: Ova
       rule: "ortalama rakım < 900 m, düz"
 
+# Türkiye'nin 7 coğrafi bölgesi (1941 Birinci Coğrafya Kongresi): kimlik, Türkçe ad, harita rengi.
 regions:
-  # Wikipedia tablosundaki (İngilizce) bölge adı → kimlik, Türkçe ad, harita rengi
-  "Marmara": { id: marmara, name: Marmara, color: "#c8554b" }
-  "Aegean": { id: ege, name: Ege, color: "#3f8fc4" }
-  "Mediterranean": { id: akdeniz, name: Akdeniz, color: "#e0a23a" }
-  "Central Anatolia": { id: ic_anadolu, name: İç Anadolu, color: "#b3884f" }
-  "Black Sea": { id: karadeniz, name: Karadeniz, color: "#3f9a6a" }
-  "Eastern Anatolia": { id: dogu_anadolu, name: Doğu Anadolu, color: "#8a6bbd" }
-  "Southeastern Anatolia": { id: guneydogu_anadolu, name: Güneydoğu Anadolu, color: "#c9733f" }
+  - { id: marmara, name: Marmara, color: "#c8554b" }
+  - { id: ege, name: Ege, color: "#3f8fc4" }
+  - { id: akdeniz, name: Akdeniz, color: "#e0a23a" }
+  - { id: ic_anadolu, name: İç Anadolu, color: "#b3884f" }
+  - { id: karadeniz, name: Karadeniz, color: "#3f9a6a" }
+  - { id: dogu_anadolu, name: Doğu Anadolu, color: "#8a6bbd" }
+  - { id: guneydogu_anadolu, name: Güneydoğu Anadolu, color: "#c9733f" }
+
+# Plaka → bölge (il merkezinin bulunduğu bölge; TÜİK ve ders kitaplarındaki yaygın atama).
+province_regions:
+  "01": akdeniz
+  "02": guneydogu_anadolu
+  "03": ege
+  "04": dogu_anadolu
+  "05": karadeniz
+  "06": ic_anadolu
+  "07": akdeniz
+  "08": karadeniz
+  "09": ege
+  "10": marmara
+  "11": marmara
+  "12": dogu_anadolu
+  "13": dogu_anadolu
+  "14": karadeniz
+  "15": akdeniz
+  "16": marmara
+  "17": marmara
+  "18": ic_anadolu
+  "19": karadeniz
+  "20": ege
+  "21": guneydogu_anadolu
+  "22": marmara
+  "23": dogu_anadolu
+  "24": dogu_anadolu
+  "25": dogu_anadolu
+  "26": ic_anadolu
+  "27": guneydogu_anadolu
+  "28": karadeniz
+  "29": karadeniz
+  "30": dogu_anadolu
+  "31": akdeniz
+  "32": akdeniz
+  "33": akdeniz
+  "34": marmara
+  "35": ege
+  "36": dogu_anadolu
+  "37": karadeniz
+  "38": ic_anadolu
+  "39": marmara
+  "40": ic_anadolu
+  "41": marmara
+  "42": ic_anadolu
+  "43": ege
+  "44": dogu_anadolu
+  "45": ege
+  "46": akdeniz
+  "47": guneydogu_anadolu
+  "48": ege
+  "49": dogu_anadolu
+  "50": ic_anadolu
+  "51": ic_anadolu
+  "52": karadeniz
+  "53": karadeniz
+  "54": marmara
+  "55": karadeniz
+  "56": guneydogu_anadolu
+  "57": karadeniz
+  "58": ic_anadolu
+  "59": marmara
+  "60": karadeniz
+  "61": karadeniz
+  "62": dogu_anadolu
+  "63": guneydogu_anadolu
+  "64": ege
+  "65": dogu_anadolu
+  "66": ic_anadolu
+  "67": karadeniz
+  "68": ic_anadolu
+  "69": karadeniz
+  "70": ic_anadolu
+  "71": ic_anadolu
+  "72": guneydogu_anadolu
+  "73": guneydogu_anadolu
+  "74": karadeniz
+  "75": dogu_anadolu
+  "76": dogu_anadolu
+  "77": marmara
+  "78": karadeniz
+  "79": guneydogu_anadolu
+  "80": akdeniz
+  "81": karadeniz
 
 # Natural Earth göl adı ("name" alanı) → haritada görünecek Türkçe ad. Listede olmayanlar için name_tr kullanılır.
 # (NE'de Karakaya'nın name_tr'si hatalı: "Şakşak Dağı".)

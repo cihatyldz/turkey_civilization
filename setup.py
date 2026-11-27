@@ -2,7 +2,7 @@ from setuptools import find_packages, setup
 
 setup(
     name="turkciv",
-    version="0.1.0",
+    version="0.2.0",
     description="Türkiye'yi bir 4X strateji oyunu haritası gibi çizen veri hattı ve statik site.",
     long_description=open("README.md", encoding="utf-8").read(),
     long_description_content_type="text/markdown",
@@ -14,6 +14,7 @@ setup(
         "Pillow>=10.0",
         "PyYAML>=6.0",
         "requests>=2.31",
+        "tifffile>=2024.1",
     ],
     extras_require={"dev": ["pytest>=8.0"]},
     entry_points={"console_scripts": ["turkciv=turkciv.cli:main"]},

@@ -4,8 +4,8 @@ import pytest
 from turkciv.names import NameIndex, normalize
 from turkciv.pipeline.world import classify_terrain
 from turkciv.sources.terrain_tiles import decode_terrarium, lonlat_to_tile
+from turkciv.sources.eurostat import series_by_geo
 from turkciv.sources.wikidata import parse_point
-from turkciv.sources.wikipedia import clean_cell, parse_int, parse_wikitables
 
 
 @pytest.mark.parametrize("raw, expected", [
@@ -23,40 +23,6 @@ def test_name_index_with_aliases():
     assert idx.lookup("Ankara") is None
     assert idx.plates == {"03", "34"}
 
-
-def test_clean_cell():
-    assert clean_cell("[[Ankara Province|Ankara]]") == "Ankara"
-    assert clean_cell("[[Istanbul]]") == "Istanbul"
-    assert clean_cell("{{decrease}} -252,027") == "-252,027"
-    assert clean_cell('style="text-align:right" | 1,234') == "1,234"
-    assert clean_cell("'''7.248,789'''<ref name=x/>") == "7.248,789"
-
-
-WIKITEXT = """
-{| class="wikitable sortable"
-|+ Başlık
-!No.
-!Province
-!Population
-|-
-|1
-|[[Istanbul]]
-|15,655,924
-|-
-|2 || [[Ankara Province|Ankara]] || 5,803,482
-|}
-"""
-
-
-def test_parse_wikitables_skips_header_rows():
-    tables = parse_wikitables(WIKITEXT)
-    assert tables == [[["1", "Istanbul", "15,655,924"], ["2", "Ankara", "5,803,482"]]]
-
-
-@pytest.mark.parametrize("raw, expected", [("15,655,924", 15655924), ("802.669", 802669), ("-1,137", -1137),
-                                           ("", None), ("n/a", None)])
-def test_parse_int(raw, expected):
-    assert parse_int(raw) == expected
 
 
 def test_parse_point():
@@ -85,3 +51,42 @@ def test_classify_terrain_first_matching_rule_wins():
     relief = np.array([300, 200, 150, 50, 20])
     emax = np.array([2000, 2600, 600, 1300, 250])
     assert classify_terrain(classes, mean, relief, emax).tolist() == [0, 0, 1, 2, 3]
+
+
+def test_eurostat_series_by_geo():
+    js = {
+        "id": ["freq", "unit", "geo", "time"], "size": [1, 1, 2, 3],
+        "dimension": {
+            "geo": {"category": {"index": {"TR100": 0, "TR510": 1}}},
+            "time": {"category": {"index": {"2022": 0, "2023": 1, "2024": 2}}},
+        },
+        "value": {"0": 1.0, "1": 2.0, "2": 3.0, "3": 10.0, "5": 30.0},
+    }
+    assert series_by_geo(js) == {"TR100": {2022: 1.0, 2023: 2.0, 2024: 3.0}, "TR510": {2022: 10.0, 2024: 30.0}}
+
+
+def test_eurostat_series_rejects_multi_valued_dims():
+    js = {"id": ["unit", "geo", "time"], "size": [2, 1, 1],
+          "dimension": {"geo": {"category": {"index": {"TR": 0}}}, "time": {"category": {"index": {"2024": 0}}}},
+          "value": {}}
+    with pytest.raises(ValueError):
+        series_by_geo(js)
+
+
+def test_timeseries_json_aligns_years_and_provinces():
+    from turkciv.pipeline.catalog import timeseries_json
+
+    provinces = [{"plate": "01"}, {"plate": "02"}]
+    stats = {
+        "population": {"01": {2007: 10.0, 2008: 11.0, 2009: 12.0}, "02": {2008: 5.0, 2009: 6.0}},
+        "gdp_try_mn": {"01": {2020: 1.04, 2021: 2.0}, "02": {2020: 3.0, 2021: 4.0}},
+        "gdp_eur_mn": {"01": {2021: 1.0}, "02": {2021: 2.0}},
+        "gdp_pc_eur": {"01": {2021: 100.0}, "02": {2021: 200.0}},
+        "national": {"population": {2008: 16.0, 2009: 18.0}, "gdp_try_mn": {2020: 4.0, 2021: 6.0},
+                     "gdp_eur_mn": {2021: 3.0}, "gdp_pc_eur": {2021: 150.0}},
+    }
+    ts = timeseries_json(provinces, stats)
+    assert ts["population"]["years"] == [2008, 2009]  # yalnız tüm illerde olan yıllar
+    assert ts["population"]["values"] == [[11, 12], [5, 6]]
+    assert ts["gdp_try_mn"]["values"][0] == [1.0, 2.0]
+    assert ts["population"]["national"] == [16, 18]

@@ -1,6 +1,7 @@
 // Fare altındaki altıgenin özeti.
 
 import * as fmt from "../format.js";
+import { field } from "../render/palette.js";
 import { $, esc } from "./dom.js";
 
 const tip = () => $("#tooltip");
@@ -19,9 +20,16 @@ export function showCellTooltip(sx, sy, i, ctx) {
     else {
       const t = world.tables.terrain[world.terrain[i]];
       if (t) lines.push(`${esc(t.name)} · ${fmt.m(world.elev[i])}`);
+      const covers = (world.tables.cover || [])
+        .map((c) => ({ name: c.name, v: world.cover_pct?.[c.key]?.[i] || 0 }))
+        .filter((c) => c.v >= 10).sort((a, b) => b.v - a.v).slice(0, 2);
+      if (covers.length) lines.push(covers.map((c) => `${esc(c.name)} %${c.v}`).join(" · "));
     }
-    if (lens && p && lens.scope === "province") lines.push(`${esc(lens.name)}: <b>${esc(lensText(lens, p))}</b>`);
-    if (lens && lens.scope === "cell" && w === 0) lines.push(`${esc(lens.name)}: <b>${esc(fmt.lensValue(lens, world[lens.field][i]))}</b>`);
+    if (lens && p && lens.scope === "province") {
+      const v = ctx.valueOf ? fmt.lensValue(lens, ctx.valueOf(o)) : lensText(lens, p);
+      lines.push(`${esc(lens.name)}${ctx.year ? ` (${ctx.year})` : ""}: <b>${esc(v)}</b>`);
+    }
+    if (lens && lens.scope === "cell" && w === 0) lines.push(`${esc(lens.name)}: <b>${esc(fmt.lensValue(lens, field(world, lens.field)[i]))}</b>`);
   }
   const el = tip();
   el.innerHTML = `<div class="tt-title">${title}</div>${lines.map((l) => `<div>${l}</div>`).join("")}`;
