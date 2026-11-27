@@ -32,13 +32,13 @@ LENSES = [
      "source": "eurostat_population", "time": "density",
      "description": "Nüfus (ADNKS) bölü il yüzölçümü (geoBoundaries sınırından, küresel alan)."},
     {"id": "gdp_pc", "group": "economy", "name": "Kişi başı GSYH", "emoji": "💵", "scope": "province",
-     "field": "gdp_pc_eur", "kind": "sequential", "scale": "linear", "unit": "€ / kişi", "format": "eur",
-     "ramp": "gold", "source": "eurostat_gdp", "time": "gdp_pc_eur",
-     "description": "İl kişi başı GSYH, cari fiyatlarla euro (TÜİK Bölgesel Hesaplar)."},
+     "field": "gdp_pc_try", "kind": "sequential", "scale": "linear", "unit": "kişi başı", "format": "money",
+     "money": "per_capita", "ramp": "gold", "source": "eurostat_gdp", "time": "gdp_pc_try",
+     "description": "İl kişi başı GSYH (TÜİK Bölgesel Hesaplar), üst bardan seçilen para biriminde; kur ve altın için yıllık ortalama (TCMB EVDS)."},
     {"id": "gdp", "group": "economy", "name": "GSYH", "emoji": "💰", "scope": "province", "field": "gdp_try_mn",
-     "kind": "sequential", "scale": "log", "unit": "milyon TL", "format": "try_mn", "ramp": "gold",
-     "source": "eurostat_gdp", "time": "gdp_try_mn", "time_domain": "year",
-     "description": "İl GSYH, cari fiyatlarla milyon TL (TÜİK Bölgesel Hesaplar). Zaman makinesinde renkler her yılın kendi dağılımına göredir (enflasyon)."},
+     "kind": "sequential", "scale": "log", "unit": "toplam", "format": "money", "money": "total", "ramp": "gold",
+     "source": "eurostat_gdp", "time": "gdp_try_mn",
+     "description": "İl GSYH (TÜİK Bölgesel Hesaplar), seçilen para biriminde. TL'de renkler her yılın kendi dağılımına göredir (enflasyon); dolar, euro ve altında yıllar karşılaştırılabilir."},
     {"id": "pop_change", "group": "people", "name": "Nüfus değişimi", "emoji": "📈", "scope": "province",
      "field": "population", "kind": "diverging", "scale": "linear", "unit": "%", "format": "pct", "ramp": "diverging",
      "source": "eurostat_population", "time": "pop_change",
@@ -104,17 +104,41 @@ def sources_json(catalog: dict, provenance: dict[str, list[dict]]) -> list[dict]
     return out
 
 
-def timeseries_json(provinces: list[dict], stats: dict) -> dict:
+def per_capita_try(stats: dict) -> dict:
+    """Kişi başı GSYH (TL) serisi: GSYH ÷ yıllık ortalama nüfus; nüfusun olmadığı yıllarda Eurostat'ın kişi başı
+    euro değeri × (TL GSYH ÷ euro GSYH)."""
+    def series(gdp_try, gdp_eur, pc_eur, pop):
+        out = {}
+        for y, g in gdp_try.items():
+            if y - 1 in pop and y in pop:
+                out[y] = g * 1e6 / ((pop[y - 1] + pop[y]) / 2)
+            elif y in pc_eur and gdp_eur.get(y):
+                out[y] = pc_eur[y] * g / gdp_eur[y]
+        return out
+
+    by_plate = {plate: series(stats["gdp_try_mn"][plate], stats["gdp_eur_mn"][plate], stats["gdp_pc_eur"][plate],
+                              stats["population"][plate]) for plate in stats["gdp_try_mn"]}
+    nat = stats["national"]
+    return {"by_plate": by_plate,
+            "national": series(nat["gdp_try_mn"], nat["gdp_eur_mn"], nat["gdp_pc_eur"], nat["population"])}
+
+
+def timeseries_json(provinces: list[dict], stats: dict, rates: dict | None = None) -> dict:
     """Zaman makinesi serileri: her alan için {years, values: [il][yıl], national: [yıl]} (il sırası provinces.json)."""
     out = {"note": "Nüfus yılı ADNKS yıl sonudur (Eurostat 1 Ocak Y = ADNKS Y-1). GSYH cari fiyatlarla."}
-    for key in ("population", "gdp_try_mn", "gdp_eur_mn", "gdp_pc_eur"):
+    if "gdp_pc_try" not in stats:
+        pc = per_capita_try(stats)
+        stats = {**stats, "gdp_pc_try": pc["by_plate"], "national": {**stats["national"], "gdp_pc_try": pc["national"]}}
+    for key in ("population", "gdp_try_mn", "gdp_eur_mn", "gdp_pc_eur", "gdp_pc_try"):
         series = stats[key]
         years = sorted(set.intersection(*(set(series[p["plate"]]) for p in provinces)))
         nat = stats["national"][key]
-        digits = 0 if key in ("population", "gdp_pc_eur") else 1
+        digits = 0 if key in ("population", "gdp_pc_eur", "gdp_pc_try") else 1
         out[key] = {
             "years": years,
             "values": [[round(series[p["plate"]][y], digits) for y in years] for p in provinces],
             "national": [round(nat[y], digits) if y in nat else None for y in years],
         }
+    if rates:
+        out["rates"] = rates
     return out

@@ -54,6 +54,24 @@ eurostat_gdp:
   vintage: Cari fiyatlarla milyon TL, milyon euro, kişi başı euro; 2004–son yıl
   used_for: [İl GSYH (altın), Kişi başı GSYH, GSYH zaman serisi]
 
+tcmb_evds:
+  title: TCMB Elektronik Veri Dağıtım Sistemi (EVDS3)
+  publisher: Türkiye Cumhuriyet Merkez Bankası
+  homepage: https://evds3.tcmb.gov.tr/
+  license: TCMB EVDS kullanım koşulları · kaynak gösterilerek
+  vintage: Yıllık ortalama; USD ve EUR döviz alış kuru (TP.DK.USD.A.YTL, TP.DK.EUR.A.YTL), külçe altın satış fiyatı TL/gr (TP.MK.KUL.YTL)
+  used_for: [GSYH'nin dolar, euro ve gram altın karşılığı, Kur tablosu]
+  endpoint: https://evds3.tcmb.gov.tr/igmevdsms-dis/
+
+ecb_rates:
+  title: ECB euro referans kurları (EVDS anahtarı yoksa yedek)
+  publisher: Avrupa Merkez Bankası
+  homepage: https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html
+  license: ECB yeniden kullanım koşulları · kaynak gösterilerek
+  vintage: Günlük referans kurlarının yıllık ortalaması (EUR/TRY, EUR/USD)
+  used_for: [GSYH'nin dolar ve euro karşılığı]
+  url: https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip
+
 wikidata_provinces:
   title: Wikidata, Türkiye illeri ve il merkezleri
   publisher: Wikimedia Foundation

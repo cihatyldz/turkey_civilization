@@ -239,3 +239,15 @@ body.panel-open #lens-area { left: calc((100vw - 408px) / 2); max-width: calc(10
   .timebar { width: calc(100vw - 16px); }
   .tb-year { font-size: 20px; min-width: 52px; }
 }
+
+/* --- para birimi --- */
+.currency {
+  padding: 5px 8px; border-radius: 7px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05);
+  color: var(--text); font: inherit; cursor: pointer;
+}
+.currency:focus { outline: none; border-color: var(--gold); }
+.currency option { background: var(--panel-solid); }
+table.rates { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; margin-top: 8px; }
+table.rates th, table.rates td { padding: 5px 8px; border-bottom: 1px solid var(--line-soft); text-align: right; }
+table.rates th:first-child, table.rates td:first-child { text-align: left; color: var(--gold-hi); }
+@media (max-width: 720px) { .currency { padding: 5px 4px; } }
