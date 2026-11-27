@@ -98,6 +98,24 @@ gem_faults:
   used_for: [Diri fay çizgileri, Diri faya uzaklık lensi]
   url: https://raw.githubusercontent.com/GEMScienceTools/gem-global-active-faults/master/geojson/gem_active_faults_harmonized.geojson
 
+unesco_whc:
+  title: UNESCO Dünya Mirası Listesi
+  publisher: UNESCO Dünya Mirası Merkezi
+  homepage: https://whc.unesco.org/en/list/
+  license: UNESCO veri kullanım koşulları · kaynak gösterilerek
+  vintage: Güncel liste (XML)
+  used_for: [UNESCO Dünya Mirası simgeleri]
+  url: https://whc.unesco.org/en/list/xml/
+
+wikidata_culture:
+  title: Wikidata, antik kentler, müzeler, üniversiteler, tarihî ibadet yerleri
+  publisher: Wikimedia Foundation
+  homepage: https://www.wikidata.org/
+  license: CC0
+  vintage: derleme tarihindeki canlı sorgu (koordinatı olan kayıtlar; kapsam eksik olabilir)
+  used_for: [Antik kent, müze, üniversite ve ibadet yeri simgeleri, Bilim ve İnanç göstergeleri]
+  endpoint: https://query.wikidata.org/sparql
+
 wikidata_provinces:
   title: Wikidata, Türkiye illeri ve il merkezleri
   publisher: Wikimedia Foundation

@@ -1,0 +1,6 @@
+# Türkiye'deki antik kentler (Q15661340), en az 3 Wikipedia diliyle (önem ölçüsü: dil sayısı).
+SELECT ?item ?itemLabel ?coord ?links WHERE {
+  ?item wdt:P31 wd:Q15661340 ; wdt:P17 wd:Q43 ; wdt:P625 ?coord ; wikibase:sitelinks ?links .
+  FILTER(?links >= 3)
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "tr,en". }
+}

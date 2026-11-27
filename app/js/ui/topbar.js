@@ -7,8 +7,9 @@ export function renderTopbar(nation, money = null) {
   const live = nation.yields.map((y) => {
     const v = nation[y.field];
     const year = nation[y.year_field] ?? nation.population_year;
-    const text = y.money ? (money ? money.total(money.convert(v, year)) : fmt.tryMn(v)) : fmt.compact(v);
-    return `<span class="yield" style="--c:${y.color}" title="${esc(`${y.label} (${year}): ${y.description}`)}">
+    const full = y.money ? (money ? money.total(money.convert(v, year)) : fmt.tryMn(v)) : fmt.compact(v);
+    const text = full.replace(" trilyon", " trn").replace(" milyar", " mlr"); // üst barda yer kazanmak için
+    return `<span class="yield" style="--c:${y.color}" title="${esc(`${y.label} (${year}): ${full}. ${y.description}`)}">
       <span class="yield-ic" aria-hidden="true">${y.emoji}</span><b>${esc(text)}</b></span>`;
   });
   const planned = nation.planned_yields.map((y) =>

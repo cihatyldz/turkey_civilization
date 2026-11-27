@@ -1,0 +1,7 @@
+# 1900 öncesi yapılmış ibadet yerleri: cami (Q32815), kilise (Q16970), sinagog (Q34627), katedral (Q2977), manastır (Q44539).
+SELECT ?item ?itemLabel ?coord ?links ?type ?inception WHERE {
+  VALUES ?type { wd:Q32815 wd:Q16970 wd:Q34627 wd:Q2977 wd:Q44539 }
+  ?item wdt:P31 ?type ; wdt:P17 wd:Q43 ; wdt:P625 ?coord ; wikibase:sitelinks ?links ; wdt:P571 ?inception .
+  FILTER(YEAR(?inception) < 1900)
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "tr,en". }
+}
