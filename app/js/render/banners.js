@@ -20,16 +20,18 @@ export class Banners {
     return 81;
   }
 
-  draw(ctx, cam, dpr, rpx, selected) {
+  draw(ctx, cam, dpr, rpx, selected, compare = -1) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const limit = this.limitFor(rpx);
     const placed = [];
     const big = rpx >= 7;
     ctx.textBaseline = "middle";
-    const order = selected >= 0 ? [selected, ...this.order.filter((i) => i !== selected)] : this.order;
+    const pinned = [selected, compare].filter((i) => i >= 0); // seçili iller her zaman görünür
+    const order = [...pinned, ...this.order.filter((i) => !pinned.includes(i))];
     let shown = 0;
     for (const i of order) {
-      if (shown >= limit && i !== selected) continue;
+      const isPinned = pinned.includes(i);
+      if (shown >= limit && !isPinned) continue;
       const p = this.provinces[i];
       const [sx, sy] = cam.toScreen(p.capital.x, p.capital.y);
       if (sx < -150 || sy < -50 || sx > cam.w + 150 || sy > cam.h + 50) continue;
@@ -39,10 +41,10 @@ export class Banners {
       const popW = big ? this.measure(ctx, pop, "500 10.5px Inter, system-ui, sans-serif") + 10 : 0;
       const w = H + 8 + nameW + popW + 10;
       const box = { x: sx - w / 2, y: sy - H - 9, w, h: H, i };
-      if (i !== selected && placed.some((b) => overlap(b, box))) continue;
+      if (!isPinned && placed.some((b) => overlap(b, box))) continue;
       placed.push(box);
       shown++;
-      this.drawOne(ctx, box, p, name, pop, nameW, big, sx, sy, i === selected);
+      this.drawOne(ctx, box, p, name, pop, nameW, big, sx, sy, isPinned);
     }
     this.boxes = placed;
   }

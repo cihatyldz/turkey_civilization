@@ -1,18 +1,15 @@
 // İl paneli: seçili ilin "şehir ekranı".
 
 import * as fmt from "../format.js";
+import { terrainShares } from "../metrics.js";
 import { $, esc } from "./dom.js";
 
-const TERRAIN_COLORS = { mountain: "#8c806f", hills: "#a19a5f", plateau: "#c4ad6e", plain: "#8fae5a" };
-
 export function openProvincePanel(p, ctx) {
-  const { nation, world, onClose, onAlmanac } = ctx;
+  const { nation, world, onClose, onAlmanac, onCompare, onCard, onLink } = ctx;
   const region = nation.regions.find((r) => r.id === p.region);
   const rank = (k) => `<span class="rank" title="81 il içinde sıra">${p.ranks[k]}.</span>`;
   const gdpShare = p.gdp_try_mn / nation.gdp_try_mn;
-  const terrain = world.tables.terrain
-    .map((t) => ({ ...t, share: p.terrain_share[t.key] || 0 }))
-    .filter((t) => t.share > 0);
+  const terrain = terrainShares(p, world);
 
   const el = $("#panel");
   el.innerHTML = `
@@ -25,6 +22,11 @@ export function openProvincePanel(p, ctx) {
       <button class="icon-btn" data-close aria-label="Paneli kapat">✕</button>
     </header>
     <div class="pn-body">
+      <div class="pn-actions">
+        <button class="btn" data-compare title="Başka bir ille yan yana karşılaştır">⚔️ Karşılaştır</button>
+        <button class="btn" data-card title="Paylaşılabilir PNG kart indir">🖼️ Kart</button>
+        <button class="btn" data-link title="Bu görünümün bağlantısını kopyala">🔗 Bağlantı</button>
+      </div>
       <dl class="stats">
         <div><dt>👥 Nüfus <small>${p.population_year}</small></dt><dd>${fmt.int(p.population)} ${rank("population")}</dd></div>
         <div><dt>📐 Yüzölçümü</dt><dd>${fmt.km2(p.area_km2)} ${rank("area_km2")}</dd></div>
@@ -36,12 +38,12 @@ export function openProvincePanel(p, ctx) {
         <div><dt>⛰️ Rakım</dt><dd>ort. ${p.elev_mean != null ? fmt.m(p.elev_mean) : "—"}
           <span class="muted" title="~1 km'lik rakım örneklerinin en yükseği; gerçek zirve daha yüksektir">en yüksek ≈ ${p.elev_max != null ? fmt.m(p.elev_max) : "—"}</span></dd></div>
       </dl>
-      <h3>Arazi</h3>
+      <h3>Yer şekli</h3>
       <div class="terrain-bar" role="img" aria-label="Arazi bileşimi">
-        ${terrain.map((t) => `<span style="flex:${t.share};background:${TERRAIN_COLORS[t.key]}" title="${esc(t.name)} ${fmt.pct(t.share)}"></span>`).join("")}
+        ${terrain.map((t) => `<span style="flex:${t.share};background:${t.color}" title="${esc(t.name)} ${fmt.pct(t.share)}"></span>`).join("")}
       </div>
       <ul class="terrain-legend">
-        ${terrain.map((t) => `<li><i style="background:${TERRAIN_COLORS[t.key]}"></i>${esc(t.name)} <b>${fmt.pct(t.share)}</b></li>`).join("")}
+        ${terrain.map((t) => `<li><i style="background:${t.color}"></i>${esc(t.name)} <b>${fmt.pct(t.share)}</b></li>`).join("")}
       </ul>
       <h3>Yakında</h3>
       <div class="planned">
@@ -53,6 +55,9 @@ export function openProvincePanel(p, ctx) {
   el.hidden = false;
   el.querySelector("[data-close]").onclick = onClose;
   el.querySelector("[data-almanac]").onclick = onAlmanac;
+  el.querySelector("[data-compare]").onclick = onCompare;
+  el.querySelector("[data-card]").onclick = onCard;
+  el.querySelector("[data-link]").onclick = onLink;
 }
 
 export function closeProvincePanel() {

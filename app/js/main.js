@@ -8,7 +8,9 @@ import { buildEdges } from "./render/edges.js";
 import { MapRenderer } from "./render/map.js";
 import { hillshade, lensColors, provinceBandColors, terrainColors } from "./render/palette.js";
 import { openAlmanac, openHelp, closeModals } from "./ui/almanac.js";
+import { downloadCard } from "./ui/card.js";
 import { $ } from "./ui/dom.js";
+import { openDuelPanel } from "./ui/duel.js";
 import { initLensDock, renderLegend, setActiveLens } from "./ui/lenses.js";
 import { closeProvincePanel, openProvincePanel } from "./ui/panel.js";
 import { initSearch } from "./ui/search.js";
@@ -59,7 +61,7 @@ async function main() {
     }
   }
 
-  const state = { lens: null, selected: -1, hover: -1, pulseUntil: 0 };
+  const state = { lens: null, selected: -1, compare: -1, picking: false, hover: -1, pulseUntil: 0 };
   const ui = { world, provinces, nation, lenses, sources };
   const canvas = $("#map");
   const ctx = canvas.getContext("2d");
@@ -98,10 +100,10 @@ async function main() {
     const animating = cam.step(now);
     const pulsing = now < state.pulseUntil;
     renderer.draw(ctx, cam, dpr, {
-      colors: colorsFor(state.lens), terrainView: !state.lens, selected: state.selected, hover: state.hover,
-      bandColors, dimBands: !!state.lens, time: pulsing ? now : Math.PI * 150,
+      colors: colorsFor(state.lens), terrainView: !state.lens, selected: state.selected, compare: state.compare,
+      hover: state.hover, bandColors, dimBands: !!state.lens, time: pulsing ? now : Math.PI * 150,
     });
-    banners.draw(ctx, cam, dpr, grid.radius * cam.scale, state.selected);
+    banners.draw(ctx, cam, dpr, grid.radius * cam.scale, state.selected, state.compare);
     if (animating || pulsing) requestDraw();
   }
 
@@ -109,32 +111,129 @@ async function main() {
   function writeHash() {
     const params = new URLSearchParams();
     if (state.selected >= 0) params.set("il", provinces[state.selected].plate);
+    if (state.compare >= 0) params.set("vs", provinces[state.compare].plate);
     if (state.lens) params.set("lens", state.lens);
     const h = params.toString();
     history.replaceState(null, "", h ? `#${h}` : location.pathname + location.search);
   }
 
+  function unionBox(indices, margin) {
+    const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    for (const i of indices) {
+      b.x0 = Math.min(b.x0, boxes[i].x0 - margin); b.y0 = Math.min(b.y0, boxes[i].y0 - margin);
+      b.x1 = Math.max(b.x1, boxes[i].x1 + margin); b.y1 = Math.max(b.y1, boxes[i].y1 + margin);
+    }
+    return b;
+  }
+
+  function flyTo(indices) {
+    const b = unionBox(indices, grid.radius * 3);
+    const target = cam.fitView(b.x0, b.y0, b.x1, b.y1, padding());
+    target.scale = Math.min(target.scale, 16 / grid.radius); // küçük illerde aşırı yakınlaşma olmasın
+    cam.animateTo(target, 700);
+  }
+
   function select(i, { fly = true } = {}) {
+    if (state.picking && state.selected >= 0 && i !== state.selected) return compare(i);
+    stopPicking();
     state.selected = i;
+    state.compare = -1;
     state.pulseUntil = performance.now() + PULSE_MS;
     document.body.classList.add("panel-open");
     openProvincePanel(provinces[i], {
       nation, world,
       onClose: deselect,
       onAlmanac: () => openAlmanac(ui, "sources"),
+      onCompare: startPicking,
+      onCard: card,
+      onLink: copyLink,
     });
-    if (fly) {
-      const b = boxes[i], m = grid.radius * 3;
-      const target = cam.fitView(b.x0 - m, b.y0 - m, b.x1 + m, b.y1 + m, padding());
-      target.scale = Math.min(target.scale, 16 / grid.radius); // küçük illerde aşırı yakınlaşma olmasın
-      cam.animateTo(target, 700);
-    }
+    if (fly) flyTo([i]);
     writeHash();
     requestDraw();
   }
 
+  // --- il düellosu ---
+  function startPicking() {
+    state.picking = true;
+    canvas.classList.add("picking");
+    toast("Karşılaştırmak için ikinci ili seç (haritadan ya da aramadan) · Esc iptal", 0);
+  }
+
+  function stopPicking() {
+    if (!state.picking) return;
+    state.picking = false;
+    canvas.classList.remove("picking");
+    toast(null);
+  }
+
+  function compare(j, { fly = true } = {}) {
+    stopPicking();
+    state.compare = j;
+    state.pulseUntil = performance.now() + PULSE_MS;
+    openDuelPanel(provinces[state.selected], provinces[j], {
+      nation, world,
+      onClose: endDuel,
+      onSwap: () => { const a = state.selected; state.selected = state.compare; compare(a, { fly: false }); },
+      onCard: card,
+      onLink: copyLink,
+    });
+    if (fly) flyTo([state.selected, j]);
+    writeHash();
+    requestDraw();
+  }
+
+  function endDuel() {
+    select(state.selected, { fly: true });
+  }
+
+  // --- paylaşım ---
+  function snapshot(w, h, indices) {
+    const c = document.createElement("canvas");
+    c.width = w * 2;
+    c.height = h * 2;
+    const sc = new Camera();
+    sc.resize(w, h);
+    sc.maxScale = 3;
+    const b = unionBox(indices, grid.radius * 4);
+    sc.set(sc.fitView(b.x0, b.y0, b.x1, b.y1, { top: 30, right: 20, bottom: 20, left: 20 }));
+    renderer.draw(c.getContext("2d"), sc, 2, {
+      colors: colorsFor(state.lens), terrainView: !state.lens, selected: indices[0], compare: indices[1] ?? -1,
+      hover: -1, bandColors, dimBands: !!state.lens, time: Math.PI * 150,
+    });
+    banners.draw(c.getContext("2d"), sc, 2, grid.radius * sc.scale, indices[0], indices[1] ?? -1);
+    return c;
+  }
+
+  async function card() {
+    const indices = [state.selected, state.compare].filter((i) => i >= 0);
+    if (!indices.length) return;
+    toast("Kart hazırlanıyor…", 0);
+    await downloadCard({ provinces: indices.map((i) => provinces[i]), nation, world,
+      snapshot: (w, h) => snapshot(w, h, indices), url: location.origin + location.pathname + location.hash });
+    toast("Kart indirildi");
+  }
+
+  function copyLink() {
+    const done = () => toast("Bağlantı kopyalandı");
+    if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(done, () => toast(location.href, 5000));
+    else toast(location.href, 5000);
+  }
+
+  let toastTimer = 0;
+  function toast(msg, ms = 2200) {
+    const el = $("#toast");
+    clearTimeout(toastTimer);
+    el.hidden = !msg;
+    if (!msg) return;
+    el.textContent = msg;
+    if (ms) toastTimer = setTimeout(() => (el.hidden = true), ms);
+  }
+
   function deselect() {
+    stopPicking();
     state.selected = -1;
+    state.compare = -1;
     closeProvincePanel();
     document.body.classList.remove("panel-open");
     writeHash();
@@ -257,7 +356,10 @@ async function main() {
     if (e.target instanceof Element && e.target.closest("input, textarea")) return;
     const step = 80;
     if (e.key === "/" || (e.key === "k" && (e.ctrlKey || e.metaKey))) { e.preventDefault(); $("#search-input").focus(); }
-    else if (e.key === "Escape") { if (!closeModals()) deselect(); }
+    else if (e.key === "Escape") {
+      if (state.picking) stopPicking();
+      else if (!closeModals()) state.compare >= 0 ? endDuel() : deselect();
+    }
     else if (e.key === "l" || e.key === "L") {
       const k = lensOrder.indexOf(state.lens || "terrain");
       const next = lensOrder[(k + (e.shiftKey ? lensOrder.length - 1 : 1)) % lensOrder.length];
@@ -282,15 +384,21 @@ async function main() {
   $("#btn-home").onclick = resetView;
   addEventListener("resize", resize);
 
-  // URL'deki durum: #il=06&lens=density
+  // URL'deki durum: #il=06&vs=34&lens=density
   const params = new URLSearchParams(location.hash.slice(1));
   resize();
   setLens(params.get("lens"));
   const fromHash = provinces.findIndex((p) => p.plate === params.get("il"));
-  if (fromHash >= 0) select(fromHash, { fly: true });
+  if (fromHash >= 0) {
+    const vs = provinces.findIndex((p) => p.plate === params.get("vs"));
+    if (vs >= 0 && vs !== fromHash) {
+      select(fromHash, { fly: false });
+      compare(vs);
+    } else select(fromHash, { fly: true });
+  }
 
   $("#loading").hidden = true;
-  window.turkciv = { state, cam, select, setLens, provinces }; // geliştirici konsolu için
+  window.turkciv = { state, cam, select, compare, setLens, provinces, snapshot }; // geliştirici konsolu için
 }
 
 main().catch((err) => {
