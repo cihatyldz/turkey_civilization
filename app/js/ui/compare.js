@@ -1,4 +1,4 @@
-// İl düellosu: iki ili yan yana karşılaştıran panel.
+// İl karşılaştırma: iki ili yan yana gösteren panel.
 
 import { METRICS, TERRAIN_COLORS, terrainShares } from "../metrics.js";
 import { $, esc } from "./dom.js";

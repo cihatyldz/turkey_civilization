@@ -10,11 +10,11 @@ import { Banners } from "./render/banners.js";
 import { buildEdges } from "./render/edges.js";
 import { drawSeismic, MapRenderer } from "./render/map.js";
 import { hillshade, lensColors, provinceBandColors, terrainColors } from "./render/palette.js";
-import { openAlmanac, openHelp, closeModals } from "./ui/almanac.js";
+import { openGuide, openHelp, closeModals } from "./ui/guide.js";
 import { downloadCard } from "./ui/card.js";
 import { $ } from "./ui/dom.js";
-import { openDuelPanel } from "./ui/duel.js";
-import { initLensDock, renderLegend, setActiveLens } from "./ui/lenses.js";
+import { openDuelPanel } from "./ui/compare.js";
+import { initLensDock, renderLegend, setActiveLens } from "./ui/layers.js";
 import { closeProvincePanel, openProvincePanel } from "./ui/panel.js";
 import { initSearch } from "./ui/search.js";
 import { initTimebar, renderTimebar } from "./ui/timebar.js";
@@ -138,7 +138,7 @@ async function main() {
     const params = new URLSearchParams();
     if (state.selected >= 0) params.set("il", provinces[state.selected].plate);
     if (state.compare >= 0) params.set("vs", provinces[state.compare].plate);
-    if (state.lens) params.set("lens", state.lens);
+    if (state.lens) params.set("katman", state.lens);
     if (state.year != null && timeLens(state.lens)) params.set("yil", state.year);
     if (money.currency !== "try") params.set("para", money.currency);
     const h = params.toString();
@@ -171,7 +171,7 @@ async function main() {
     openProvincePanel(provinces[i], {
       nation, world,
       onClose: deselect,
-      onAlmanac: () => openAlmanac(ui, "sources"),
+      onGuide: () => openGuide(ui, "sources"),
       onCompare: startPicking,
       onCard: card,
       onLink: copyLink,
@@ -184,7 +184,7 @@ async function main() {
     requestDraw();
   }
 
-  // --- il düellosu ---
+  // --- il karşılaştırma ---
   function startPicking() {
     state.picking = true;
     canvas.classList.add("picking");
@@ -476,16 +476,17 @@ async function main() {
   $("#currency").addEventListener("change", (e) => setCurrency(e.target.value));
   initTimebar({ onYear: (y) => { if (state.playing) togglePlay(); setYear(y); }, onPlay: togglePlay });
   initSearch(provinces, (i) => select(i));
-  $("#btn-almanac").onclick = () => openAlmanac(ui);
+  $("#btn-guide").onclick = () => openGuide(ui);
   $("#btn-help").onclick = openHelp;
   $("#btn-home").onclick = resetView;
   addEventListener("resize", resize);
 
-  // URL'deki durum: #il=06&vs=34&lens=density&yil=2015&para=usd
+  // URL'deki durum: #il=06&vs=34&katman=density&yil=2015&para=usd
   const params = new URLSearchParams(location.hash.slice(1));
   resize();
   if (params.get("yil")) state.year = Number(params.get("yil"));
-  state.lens = params.get("lens") && lensById[params.get("lens")] ? params.get("lens") : null;
+  const lensParam = params.get("katman") || params.get("lens"); // eski bağlantılar: lens=
+  state.lens = lensParam && lensById[lensParam] ? lensParam : null;
   setActiveLens(state.lens);
   setCurrency(params.get("para") || "try"); // lensleri, üst barı ve göstergeyi de tazeler
   const fromHash = provinces.findIndex((p) => p.plate === params.get("il"));

@@ -19,8 +19,8 @@ aynı fikri Türkiye verisiyle, kendi kodumuzla ve usaciv'de olmayan katmanlarla
 - 14 lens: bölgeler, nüfus, yoğunluk, nüfus değişimi, GSYH, kişi başı GSYH, orman, tarım, yapılaşma, deprem, diri fay, rakım, engebe…
 - **Zaman makinesi:** nüfus 2007–2024, GSYH 2004–2024; yıl kaydırıcısı ve oynatma
 - **Para birimi:** GSYH'yi TL, dolar, euro ya da gram altın cinsinden (TCMB EVDS yıllık ortalama kurları)
-- **İl düellosu** ve paylaşılabilir **PNG il kartı**; deprem katmanında büyük depremler ve diri faylar
-- Arama, kaynak künyesini gösteren Almanak, paylaşılabilir bağlantı (`#il=06&vs=34&lens=gdp_pc&yil=2015&para=usd`)
+- **İl karşılaştırma** ve paylaşılabilir **PNG il kartı**; deprem katmanında büyük depremler ve diri faylar
+- Arama, kaynakları ve yöntemi anlatan Rehber, paylaşılabilir bağlantı (`#il=06&vs=34&katman=gdp_pc&yil=2015&para=usd`)
 
 ![Deprem lensi: 1900'den beri deprem enerjisi, diri faylar ve büyük depremler](docs/img/deprem.png)
 
@@ -79,4 +79,4 @@ Branch düzeni ve katkı kuralları: [docs/BRANCHING.md](docs/BRANCHING.md).
 | İl merkezi koordinatları | [Wikidata](https://www.wikidata.org/) | CC0 |
 
 Tüm kaynakların ayrıntısı (URL, indirme tarihi, SHA-256) derleme sırasında `app/data/sources.json`'a yazılır ve sitedeki
-**Almanak** penceresinde görünür.
+**Rehber** penceresinde görünür.

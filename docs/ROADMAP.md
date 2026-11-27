@@ -5,12 +5,12 @@
 - [x] Veri hattı: geoBoundaries il sınırları, AWS Terrain Tiles rakımı, Natural Earth gölleri, Wikidata il merkezleri
 - [x] ~14 bin altıgenlik ızgara (7 km yarıçap), kara/deniz/göl, 4 yer şekli sınıfı (dağ, tepelik, plato, ova)
 - [x] 81 il "şehir" olarak: plakalı afişler, bölge renginde kültür sınırları, il paneli, 81 il içindeki sıralar
-- [x] Arama (ad ya da plaka), Almanak (kaynak künyesi), paylaşılabilir URL, mobil düzen
+- [x] Arama (ad ya da plaka), Rehber (kaynak künyesi), paylaşılabilir URL, mobil düzen
 
 ## v0.2: bu sürüm
 
-- [x] **İl düellosu:** iki ili yan yana karşılaştırma (`#il=06&vs=34`)
-- [x] **Paylaşılabilir il kartı:** 1200×630 PNG (il ya da düello), bağlantı kopyalama
+- [x] **İl karşılaştırma:** iki ili yan yana (`#il=06&vs=34`)
+- [x] **Paylaşılabilir il kartı:** 1200×630 PNG (il ya da karşılaştırma), bağlantı kopyalama
 - [x] **Bitki örtüsü:** ESA WorldCover; arazi rengi örtü oranlarının karışımı, ağaç simgeleri; Orman, Tarım, Yapılaşma lensleri
 - [x] **Resmî seriler:** nüfus ve GSYH Wikipedia yerine TÜİK/Eurostat (NUTS 3): nüfus 2024, GSYH 2024
 - [x] **Zaman makinesi:** nüfus 2007–2024, GSYH 2004–2024; yıl kaydırıcısı, oynatma, nüfus değişimi lensi, il grafikleri

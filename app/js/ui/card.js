@@ -1,4 +1,4 @@
-// Paylaşılabilir il kartı (1200×630 PNG): solda harita görüntüsü, sağda il ya da düello özeti.
+// Paylaşılabilir il kartı (1200×630 PNG): solda harita görüntüsü, sağda il ya da karşılaştırma özeti.
 
 import { METRICS, slug, terrainShares } from "../metrics.js";
 

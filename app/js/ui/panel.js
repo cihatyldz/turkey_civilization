@@ -6,7 +6,7 @@ import { $, esc } from "./dom.js";
 import { sparkline } from "./spark.js";
 
 export function openProvincePanel(p, ctx) {
-  const { nation, world, onClose, onAlmanac, onCompare, onCard, onLink, series, year, money } = ctx;
+  const { nation, world, onClose, onGuide, onCompare, onCard, onLink, series, year, money } = ctx;
   const gdpMain = money ? money.total(money.convert(p.gdp_try_mn, p.gdp_year)) : fmt.tryMn(p.gdp_try_mn);
   const pcMain = money ? money.perCapita(money.convert(p.gdp_pc_try, p.gdp_pc_year)) : `${fmt.int(p.gdp_pc_try)} ₺`;
   const gdpOther = money ? money.others(p.gdp_try_mn, p.gdp_year, "total") : [];
@@ -75,11 +75,11 @@ export function openProvincePanel(p, ctx) {
         ${nation.planned_yields.map((y) => `<span class="chip" title="${esc(y.note)}">${y.emoji} ${esc(y.label)}</span>`).join("")}
       </div>
       <p class="pn-foot">${p.cells} altıgen · Kaynak: TÜİK (ADNKS ${p.population_year}, il GSYH ${p.gdp_year}; Eurostat üzerinden), geoBoundaries, AWS Terrain Tiles, ESA WorldCover, Wikidata.
-        <button class="link" data-almanac>Almanak'ta ayrıntılar</button></p>
+        <button class="link" data-guide>Rehberde kaynaklar ve yöntem</button></p>
     </div>`;
   el.hidden = false;
   el.querySelector("[data-close]").onclick = onClose;
-  el.querySelector("[data-almanac]").onclick = onAlmanac;
+  el.querySelector("[data-guide]").onclick = onGuide;
   el.querySelector("[data-compare]").onclick = onCompare;
   el.querySelector("[data-card]").onclick = onCard;
   el.querySelector("[data-link]").onclick = onLink;

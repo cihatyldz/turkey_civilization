@@ -151,14 +151,14 @@ body.panel-open #lens-area { left: calc((100vw - 408px) / 2); max-width: calc(10
 .modal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(4, 8, 12, 0.6); padding: 16px; }
 .modal-card { position: relative; width: min(760px, 100%); max-height: min(80vh, 720px); overflow: hidden; display: flex; flex-direction: column; }
 .modal-card .close { position: absolute; top: 8px; right: 8px; }
-.almanac-card #almanac-nav { display: flex; gap: 4px; padding: 12px 48px 0 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-#almanac-nav button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 10px; cursor: pointer; color: var(--muted); }
-#almanac-nav button[aria-current="true"] { color: var(--gold-hi); border-bottom-color: var(--gold); }
-#almanac-body { padding: 4px 22px 22px; overflow-y: auto; }
-#almanac-body h2, .help-card h2 { font: 700 20px var(--display); color: var(--gold-hi); letter-spacing: 0.04em; }
-#almanac-body h4 { margin: 16px 0 4px; }
-#almanac-body p { margin: 4px 0; }
-#almanac-body a { color: var(--gold-hi); }
+.guide-card #guide-nav { display: flex; gap: 4px; padding: 12px 48px 0 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+#guide-nav button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 10px; cursor: pointer; color: var(--muted); }
+#guide-nav button[aria-current="true"] { color: var(--gold-hi); border-bottom-color: var(--gold); }
+#guide-body { padding: 4px 22px 22px; overflow-y: auto; }
+#guide-body h2, .help-card h2 { font: 700 20px var(--display); color: var(--gold-hi); letter-spacing: 0.04em; }
+#guide-body h4 { margin: 16px 0 4px; }
+#guide-body p { margin: 4px 0; }
+#guide-body a { color: var(--gold-hi); }
 .src { padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
 .src h4 { margin: 0 0 2px !important; }
 .help-card { padding: 6px 22px 20px; width: min(520px, 100%); }

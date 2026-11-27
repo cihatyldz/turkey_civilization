@@ -1,4 +1,4 @@
-// İl metrikleri: panel, düello ve il kartı aynı listeyi kullanır.
+// İl metrikleri: panel, karşılaştırma ve il kartı aynı listeyi kullanır.
 
 import * as fmt from "./format.js";
 

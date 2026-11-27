@@ -6,7 +6,7 @@ YIELDS = [
     {"key": "population", "label": "Nüfus", "emoji": "👥", "color": "#e8d9b0", "unit": "kişi",
      "field": "population", "source": "eurostat_population",
      "description": "Adrese Dayalı Nüfus Kayıt Sistemi'ne göre ilde ikamet eden nüfus, yıl sonu (TÜİK ADNKS, Eurostat üzerinden)."},
-    {"key": "gold", "label": "Altın", "emoji": "💰", "color": "#f2c94c", "unit": "milyon TL",
+    {"key": "gold", "label": "GSYH", "emoji": "💰", "color": "#f2c94c", "unit": "milyon TL",
      "field": "gdp_try_mn", "source": "eurostat_gdp",
      "description": "İl bazında gayrisafi yurt içi hasıla, cari fiyatlarla (TÜİK Bölgesel Hesaplar, Eurostat üzerinden)."},
 ]
@@ -53,7 +53,7 @@ LENSES = [
      "kind": "sequential", "scale": "sqrt", "unit": "%", "format": "int", "ramp": "built", "source": "esa_worldcover",
      "description": "Altıgenin bina, yol ve diğer yapay yüzeylerle kaplı payı (ESA WorldCover 2021)."},
     {"id": "quake", "group": "hazard", "name": "Deprem", "emoji": "⚠️", "scope": "cell", "field": "quake_mw",
-     "kind": "sequential", "scale": "linear", "unit": "Mw eşdeğeri", "format": "mw", "ramp": "quake", "source": "usgs_comcat",
+     "kind": "sequential", "scale": "linear", "unit": "eşdeğer büyüklük (Mw)", "format": "mw", "ramp": "quake", "source": "usgs_comcat",
      "overlay": "quakes",
      "description": "1900'den beri M≥4,5 depremlerin altıgen çevresinde (30 km) açığa çıkardığı toplam enerji, tek bir depremin büyüklüğü olarak. Resmî tehlike haritası değildir (bkz. AFAD TDTH)."},
     {"id": "fault", "group": "hazard", "name": "Diri fay", "emoji": "〰️", "scope": "cell", "field": "fault_km",
