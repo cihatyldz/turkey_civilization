@@ -69,7 +69,7 @@ export class Markers {
         ctx.stroke();
         ctx.font = `${Math.round(r * 1.15)}px ${FONT}`;
         ctx.fillStyle = "#fff";
-        ctx.fillText(l.emoji, sx, sy + 0.5);
+        ctx.fillText(it.e || l.emoji, sx, sy + 0.5);
         this.drawn.push({ sx, sy, r, item: it, layer: l });
       }
     }

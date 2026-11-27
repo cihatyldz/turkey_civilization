@@ -24,6 +24,16 @@ TUIK_YIELDS = [
      "description": "Müze ve ören yeri ziyaretçi sayısı (TÜİK Kültür İstatistikleri)."},
 ]
 
+# Wikidata sayımlarıyla dolan göstergeler.
+WIKIDATA_YIELDS = [
+    {"key": "science", "label": "Bilim", "emoji": "🔬", "color": "#7fd1c0", "field": "universities", "unit": "üniversite",
+     "source": "wikidata_culture",
+     "description": "Üniversite sayısı (Wikidata'da koordinatı olan kayıtlar; gerçek sayının altında olabilir)."},
+    {"key": "faith", "label": "İnanç", "emoji": "🕌", "color": "#8fc3e8", "field": "historic_worship", "unit": "yapı",
+     "source": "wikidata_culture",
+     "description": "1900 öncesi yapılmış cami, kilise, sinagog ve manastır sayısı (Wikidata'da kayıtlı olanlar)."},
+]
+
 # Planlanan verimler: arayüzde "yakında" olarak görünür (docs/ROADMAP.md).
 PLANNED_YIELDS = [
     {"key": "food", "label": "Yiyecek", "emoji": "🌾", "note": "Tarım istihdamı / bitkisel üretim (TÜİK)"},
@@ -83,6 +93,12 @@ LENSES = [
     {"id": "museums", "group": "culture", "name": "Müze sayısı", "emoji": "🏛️", "scope": "province", "field": "museums",
      "kind": "sequential", "scale": "sqrt", "unit": "müze", "format": "int", "ramp": "gold", "source": "tuik_sdmx",
      "description": "Bakanlığa bağlı, özel ve Millî Saraylar müzeleri toplamı (TÜİK)."},
+    {"id": "universities", "group": "culture", "name": "Üniversiteler", "emoji": "🎓", "scope": "province", "field": "universities",
+     "kind": "sequential", "scale": "sqrt", "unit": "üniversite", "format": "int", "ramp": "people", "source": "wikidata_culture",
+     "description": "İldeki üniversite sayısı (Wikidata; koordinatı olmayan kayıtlar eksik)."},
+    {"id": "heritage", "group": "culture", "name": "Tarihî miras", "emoji": "🏺", "scope": "province", "field": "heritage_sites",
+     "kind": "sequential", "scale": "sqrt", "unit": "yer", "format": "int", "ramp": "gold", "source": "wikidata_culture",
+     "description": "UNESCO alanları, antik kentler ve 1900 öncesi ibadet yerlerinin toplamı (UNESCO, Wikidata)."},
     {"id": "vehicles", "group": "transport", "name": "Araç sahipliği", "emoji": "🚗", "scope": "province", "field": "vehicles_per_1000",
      "kind": "sequential", "scale": "linear", "unit": "araç / 1000 kişi", "format": "int", "ramp": "people", "source": "tuik_sdmx",
      "description": "Trafiğe kayıtlı motorlu kara taşıtı sayısı, bin kişi başına (TÜİK, son ay)."},
@@ -127,6 +143,10 @@ def nation_json(cfg: dict, provinces: list[dict], world: dict, stats: dict) -> d
         extra["museum_visitors"] = sum(p["museum_visitors"] for p in provinces)
         extra["museum_year"] = provinces[0]["museum_year"]
         yields += TUIK_YIELDS
+    for y in WIKIDATA_YIELDS:
+        if all(y["field"] in p for p in provinces):
+            extra[y["field"]] = sum(p[y["field"]] for p in provinces)
+            yields.append(y)
     for r in regions:
         members = [p for p in provinces if p["region"] == r["id"]]
         r["provinces"] = len(members)

@@ -72,6 +72,10 @@ export function openProvincePanel(p, ctx) {
             <span class="muted">eğitim ${p.hdi_edu.toLocaleString("tr-TR")} · gelir ${p.hdi_income.toLocaleString("tr-TR")} · yaşam ${p.hdi_life.toLocaleString("tr-TR")}</span></dd></div>
           ${p.infant_mortality != null ? `<div><dt>🍼 Bebek ölümü <small>${p.infant_year}</small></dt><dd>‰${p.infant_mortality.toLocaleString("tr-TR")} ${rank("infant_mortality")}
             <span class="muted">bin canlı doğumda; sıra yüksekten düşüğe</span></dd></div>` : ""}
+          ${p.universities != null ? `<div><dt>🔬 Bilim</dt><dd>${fmt.int(p.universities)} üniversite ${rank("universities")}
+            <span class="muted">Wikidata kayıtları</span></dd></div>
+          <div><dt>🕌 İnanç</dt><dd>${fmt.int(p.historic_worship)} tarihî ibadet yeri ${rank("historic_worship")}
+            <span class="muted">1900 öncesi; UNESCO ${fmt.int(p.unesco)} · antik kent ${fmt.int(p.ancient_cities)}</span></dd></div>` : ""}
           <div><dt>🎭 Müze <small>${p.museum_year}</small></dt><dd>${fmt.int(p.museums)} müze ${rank("museums")}
             <span class="muted">${fmt.int(p.museum_visitors)} ziyaretçi (${p.ranks.museum_visitors}.)</span></dd></div>
           ${p.vehicles_per_1000 != null ? `<div><dt>🚗 Araç sahipliği</dt><dd>${fmt.int(p.vehicles_per_1000)} / 1000 kişi ${rank("vehicles_per_1000")}
