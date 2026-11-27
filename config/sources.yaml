@@ -1,0 +1,59 @@
+# Veri kaynakları kataloğu. Her kaynağın indirilen dosyaları, derleme sırasında URL, tarih ve SHA-256 ile
+# app/data/sources.json'a yazılır (sitedeki Almanak bu dosyayı gösterir).
+
+geoboundaries_adm1:
+  title: geoBoundaries gbOpen, Türkiye ADM1 (iller)
+  publisher: William & Mary geoLab · kaynak OpenStreetMap
+  homepage: https://www.geoboundaries.org/
+  license: CC BY-SA 2.0 · © OpenStreetMap katkıcıları
+  vintage: 2021 sınırları (OSM, kaynak güncellemesi 2023-08-31)
+  used_for: [İl sınırları, Altıgenlerin ile ataması, Yüzölçümü]
+  url: https://github.com/wmgeolab/geoBoundaries/raw/main/releaseData/gbOpen/TUR/ADM1/geoBoundaries-TUR-ADM1_simplified.geojson
+
+terrain_tiles:
+  title: AWS Terrain Tiles (Terrarium)
+  publisher: Mapzen / Linux Foundation · AWS Open Data
+  homepage: https://registry.opendata.aws/terrain-tiles/
+  license: Kaynak başına atıf (SRTM, ETOPO1, GMTED, EU-DEM…); bkz. github.com/tilezen/joerd/blob/master/docs/attribution.md
+  vintage: Terrarium karoları, z7
+  used_for: [Rakım, Arazi engebesi, Arazi sınıfı, Kara/deniz ayrımı, Deniz derinliği]
+  url_template: https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png
+
+natural_earth_lakes:
+  title: Natural Earth 1:10m Lakes
+  publisher: Natural Earth
+  homepage: https://www.naturalearthdata.com/
+  license: Kamu malı
+  vintage: Natural Earth v5 (nvkelso/natural-earth-vector)
+  used_for: [Göller]
+  url: https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_lakes.geojson
+
+wikipedia_population:
+  title: Provinces of Turkey by population (Wikipedia)
+  publisher: TÜİK Adrese Dayalı Nüfus Kayıt Sistemi · tablo Wikipedia
+  homepage: https://en.wikipedia.org/wiki/Provinces_of_Turkey_by_population
+  license: Veri TÜİK; tablo metni CC BY-SA 4.0
+  vintage: ADNKS 2023 (31 Aralık 2023)
+  used_for: [İl nüfusu, Coğrafi bölge]
+  wiki: { lang: en, page: Provinces of Turkey by population }
+  expected_total: 85372377   # TÜİK ADNKS 2023 Türkiye toplamı; il toplamı bundan sapmamalı
+
+wikipedia_gdp:
+  title: List of Turkish provinces by GDP (Wikipedia)
+  publisher: TÜİK Bölgesel Hesaplar · tablo Wikipedia
+  homepage: https://en.wikipedia.org/wiki/List_of_Turkish_provinces_by_GDP
+  license: Veri TÜİK; tablo metni CC BY-SA 4.0
+  vintage: İl GSYH 2021 · kişi başı GSYH 2024
+  used_for: [İl GSYH (altın), Kişi başı GSYH]
+  wiki: { lang: en, page: List of Turkish provinces by GDP }
+  expected_total_try_mn: 7248789   # TÜİK 2021 Türkiye GSYH (milyon TL)
+
+wikidata_provinces:
+  title: Wikidata, Türkiye illeri ve il merkezleri
+  publisher: Wikimedia Foundation
+  homepage: https://www.wikidata.org/
+  license: CC0
+  vintage: derleme tarihindeki canlı sorgu
+  used_for: [İl merkezi adı ve koordinatı]
+  endpoint: https://query.wikidata.org/sparql
+  query: query/wikidata_provinces.sparql

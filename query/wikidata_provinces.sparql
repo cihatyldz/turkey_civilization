@@ -1,0 +1,11 @@
+# Türkiye'nin 81 ili (Q48336), ISO 3166-2 kodu ve il merkezinin koordinatı.
+# Merkez iki yoldan bulunur: ilin "başkenti" (P36) ya da "şu ilin başkentidir" (P1376) diyen şehir
+# (ör. Bingöl ilinde P36 yok). Veri hattı önce P36'yı (?capital), yoksa P1376'yı (?capital2) kullanır.
+SELECT ?il ?iso ?capital ?capitalLabel ?coord ?capital2 ?capital2Label ?coord2 WHERE {
+  ?il wdt:P31 wd:Q48336 ;
+      wdt:P300 ?iso .
+  OPTIONAL { ?il wdt:P36 ?capital . ?capital wdt:P625 ?coord . }
+  OPTIONAL { ?capital2 wdt:P1376 ?il . ?capital2 wdt:P625 ?coord2 . }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "tr,en". }
+}
+ORDER BY ?iso

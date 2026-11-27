@@ -1,0 +1,72 @@
+# Veri sözleşmeleri (`app/data/*.json`)
+
+Site yalnızca bu dosyaları okur; veri hattı (`turkciv build`) yalnızca bunları yazar. Yeni bir katman eklerken önce
+buraya şemasını yazın, sonra hem üreticiyi (`src/turkciv/pipeline/`) hem tüketiciyi (`app/js/`) güncelleyin.
+
+Koordinatlar **dünya km'si** cinsindendir: Lambert konik konform projeksiyon (bkz. `config/settings.yaml`), başlangıç
+ızgaranın sol üst köşesi, x doğuya, **y güneye** doğru artar.
+
+## world.json
+
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `version` | int | Şema sürümü (şu an 1). |
+| `grid` | obje | `{orientation: "pointy", offset: "odd-r", radius, cols, rows, width, height}`. `radius` merkezden köşeye km. |
+| `projection` | obje | `{kind, lat0, lon0, lat1, lat2, origin_km: [x, y]}`. lon/lat → dünya km dönüşümü için. |
+| `bbox` | [4] | Haritanın kapsadığı lon/lat alanı. |
+| `owner` | int[N] | Hücrenin ili: `provinces.json` dizisindeki indeks; yurt dışı ve deniz -1. |
+| `water` | int[N] | 0 kara, 1 deniz, 2 göl. |
+| `terrain` | int[N] | Arazi sınıfı (`tables.terrain` indeksi); su hücrelerinde -1. |
+| `elev` | int[N] | Ortalama rakım (m). Karada kara örnekleri, denizde ortalama derinlik (≤ 0). |
+| `elev_max` | int[N] | Hücredeki en yüksek kara rakımı (m). |
+| `relief` | int[N] | Hücre içi rakımın standart sapması (m). |
+| `lake` | int[N] | Göl hücrelerinde `lake_names` indeksi, diğerlerinde -1. |
+| `lake_names` | string[] | Göl adları. |
+| `tables` | obje | `water`, `terrain` (`{id, key, name, rule}`) ve `notes`. |
+
+Hücre indeksi `i = row * cols + col`. Merkez: `x = √3·R·(col + 0.5·(row & 1)) + √3·R/2`, `y = 1.5·R·row + R`.
+Komşu sırası `[D, GD, GB, B, KB, KD]`: `src/turkciv/geo/hexgrid.py` ve `app/js/hex.js` aynı sırayı kullanır.
+
+## provinces.json
+
+Plaka koduna göre sıralı 81 il. Dizideki indeks `world.owner` değeridir.
+
+| Alan | Açıklama |
+|---|---|
+| `plate`, `iso`, `name` | `"06"`, `"TR-06"`, `"Ankara"` |
+| `region` | Coğrafi bölge kimliği (`nation.regions[].id`). |
+| `capital` | `{name, qid, lon, lat, x, y, cell}`: il merkezi (Wikidata) ve altıgeni. |
+| `cells` | İle ait altıgen sayısı. |
+| `population`, `population_year` | TÜİK ADNKS. |
+| `area_km2`, `density` | Sınır poligonundan küresel alan; kişi/km². |
+| `gdp_try_mn`, `gdp_usd_mn`, `gdp_year` | İl GSYH (milyon TL / US$). |
+| `gdp_pc_try`, `gdp_pc_usd`, `gdp_pc_year` | Kişi başı GSYH. |
+| `elev_mean`, `elev_max` | Kara altıgenlerinin ortalama rakımı; en yüksek nokta (m). |
+| `terrain_share` | `{mountain, hills, plateau, plain}` kara altıgeni payları. |
+| `ranks` | `{population, density, gdp_try_mn, gdp_pc_usd, area_km2}` 81 il içinde sıra (1 = en yüksek). |
+
+## nation.json
+
+`{name, population, population_year, area_km2, gdp_try_mn, gdp_usd_mn, gdp_year, provinces, land_cells,
+yields[], planned_yields[], regions[]}`. `yields[]` üst bardaki verimlerdir (`{key, label, emoji, color, unit, field,
+source, description}`; `field` provinces.json'daki alan). `regions[]`: `{id, name, color, provinces, population}`.
+
+## lenses.json
+
+`{groups: [{id, name}], lenses: [...]}`. Lens:
+
+| Alan | Açıklama |
+|---|---|
+| `id`, `group`, `name`, `emoji`, `description`, `source` | Kimlik ve metinler; `source` sources.json kimliği. |
+| `scope` | `province` (değer `provinces[].field`) ya da `cell` (değer `world[field][i]`). |
+| `field` | Okunacak alan. |
+| `kind` | `sequential` ya da `category` (kategori: bölge rengi). |
+| `scale` | `linear`, `log`, `sqrt`. |
+| `unit`, `format` | Gösterim: `int`, `usd`. |
+| `ramp` | Renk rampası adı (`app/js/ui/lenses.js`). |
+
+## sources.json
+
+`[{id, title, publisher, homepage, license, vintage, used_for[], file_count, bytes, files[]}]`. `files[]`:
+`{file, url, retrieved, sha256, bytes, revision?}`. Onlarca dosyalı kaynaklarda (rakım karoları) ilk 3 dosya ve
+bir özet satırı.
