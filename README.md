@@ -8,7 +8,7 @@ aynı fikri Türkiye verisiyle, kendi kodumuzla ve usaciv'de olmayan katmanlarla
 
 **Canlı:** https://cihatyldz.github.io/turkey_civilization/
 
-> Durum: **v0.5**. Ayrıntılar ve sıradaki işler için [docs/ROADMAP.md](docs/ROADMAP.md).
+> Durum: **v0.6**. Ayrıntılar ve sıradaki işler için [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ![turkciv önizleme: Türkiye'nin altıgen strateji haritası](docs/img/onizleme.png)
 
