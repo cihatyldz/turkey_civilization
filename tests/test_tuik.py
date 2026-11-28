@@ -49,3 +49,16 @@ def test_enrich_tuik_converts_to_euro_with_annual_rates():
     assert s["gdp_eur_mn"]["34"] == {2024: 1.0}
     assert s["gdp_pc_eur"]["34"][2024] == 35.0 * 1e6 / 100.0 / 35.0
     assert s["gva_agri_try_mn"] is stats["gva"]["agri"]
+
+
+def test_by_province_unique_rejects_unselected_dimension():
+    import pytest
+    from turkciv.sources.tuik_stats import by_province_unique
+    nuts = {f"TR{k:03d}": f"{k:02d}" for k in range(1, 82)}
+    rows = [{"REF_AREA": c, "TIME_PERIOD": "2025", "OBS_VALUE": 1.5} for c in nuts]
+    out = by_province_unique(rows, "REF_AREA", nuts, "deneme")
+    assert out["01"] == {2025: 1.5} and len(out) == 81
+    with pytest.raises(ValueError, match="birden çok değer"):
+        by_province_unique(rows + [{"REF_AREA": "TR001", "TIME_PERIOD": "2025", "OBS_VALUE": 2.0}], "REF_AREA", nuts, "deneme")
+    with pytest.raises(ValueError, match="81 il"):
+        by_province_unique(rows[:80], "REF_AREA", nuts, "deneme")

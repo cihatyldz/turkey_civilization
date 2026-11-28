@@ -74,6 +74,13 @@ export function openProvincePanel(p, ctx) {
             <span class="muted">eğitim ${p.hdi_edu.toLocaleString("tr-TR")} · gelir ${p.hdi_income.toLocaleString("tr-TR")} · yaşam ${p.hdi_life.toLocaleString("tr-TR")}</span></dd></div>
           ${p.infant_mortality != null ? `<div><dt>🍼 Bebek ölümü <small>${p.infant_year}</small></dt><dd>‰${p.infant_mortality.toLocaleString("tr-TR")} ${rank("infant_mortality")}
             <span class="muted">bin canlı doğumda; sıra yüksekten düşüğe</span></dd></div>` : ""}
+          ${p.fertility != null ? `<div><dt>👶 Doğurganlık <small>${p.fertility_year}</small></dt><dd>${p.fertility.toLocaleString("tr-TR", { minimumFractionDigits: 2 })} çocuk ${rank("fertility")}
+            <span class="muted">kadın başına; yenilenme düzeyi ≈ 2,1</span></dd></div>` : ""}
+          ${p.median_age != null ? `<div><dt>🧓 Medyan yaş <small>${p.median_age_year}</small></dt><dd>${p.median_age.toLocaleString("tr-TR", { minimumFractionDigits: 1 })} ${rank("median_age")}</dd></div>` : ""}
+          ${p.school_life != null ? `<div><dt>🏫 Okullaşma süresi <small>${p.school_life_year}</small></dt><dd>${p.school_life.toLocaleString("tr-TR", { minimumFractionDigits: 1 })} yıl ${rank("school_life")}
+            <span class="muted">ilkokuldan yükseköğretime beklenen</span></dd></div>` : ""}
+          ${p.brain_drain != null ? `<div><dt>✈️ Beyin göçü <small>${p.brain_drain_year}</small></dt><dd>${fmt.pct(p.brain_drain)} ${rank("brain_drain")}
+            <span class="muted">yurt dışına göç eden mezunlar${p.brain_drain_cohort ? `, ${esc(p.brain_drain_cohort)} mezunları` : ""}</span></dd></div>` : ""}
           ${p.universities != null ? `<div><dt>🔬 Bilim</dt><dd>${fmt.int(p.universities)} üniversite ${rank("universities")}
             <span class="muted">Wikidata kayıtları</span></dd></div>
           <div><dt>🕌 İnanç</dt><dd>${fmt.int(p.historic_worship)} tarihî ibadet yeri ${rank("historic_worship")}

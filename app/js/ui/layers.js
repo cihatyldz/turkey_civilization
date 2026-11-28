@@ -22,10 +22,18 @@ export function initLensDock(lenses, groups, onPick) {
     if (b.dataset.lens) { openGroup(null); onPick(null); return; }
     openGroup(dock.open === b.dataset.group ? null : b.dataset.group);
   });
-  $("#lens-sub").addEventListener("click", (e) => {
+  const sub = $("#lens-sub");
+  sub.addEventListener("click", (e) => {
     const b = e.target.closest("[data-lens]");
     if (b) onPick(b.dataset.lens);
   });
+  // Satır sığmadığında fare tekerleği yatay kaydırır; sona gelince solma kalkar.
+  sub.addEventListener("wheel", (e) => {
+    if (sub.scrollWidth <= sub.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    sub.scrollLeft += e.deltaY;
+    e.preventDefault();
+  }, { passive: false });
+  sub.addEventListener("scroll", () => clipEdges(sub));
   return ["terrain", ...byGroup.flatMap((g) => g.lenses.map((l) => l.id))];
 }
 
@@ -39,7 +47,16 @@ function openGroup(id) {
   sub.innerHTML = g.lenses.map((l) => `<button class="lens-btn" data-lens="${l.id}" title="${esc(l.description || "")}">
     <span aria-hidden="true">${l.emoji}</span><span class="lens-name">${esc(l.name)}</span></button>`).join("");
   sub.hidden = false;
+  sub.scrollLeft = 0;
   markActive();
+  sub.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  clipEdges(sub);
+}
+
+// Satır sığmıyorsa görünmeyen taraf(lar)da solma: devamı olduğunu gösterir.
+function clipEdges(el) {
+  el.classList.toggle("clip-l", el.scrollLeft > 1);
+  el.classList.toggle("clip-r", el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
 }
 
 let activeId = null;
