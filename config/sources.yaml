@@ -229,6 +229,16 @@ ktb_konaklama:
   url: https://yigm.ktb.gov.tr/Eklenti/145670,konaklama-yillik-b-lten-2025-ver2xlsx.xlsx?0
   year: 2025
 
+saglik_yilligi:
+  title: Sağlık Bakanlığı, Sağlık İstatistikleri Yıllığı (il tabloları 7.20 ve 10.12)
+  publisher: T.C. Sağlık Bakanlığı, Sağlık Bilgi Sistemleri Genel Müdürlüğü
+  homepage: https://www.saglik.gov.tr/TR-114952/saglik-istatistikleri-yilligi-2024.html
+  license: Kamuya açık yayın · kaynak gösterilerek
+  vintage: 2024 (yıllık yayın; tablolar PDF'ten okunur)
+  used_for: [Hastane yatağı ve hekim katmanları, il paneli]
+  url: https://dosyamerkez.saglik.gov.tr/Eklenti/52859/0/siy2024tr31122025pdf.pdf
+  year: 2024
+
 effis:
   title: Copernicus EFFIS yanan alan haritalaması
   publisher: Avrupa Orman Yangını Bilgi Sistemi (EFFIS) · Copernicus Acil Durum Yönetimi

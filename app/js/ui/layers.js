@@ -34,6 +34,8 @@ export function initLensDock(lenses, groups, onPick) {
     e.preventDefault();
   }, { passive: false });
   sub.addEventListener("scroll", () => clipEdges(sub));
+  // il paneli açılınca satır daralır: aktif katman görünür kalsın, solmalar güncellensin
+  if (typeof ResizeObserver === "function") new ResizeObserver(() => { showActive(sub); clipEdges(sub); }).observe(sub);
   return ["terrain", ...byGroup.flatMap((g) => g.lenses.map((l) => l.id))];
 }
 
@@ -49,8 +51,17 @@ function openGroup(id) {
   sub.hidden = false;
   sub.scrollLeft = 0;
   markActive();
-  sub.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  showActive(sub);
   clipEdges(sub);
+}
+
+// Aktif katman düğmesi satırın görünmeyen kısmındaysa satırı ona kaydırır (sayfayı kaydırmadan).
+function showActive(el) {
+  const b = el.querySelector('[aria-pressed="true"]');
+  if (!b) return;
+  const left = b.offsetLeft - el.offsetLeft, right = left + b.offsetWidth;
+  if (left < el.scrollLeft) el.scrollLeft = left - 8;
+  else if (right > el.scrollLeft + el.clientWidth) el.scrollLeft = right - el.clientWidth + 8;
 }
 
 // Satır sığmıyorsa görünmeyen taraf(lar)da solma: devamı olduğunu gösterir.

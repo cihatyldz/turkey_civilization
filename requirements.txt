@@ -5,6 +5,8 @@ PyYAML>=6.0
 requests>=2.31
 tifffile>=2024.1
 openpyxl>=3.1
+pypdf>=5.0          # Sağlık İstatistikleri Yıllığı (PDF tabloları)
+pyarrow>=15.0       # EEA hava kalitesi (parquet)
 
 # Geliştirme / test
 pytest>=8.0

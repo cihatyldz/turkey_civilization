@@ -75,6 +75,8 @@ export function openProvincePanel(p, ctx) {
             <span class="muted">eğitim ${p.hdi_edu.toLocaleString("tr-TR")} · gelir ${p.hdi_income.toLocaleString("tr-TR")} · yaşam ${p.hdi_life.toLocaleString("tr-TR")}</span></dd></div>
           ${p.infant_mortality != null ? `<div><dt>🍼 Bebek ölümü <small>${p.infant_year}</small></dt><dd>‰${p.infant_mortality.toLocaleString("tr-TR")} ${rank("infant_mortality")}
             <span class="muted">bin canlı doğumda; sıra yüksekten düşüğe</span></dd></div>` : ""}
+          ${p.beds_per_10k != null ? `<div><dt>🏥 Sağlık <small>${p.health_year}</small></dt><dd>${p.beds_per_10k.toLocaleString("tr-TR", { minimumFractionDigits: 1 })} yatak / 10 bin kişi ${rank("beds_per_10k")}
+            <span class="muted">${fmt.int(p.hospitals)} hastane · ${fmt.int(p.icu_beds)} yoğun bakım yatağı · 🩺 ${p.physicians_per_100k.toLocaleString("tr-TR", { minimumFractionDigits: 1 })} hekim / 100 bin kişi (${p.ranks.physicians_per_100k}.)</span></dd></div>` : ""}
           ${p.fertility != null ? `<div><dt>👶 Doğurganlık <small>${p.fertility_year}</small></dt><dd>${p.fertility.toLocaleString("tr-TR", { minimumFractionDigits: 2 })} çocuk ${rank("fertility")}
             <span class="muted">kadın başına; yenilenme düzeyi ≈ 2,1</span></dd></div>` : ""}
           ${p.median_age != null ? `<div><dt>🧓 Medyan yaş <small>${p.median_age_year}</small></dt><dd>${p.median_age.toLocaleString("tr-TR", { minimumFractionDigits: 1 })} ${rank("median_age")}</dd></div>` : ""}
