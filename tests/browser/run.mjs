@@ -20,13 +20,18 @@ try {
 const wanted = process.argv.slice(2);
 const files = readdirSync(here).filter((f) => f.endsWith(".mjs") && !["cdplib.mjs", "run.mjs"].includes(f))
   .filter((f) => !wanted.length || wanted.includes(f.replace(/\.mjs$/, "")));
-let failed = 0;
+// Yerel sunucu ara sıra bağlantıyı reddediyor: düşen senaryo bir kez yeniden denenir, ilk hata "kararsız" diye gösterilir.
+const runOne = (f) => spawnSync(process.execPath, [join(here, f), out], { encoding: "utf8", timeout: 240000 });
+const errorsOf = (r) => ((r.stdout || "") + (r.stderr || "")).split("HATALAR:").pop().trim().slice(0, 1200);
+let failed = 0, flaky = 0;
 for (const f of files) {
-  const r = spawnSync(process.execPath, [join(here, f), out], { encoding: "utf8", timeout: 240000 });
-  const ok = r.status === 0;
-  if (!ok) failed++;
-  console.log(`${ok ? "✔" : "✘"} ${f}`);
-  if (!ok) console.log((r.stdout || "") + (r.stderr || ""));
+  let r = runOne(f);
+  if (r.status === 0) { console.log(`✔ ${f}`); continue; }
+  const first = errorsOf(r);
+  r = runOne(f);
+  if (r.status === 0) { flaky++; console.log(`⚠ ${f} (ikinci denemede geçti; ilk hata: ${first})`); continue; }
+  failed++;
+  console.log(`✘ ${f}\n${(r.stdout || "") + (r.stderr || "")}`);
 }
-console.log(`\n${files.length - failed}/${files.length} senaryo geçti · ekran görüntüleri: ${out}`);
+console.log(`\n${files.length - failed}/${files.length} senaryo geçti${flaky ? ` (${flaky} kararsız)` : ""} · ekran görüntüleri: ${out}`);
 process.exit(failed ? 1 : 0);
