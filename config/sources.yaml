@@ -164,6 +164,24 @@ osrm:
   used_for: [İller arası sürüş süresi ve mesafesi]
   endpoint: https://router.project-osrm.org/table/v1/driving/
 
+osm_overpass:
+  title: OpenStreetMap (Overpass API)
+  publisher: © OpenStreetMap katkıcıları
+  homepage: https://www.openstreetmap.org/copyright
+  license: ODbL 1.0
+  vintage: derleme tarihindeki OSM (santral kapasitesi her kayıtta girilmemiş olabilir)
+  used_for: [Enerji santralleri ve kurulu güç, Teknoparklar]
+  endpoint: https://maps.mail.ru/osm/tools/overpass/api/interpreter
+
+usgs_mrds:
+  title: USGS Mineral Resources Data System (MRDS)
+  publisher: ABD Jeoloji Araştırmaları Kurumu
+  homepage: https://mrdata.usgs.gov/mrds/
+  license: Kamu malı
+  vintage: Arşiv veri seti (güncellenmiyor; ruhsat ya da güncel üretim bilgisi değildir)
+  used_for: [Maden yatakları]
+  url: https://mrdata.usgs.gov/mrds/mrds-csv.zip
+
 wikidata_provinces:
   title: Wikidata, Türkiye illeri ve il merkezleri
   publisher: Wikimedia Foundation

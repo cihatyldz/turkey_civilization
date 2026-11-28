@@ -16,6 +16,7 @@ from turkciv.pipeline.seismic import build_seismic
 from turkciv.pipeline.world import build_world, make_frame, world_json
 from turkciv.settings import Settings
 from turkciv.pipeline.culture import culture_layers
+from turkciv.pipeline.industry import industry_layers
 from turkciv.pipeline.transport import transport_layers
 from turkciv.pipeline.provinces import add_climate
 from turkciv.pipeline.stats import enrich_tuik
@@ -90,6 +91,10 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
     tr_layers, drive = transport_layers(frame, settings, fetcher, layers, provinces)
     marker_layers += tr_layers
     step("  " + ", ".join(f"{m['name']} {len(m.get('items', m.get('lines', [])))}" for m in tr_layers))
+    step("Enerji, maden, teknopark (OpenStreetMap, USGS)")
+    ind_layers = industry_layers(frame, settings, fetcher, layers, provinces)
+    marker_layers += ind_layers
+    step("  " + ", ".join(f"{m['name']} {len(m['items'])}" for m in ind_layers))
     world = world_json(frame, cfg, layers)
 
     out = settings.output_dir

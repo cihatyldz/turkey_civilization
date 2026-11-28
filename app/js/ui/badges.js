@@ -17,6 +17,8 @@ const RULES = [
   { emoji: "🌧️", text: "En yağışlı 5 il", test: (p) => p.ranks.climate_prec <= 5 },
   { emoji: "🔥", text: "En sıcak 5 il", test: (p) => p.ranks.climate_temp <= 5 },
   { emoji: "🥶", text: "En soğuk 5 il", test: (p, n) => p.ranks.climate_temp > n - 5 },
+  { emoji: "⚡", text: "Kurulu güçte ilk 5", test: (p) => p.ranks.power_mw <= 5 },
+  { emoji: "🧪", text: "Teknoparkta ilk 5", test: (p) => p.ranks.tech_parks <= 5 },
   { emoji: "🎭", text: "Müze ziyaretçisinde ilk 5", test: (p) => p.ranks.museum_visitors <= 5 },
 ];
 
