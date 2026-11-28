@@ -70,3 +70,15 @@ def test_parse_mw_formats():
     assert parse_mw("1.440,5 MW") == 1440.5
     assert parse_mw("500 kW") == 0.5
     assert parse_mw("yes") is None and parse_mw(None) is None
+
+
+def test_district_names_and_matching():
+    from turkciv.pipeline.districts import display_name, match_code, tr_title
+    assert tr_title("IĞDIR MERKEZ") == "Iğdır Merkez" and tr_title("İSKİLİP") == "İskilip"
+    assert display_name("DENİZLİ KALE", "Denizli") == "Kale"
+    assert display_name("ADIYAMAN MERKEZ", "Adıyaman") == "Adıyaman Merkez"
+    labels = {"denizli kale": "1", "malatya kale": "2", "adiyaman merkez": "3", "merkezefendi": "4", "abana": "5"}
+    assert match_code("Kale", "Denizli", labels, {}) == "1"
+    assert match_code("Adıyaman merkez", "Adıyaman", labels, {}) == "3"
+    assert match_code("Merkezefendi", "Denizli", labels, {}) == "4"   # 'merkez' sözcüğü ad içinde
+    assert match_code("Abana", "Kastamonu", labels, {}) == "5"

@@ -29,3 +29,12 @@ def load_provinces(fetcher: Fetcher, catalog: dict) -> list[dict]:
     if len(provinces) != 81 or len({p["plate"] for p in provinces}) != 81:
         raise ValueError(f"81 il bekleniyordu, {len(provinces)} geldi")
     return provinces
+
+
+ADM2_ID = "geoboundaries_adm2"
+
+
+def load_districts(fetcher: Fetcher, catalog: dict) -> list[dict]:
+    """973 ilçe sınırı (GeoJSON özellikleri; il bilgisi yok, geometriden bulunur)."""
+    path = fetcher.get(ADM2_ID, catalog[ADM2_ID]["url"], "TUR_ADM2_simplified.geojson")
+    return json.loads(path.read_text(encoding="utf-8"))["features"]

@@ -10,6 +10,7 @@ import { Banners } from "./render/banners.js";
 import { buildEdges } from "./render/edges.js";
 import { drawSeismic, MapRenderer } from "./render/map.js";
 import { Markers } from "./render/markers.js";
+import { buildDistrictEdges, drawDistrictEdges, drawDistrictLabels, drawRegistryArrows } from "./render/districts.js";
 import { badgesFor, growthRanks } from "./ui/badges.js";
 import { closeReport, initReports, refreshReport, reportOpen } from "./ui/report.js";
 import { initSymbols, setSymbolsChecked } from "./ui/symbols.js";
@@ -43,6 +44,8 @@ async function main() {
     loadJSON("timeseries", true), loadJSON("quakes", true)]);
   const markers = new Markers(await loadJSON("markers", true));
   const drive = await loadJSON("drive", true);
+  const [districtsData, registry] = await Promise.all([loadJSON("districts", true), loadJSON("registry", true)]);
+  const districts = districtsData?.districts || null;
   const growth = growthRanks(timeseries);
 
   const grid = new HexGrid(world.grid);
@@ -58,7 +61,9 @@ async function main() {
   const money = new Money(timeseries?.rates);
   const timeline = timeseries ? new Timeline(timeseries, provinces, money) : null;
   // Zaman serisi yoksa zaman lenslerini (nüfus değişimi) gösterme
-  lenses.lenses = lenses.lenses.filter((l) => (l.time !== "pop_change" || timeline) && (!l.overlay || quakes) && (l.dynamic !== "drive" || drive));
+  lenses.lenses = lenses.lenses.filter((l) => (l.time !== "pop_change" || timeline) && (l.dynamic !== "drive" || drive)
+    && (!l.overlay || (l.overlay === "registry" ? registry : quakes)));
+  const districtEdges = buildDistrictEdges(grid, world);
   const lensById = Object.fromEntries(lenses.lenses.map((l) => [l.id, l]));
   const timeLens = (id) => (id && timeline?.supports(lensById[id]) ? lensById[id] : null);
   const colorCache = new Map();
@@ -138,10 +143,14 @@ async function main() {
       hover: state.hover, bandColors, dimBands: !!state.lens, time: pulsing ? now : Math.PI * 150,
     });
     const overlay = state.lens ? lensById[state.lens].overlay : null;
+    const rpx = grid.radius * cam.scale;
+    drawDistrictEdges(ctx, cam, dpr, districtEdges, rpx);
     if (state.symbols.length) markers.drawLines(ctx, cam, dpr, state.symbols);
-    if (overlay && quakes) drawSeismic(ctx, cam, dpr, quakes, { faults: true, events: overlay === "quakes", strong: overlay === "faults" });
+    if (overlay && overlay !== "registry" && quakes) drawSeismic(ctx, cam, dpr, quakes, { faults: true, events: overlay === "quakes", strong: overlay === "faults" });
     if (state.symbols.length) markers.drawPoints(ctx, cam, dpr, state.symbols, grid.radius * cam.scale);
     banners.draw(ctx, cam, dpr, grid.radius * cam.scale, state.selected, state.compare);
+    drawDistrictLabels(ctx, cam, dpr, districts, rpx, banners.boxes);
+    if (overlay === "registry" && registry) drawRegistryArrows(ctx, cam, dpr, provinces, registry.matrix, state.selected);
     if (animating || pulsing) requestDraw();
   }
 
@@ -190,7 +199,9 @@ async function main() {
       onLink: copyLink,
       series: timeline?.provinceSeries(i),
       money,
+      provinces,
       badges: badgesFor(provinces[i], provinces, { growthRank: growth?.[i] }),
+      registry: registry ? { year: registry.year, row: registry.matrix[i], col: registry.matrix.map((r) => r[i]) } : null,
       symbols: markers.provinceSummary(i),
       year: timeLens(state.lens) ? timeline.clampYear(timeLens(state.lens), state.year) : null,
     });
@@ -472,7 +483,7 @@ async function main() {
     }
     const tl = timeLens(state.lens), year = tl ? timeline.clampYear(tl, state.year) : null;
     const isDrive = state.lens && lensById[state.lens].dynamic === "drive";
-    if (i >= 0) showCellTooltip(sx, sy, i, { world, provinces, lens: state.lens ? lensById[state.lens] : null,
+    if (i >= 0) showCellTooltip(sx, sy, i, { world, provinces, districts, lens: state.lens ? lensById[state.lens] : null,
       valueOf: tl ? (o) => timeline.value(tl, o, year) : isDrive ? (o) => driveOverride().values[o] : null, year });
     else hideTooltip();
   }

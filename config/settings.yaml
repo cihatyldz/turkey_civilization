@@ -266,6 +266,14 @@ lake_names:
   "Lake Urmia": Urmiye Gölü
   "Buhayrat al-Assad": Esad Gölü
 
+# geoBoundaries ilçe adı TÜİK'teki adla eşleşmezse: "normalize(il)|normalize(geoBoundaries adı)" → TÜİK ilçe adı.
+district_aliases:
+  "kirikkale|karakeceli": KARAKEÇİLİ      # geoBoundaries yazım hatası
+  "giresun|giresun district": GİRESUN MERKEZ
+  "kutahya|gediz merkez": GEDİZ            # "Merkez" sözcüğü il merkezi anlamında değil
+  "canakkale|imbros": GÖKÇEADA             # İngilizce/tarihî ad
+  "istanbul|prince islands": ADALAR        # İngilizce ad
+
 # Kaynaklardaki il adı yazımları farklı olabilir (İzmir/Izmir, Hakkâri/Hakkari...). Ad normalize edildikten sonra
 # hâlâ eşleşmeyenler için takma adlar: normalize edilmiş ad → plaka kodu.
 name_aliases:

@@ -182,6 +182,15 @@ usgs_mrds:
   used_for: [Maden yatakları]
   url: https://mrdata.usgs.gov/mrds/mrds-csv.zip
 
+geoboundaries_adm2:
+  title: geoBoundaries gbOpen, Türkiye ADM2 (ilçeler)
+  publisher: William & Mary geoLab · kaynak OpenStreetMap
+  homepage: https://www.geoboundaries.org/
+  license: CC BY-SA 2.0 · © OpenStreetMap katkıcıları
+  vintage: geoBoundaries gbOpen (973 ilçe)
+  used_for: [İlçe sınırları ve alanları]
+  url: https://github.com/wmgeolab/geoBoundaries/raw/main/releaseData/gbOpen/TUR/ADM2/geoBoundaries-TUR-ADM2_simplified.geojson
+
 wikidata_provinces:
   title: Wikidata, Türkiye illeri ve il merkezleri
   publisher: Wikimedia Foundation
