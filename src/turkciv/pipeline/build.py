@@ -20,6 +20,7 @@ from turkciv.pipeline.districts import build_districts, registry_json
 from turkciv.pipeline.fires import fire_layers
 from turkciv.pipeline.industry import industry_layers
 from turkciv.pipeline.trade import add_exports
+from turkciv.pipeline.geo_indications import add_geo_indications
 from turkciv.pipeline.transport import transport_layers
 from turkciv.pipeline.provinces import add_climate
 from turkciv.pipeline.stats import enrich_tuik
@@ -109,6 +110,9 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
     step("İl ihracatı (TİM)")
     exp = add_exports(settings, fetcher, provinces, index, fx)
     step(f"  {exp['year']}: il toplamı {exp['total_usd_mn'] / 1000:,.1f} milyar $ (değişim {exp['change']:+.1%})")
+    step("Coğrafi işaretler (TÜRKPATENT)")
+    gis = add_geo_indications(settings, fetcher, provinces, index)
+    step(f"  {gis['total']} tescil; illere bağlanan {gis['in_provinces']}, il dışı: " + ", ".join(f"{k} {v}" for k, v in gis["other"].items()))
     step("Orman yangınları (Copernicus EFFIS)")
     fire_markers, fire_ts = fire_layers(frame, settings, fetcher, layers, provinces, index)
     marker_layers += fire_markers

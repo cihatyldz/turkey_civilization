@@ -88,6 +88,8 @@ export function openProvincePanel(p, ctx) {
             <span class="muted">1900 öncesi; UNESCO ${fmt.int(p.unesco)} · antik kent ${fmt.int(p.ancient_cities)}</span></dd></div>` : ""}
           <div><dt>🎭 Müze <small>${p.museum_year}</small></dt><dd>${fmt.int(p.museums)} müze ${rank("museums")}
             <span class="muted">${fmt.int(p.museum_visitors)} ziyaretçi (${p.ranks.museum_visitors}.)</span></dd></div>
+          ${p.geo_indications != null ? `<div><dt>🏷️ Coğrafi işaret</dt><dd>${fmt.int(p.geo_indications)} ürün ${rank("geo_indications")}
+            <span class="muted">${p.geo_origin ? `${fmt.int(p.geo_origin)} menşe adı · ` : ""}${p.geo_top.map((g) => esc(g.name)).join(", ")}${p.geo_indications > p.geo_top.length ? "…" : ""}</span></dd></div>` : ""}
           ${p.drive_ankara_min != null ? `<div><dt>🚙 Ulaşım</dt><dd>${p.plate === "06" ? "Başkent" : `Ankara'ya ${fmt.lensValue({ format: "duration" }, p.drive_ankara_min)}`}
             <span class="muted">diğer illere ortalama ${fmt.lensValue({ format: "duration" }, p.drive_mean_min)}${p.airports ? ` · ${fmt.int(p.airports)} havalimanı, ${fmt.compact(p.airport_passengers)} yolcu (${esc(p.airport_period)})` : " · havalimanı yok"}</span></dd></div>` : ""}
           ${p.exports_try_mn != null ? `<div><dt>🚢 İhracat <small>${p.exports_year}</small></dt><dd>${esc(expMain)} ${rank("exports_try_mn")}
