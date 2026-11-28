@@ -54,3 +54,10 @@ def test_placer_and_counts():
     add_counts(provinces, layer, "t_count", "t_sum")
     assert provinces[0]["t_count"] == 1 and provinces[1]["t_count"] == 0
     assert provinces[0]["t_sum"] == 5 and provinces[0]["ranks"]["t_count"] == 1
+
+
+def test_dhmi_period_label():
+    from turkciv.sources.transport import period_label
+    assert period_label("2026 YILI EKİM SONU") == "2026 Ocak–Ekim"
+    assert period_label("2025 ARALIK SONU") == "2025 Ocak–Aralık"
+    assert period_label("2026 YILI OCAK SONU") == "2026 Ocak"
