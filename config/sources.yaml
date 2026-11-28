@@ -201,6 +201,15 @@ wikidata_dams:
   endpoint: https://query.wikidata.org/sparql
   query: query/wikidata_dams.sparql
 
+tim_exports:
+  title: TİM, iller bazında ihracat rakamları
+  publisher: Türkiye İhracatçılar Meclisi (Ticaret Bakanlığı verileriyle)
+  homepage: https://tim.org.tr/tr/ihracat-rakamlari
+  license: Kamuya açık yayın · kaynak gösterilerek
+  vintage: yıllık (Aralık dosyasının kümülatif sütunu); ihracatçı firmanın kanuni merkezine göre
+  used_for: [İhracat katmanı, il paneli]
+  url: https://tim.org.tr/files/downloads/rakamlar/{year}/12/{year}-12-iller-bazinda-rakamlar.xlsx
+
 effis:
   title: Copernicus EFFIS yanan alan haritalaması
   publisher: Avrupa Orman Yangını Bilgi Sistemi (EFFIS) · Copernicus Acil Durum Yönetimi

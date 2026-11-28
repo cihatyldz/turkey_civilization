@@ -8,7 +8,8 @@ Uzun vadeli yol haritası: `docs/ROADMAP.md`.
 - [x] Rapor düğmeleri (Kişi başı, Tümünü göster) ve kişi başı tutarlılığı → v0.4.1
 - [x] TÜİK toplum katmanları: doğurganlık, medyan yaş, beklenen okullaşma süresi, beyin göçü (feature/tuik-toplum)
 - [x] Barajlar simge katmanı (Wikidata, 648 baraj)
-- [ ] TİM il ihracatı, TÜRKPATENT coğrafi işaretler: yapılabilirlik
+- [x] TİM il ihracatı 2019–2025 (feature/ihracat)
+- [ ] TÜRKPATENT coğrafi işaretler: yapılabilirlik
 
 - [x] İlçeler (973) ve memleket bağları (TÜİK ADNKS) → `develop`
 - [x] Yangınlar ve yanan alan (Copernicus EFFIS 2016–2026) → `develop`

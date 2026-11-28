@@ -71,6 +71,11 @@ quakes:
     "2023-02-06@7.8": Pazarcık (Kahramanmaraş) depremi
     "2023-02-06@7.5": Elbistan (Kahramanmaraş) depremi
 
+trade:
+  # TİM il ihracatı (Aralık dosyaları aynı adla 2019'dan beri); zaman makinesi ve yıllık değişim
+  first_year: 2019
+  last_year: 2025
+
 fires:
   # EFFIS yıllık yanan alan katmanları (modis.ba.poly.YYYY) ve içinde bulunulan yangın sezonu (season)
   first_year: 2016

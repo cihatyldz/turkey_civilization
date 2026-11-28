@@ -96,6 +96,11 @@ LENSES = [
      "kind": "sequential", "scale": "log", "unit": "toplam", "format": "money", "money": "total", "ramp": "built",
      "source": "tuik_sdmx", "time": "gva_ind_try_mn",
      "description": "Sanayi (madencilik, imalat, enerji) ve inşaat katma değeri (TÜİK Bölgesel Hesaplar), seçilen para biriminde."},
+    {"id": "exports", "group": "economy", "name": "İhracat", "emoji": "🚢", "scope": "province", "field": "exports_try_mn",
+     "kind": "sequential", "scale": "log", "unit": "toplam", "format": "money", "money": "total", "ramp": "gold", "source": "tim_exports", "time": "exports_try_mn",
+     "description": "İl ihracatı (TİM, 2019'dan beri; dolar değerleri o yılın ortalama kuruyla çevrilir). Firmanın kanuni merkezinin "
+                    "bulunduğu ile yazılır: genel merkezlerin toplandığı iller, özellikle İstanbul, üretimin yapıldığı yerden "
+                    "büyük görünür. İl dağılımı Türkiye toplam ihracatının bir kısmını kapsar."},
     {"id": "agri_share", "group": "economy", "name": "Tarımın payı", "emoji": "🚜", "scope": "province", "field": "agri_share",
      "kind": "sequential", "scale": "linear", "unit": "%", "format": "share", "ramp": "crop", "source": "tuik_sdmx",
      "description": "Tarımın il katma değeri içindeki payı (TÜİK, son yıl)."},
