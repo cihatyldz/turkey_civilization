@@ -25,13 +25,12 @@ Uzun vadeli yol haritası: `docs/ROADMAP.md`.
 - [x] İlçeler (973) ve memleket bağları (TÜİK ADNKS) → `develop`
 - [x] Yangınlar ve yanan alan (Copernicus EFFIS 2016–2026) → `develop`
 - [x] Claude Code yapılandırması: CLAUDE.md'ler, agent'lar, skill'ler, `tests/browser/` depoya
-- [ ] Kalan fikirlerin fizibilitesi (engelliyse nedenini raporla):
-  - [ ] Kütüphaneler (TÜİK / OSM)
-  - [ ] İl dış ticareti (TÜİK / TİM)
-  - [ ] Tarım ürün çeşitliliği (TÜİK bitkisel üretim)
-  - [ ] Coğrafi işaretli ürünler (TÜRKPATENT)
-  - [ ] Barajlar ve doluluk (Wikidata/OSM, İSKİ/İZSU)
-  - [ ] Sulama (DSİ), taşkın riski (JRC)
+- [x] Kalan fikirlerin fizibilitesi:
+  - [x] İl dış ticareti → TİM 2019–2025 (v0.5)
+  - [x] Coğrafi işaretli ürünler → TÜRKPATENT (v0.5)
+  - [x] Barajlar → Wikidata simgeleri (v0.5)
+  - Engelli (açık il verisi yok): kütüphaneler (OSM eksik), tarım ürün çeşitliliği (TÜİK API'sinde yok),
+    baraj doluluğu (yalnız İSKİ/İZSU), sulama (DSİ), taşkın riski (JRC, il düzeyi yok)
 - [x] ROADMAP, README, DATA_CONTRACTS güncelle (v0.3 ve v0.4 dahil)
 - [x] Üst çubuk: üzerine gelince ipucu yok, rapor tıklanan göstergenin altında
 - [x] Sürüm v0.4.0 yayında (Pages ve CI başarılı, canlı sitede 4 senaryo geçti)
