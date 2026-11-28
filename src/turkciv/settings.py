@@ -8,7 +8,9 @@ from pathlib import Path
 
 import yaml
 
-DEFAULT_USER_AGENT = "turkciv/0.1 (+https://github.com/turkciv)"
+from turkciv import __version__
+
+DEFAULT_USER_AGENT = f"turkciv/{__version__} (+https://github.com/cihatyldz/turkey_civilization)"
 
 
 def find_root(start: Path | None = None) -> Path:

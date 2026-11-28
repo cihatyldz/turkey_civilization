@@ -1,5 +1,5 @@
 # Veri kaynakları kataloğu. Her kaynağın indirilen dosyaları, derleme sırasında URL, tarih ve SHA-256 ile
-# app/data/sources.json'a yazılır (sitedeki Almanak bu dosyayı gösterir).
+# app/data/sources.json'a yazılır (sitedeki Rehber bu dosyayı gösterir).
 
 geoboundaries_adm1:
   title: geoBoundaries gbOpen, Türkiye ADM1 (iller)

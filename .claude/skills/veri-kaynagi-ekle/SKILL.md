@@ -58,7 +58,8 @@ git switch develop && git pull -q && git switch -c feature/<konu>    # salt veri
 ## 7. Commit ve birleştirme
 
 ```bash
-git add -A && git commit -m "feat(<konu>): … (<Kaynak>)" -m "- …"   # Türkçe gövde + Co-Authored-By satırı
+git add <değişen dosyalar> && git status --short    # -A değil: yalnızca bu işin dosyaları
+git commit -m "feat(<konu>): … (<Kaynak>)" -m "- …"     # Türkçe gövde + Co-Authored-By satırı
 git switch develop && git merge --no-ff feature/<konu> -m "Merge branch 'feature/<konu>' into develop" && git push -q origin develop
 ```
 `git status` ile `.env` ya da `data/raw/` eklenmediğini kontrol et.
