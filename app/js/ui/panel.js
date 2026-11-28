@@ -48,6 +48,8 @@ export function openProvincePanel(p, ctx) {
           <span class="muted">${esc([...gdpOther, `Türkiye payı ${fmt.pct(gdpShare)}`].join(" · "))}</span></dd></div>
         <div><dt>💵 Kişi başı GSYH <small>${p.gdp_pc_year}</small></dt><dd>${esc(pcMain)} ${rank("gdp_pc_eur")}
           <span class="muted">${esc(pcOther.join(" · "))}</span></dd></div>
+        ${p.burned_ha != null ? `<div><dt>🔥 Yangınlar <small>${esc(p.burned_years)}</small></dt><dd>${fmt.int(p.burned_ha)} ha ${rank("burned_ha")}
+          <span class="muted">${p.largest_fire ? `en büyük ${fmt.int(p.largest_fire.ha)} ha (${new Date(p.largest_fire.date).toLocaleDateString("tr-TR")})` : "100 ha üstü yangın kaydı yok"}${p.burned_worst_year ? ` · en kötü yıl ${p.burned_worst_year}` : ""}</span></dd></div>` : ""}
         ${p.quakes_m5 != null ? `<div><dt>⚠️ Deprem <small>1900+</small></dt><dd>${fmt.int(p.quakes_m5)} adet M≥5 ${rank("quakes_m5")}
           <span class="muted">${p.quake_max ? `en büyük M${p.quake_max.mag.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} (${new Date(p.quake_max.date).toLocaleDateString("tr-TR")})` : "il içinde M≥5 kaydı yok"}${p.fault_km_min == null || p.fault_km_min < 0 ? "" : p.fault_km_min === 0 ? " · il içinden diri fay geçiyor" : ` · en yakın diri fay ~${fmt.int(p.fault_km_min)} km`}</span></dd></div>` : ""}
         <div><dt>⛰️ Rakım</dt><dd>ort. ${p.elev_mean != null ? fmt.m(p.elev_mean) : "—"}

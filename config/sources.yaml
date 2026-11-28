@@ -191,6 +191,15 @@ geoboundaries_adm2:
   used_for: [İlçe sınırları ve alanları]
   url: https://github.com/wmgeolab/geoBoundaries/raw/main/releaseData/gbOpen/TUR/ADM2/geoBoundaries-TUR-ADM2_simplified.geojson
 
+effis:
+  title: Copernicus EFFIS yanan alan haritalaması
+  publisher: Avrupa Orman Yangını Bilgi Sistemi (EFFIS) · Copernicus Acil Durum Yönetimi
+  homepage: https://forest-fire.emergency.copernicus.eu/
+  license: Copernicus veri politikası · kaynak gösterilerek serbest
+  vintage: 2016–2025 yıllık katmanlar + 2026 sezonu (yaklaşık 30 ha üstü yangınlar)
+  used_for: [Orman yangınları, Yanan alan katmanları]
+  endpoint: https://maps.effis.emergency.copernicus.eu/effis
+
 wikidata_provinces:
   title: Wikidata, Türkiye illeri ve il merkezleri
   publisher: Wikimedia Foundation

@@ -362,3 +362,8 @@ button.yield.open .caret { transform: rotate(180deg); }
 .reg-h { display: block; font-size: 11.5px; color: var(--gold-hi); margin-bottom: 3px; }
 .reg-list { margin: 0; padding-left: 18px; }
 .reg-list li { padding: 1px 0; }
+
+/* Grup satırı ve zaman çubuğu birlikte açıkken gösterge ikisinin de üstüne çıkar (masaüstü) */
+@media (min-width: 721px) {
+  body.has-sub.has-timebar .legend { bottom: 196px; }
+}

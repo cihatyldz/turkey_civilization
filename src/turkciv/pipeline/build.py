@@ -17,6 +17,7 @@ from turkciv.pipeline.world import build_world, make_frame, world_json
 from turkciv.settings import Settings
 from turkciv.pipeline.culture import culture_layers
 from turkciv.pipeline.districts import build_districts, registry_json
+from turkciv.pipeline.fires import fire_layers
 from turkciv.pipeline.industry import industry_layers
 from turkciv.pipeline.transport import transport_layers
 from turkciv.pipeline.provinces import add_climate
@@ -104,7 +105,12 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
     ind_layers = industry_layers(frame, settings, fetcher, layers, provinces)
     marker_layers += ind_layers
     step("  " + ", ".join(f"{m['name']} {len(m['items'])}" for m in ind_layers))
+    step("Orman yangınları (Copernicus EFFIS)")
+    fire_markers, fire_ts = fire_layers(frame, settings, fetcher, layers, provinces, index)
+    marker_layers += fire_markers
+    step(f"  {len(fire_markers[0]['items'])} büyük yangın, toplam {sum(fire_ts['burned_ha']['national'][:-1]):,} ha")
     world = world_json(frame, cfg, layers)
+    extra_ts = fire_ts
 
     out = settings.output_dir
     sizes = {
@@ -116,7 +122,7 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
         "drive.json": write_json(out / "drive.json", drive),
         **({"districts.json": write_json(out / "districts.json", {"version": 1, "year": provinces[0]["population_year"], "districts": districts}),
             "registry.json": write_json(out / "registry.json", registry)} if registry else {}),
-        "timeseries.json": write_json(out / "timeseries.json", timeseries_json(provinces, stats, fx)),
+        "timeseries.json": write_json(out / "timeseries.json", {**timeseries_json(provinces, stats, fx), **extra_ts}),
         "lenses.json": write_json(out / "lenses.json", lenses_json(provinces, world)),
         "sources.json": write_json(out / "sources.json", sources_json(catalog, fetcher.provenance)),
     }
