@@ -5,7 +5,7 @@ Uzun vadeli yol haritası: `docs/ROADMAP.md`.
 
 ## Şu an
 
-- [ ] Yeni fikirler (araştırma sonucu):
+- [x] Yeni fikirler (araştırma sonucu) → v0.6.0:
   - [x] Turizm: Kültür ve Turizm Bak. 2025 konaklama bülteni, il/ilçe geliş-geceleme-doluluk (Bakanlık belgeli tesisler)
   - [x] Sağlık: Sağlık İstatistikleri Yıllığı 2024 PDF, Tablo 7.20 (yatak) ve 10.12 (hekim), pypdf ile
   - [x] Hava kalitesi: EEA istasyon yıllık ortalamaları (Zenodo parquet, 2022 son yıl, 152 istasyon), pyarrow ile;

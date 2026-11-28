@@ -32,7 +32,7 @@
 - [x] **Üst çubuk usaciv gibi:** göstergeler tıklanınca altlarında ulusal rapor; üzerine gelince ipucu kutusu yok
 - [x] Tarayıcı senaryoları depoda (`tests/browser/`), Claude Code yapılandırması (`CLAUDE.md`, ajanlar, skill'ler)
 
-## v0.5: bu sürüm
+## v0.5
 
 - [x] **Toplum katmanları** (TÜİK): doğurganlık, medyan yaş, beklenen okullaşma süresi, beyin göçü; rozetler
 - [x] **Coğrafi işaretler** (TÜRKPATENT, 1.915 tescil): katman, il panelinde öne çıkan ürünler, rozet
@@ -40,7 +40,7 @@
 - [x] **Barajlar** (Wikidata, 648): simgeler, kurulu güç, akarsu; il panelinde baraj sayısı
 - [x] Katman satırı sığmadığında kenar solması ve tekerlekle kaydırma; Kültür grubu "Kültür ve eğitim"
 
-## Sonraki sürüm (develop)
+## v0.6: bu sürüm
 
 - [x] **Turizm** (Kültür ve Turizm Bakanlığı 2025): geceleme katmanı, il panelinde yabancı payı ve doluluk
 - [x] **Sağlık** (Sağlık Bakanlığı yıllığı 2024): hastane yatağı ve hekim katmanları, il paneli
