@@ -191,6 +191,16 @@ geoboundaries_adm2:
   used_for: [İlçe sınırları ve alanları]
   url: https://github.com/wmgeolab/geoBoundaries/raw/main/releaseData/gbOpen/TUR/ADM2/geoBoundaries-TUR-ADM2_simplified.geojson
 
+wikidata_dams:
+  title: Wikidata, Türkiye'deki barajlar
+  publisher: Wikimedia Foundation
+  homepage: https://www.wikidata.org/
+  license: CC0
+  vintage: derleme tarihindeki canlı sorgu (koordinatı ve Türkçe adı olan kayıtlar; hacim ve doluluk bilgisi yok)
+  used_for: [Baraj simgeleri, il baraj sayısı]
+  endpoint: https://query.wikidata.org/sparql
+  query: query/wikidata_dams.sparql
+
 effis:
   title: Copernicus EFFIS yanan alan haritalaması
   publisher: Avrupa Orman Yangını Bilgi Sistemi (EFFIS) · Copernicus Acil Durum Yönetimi

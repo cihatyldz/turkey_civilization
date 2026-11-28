@@ -28,7 +28,7 @@ aynı fikri Türkiye verisiyle, kendi kodumuzla ve usaciv'de olmayan katmanlarla
   - Ulaşım: seçili ilden **sürüş süresi**, havalimanı yolcusu, araç sahipliği
   - Afet: deprem, diri fay, **yangınlar** ve yıllık yanan alan
 - **Simgeler:** UNESCO alanları, antik kentler, müzeler, tarihî ibadet yerleri, üniversiteler, otoyol/demiryolu/feribot,
-  havalimanları, limanlar, 1.800 santral, madenler, teknoparklar, 100 ha üstü yangınlar
+  havalimanları, limanlar, 1.800 santral, 648 baraj, madenler, teknoparklar, 100 ha üstü yangınlar
 - **Zaman makinesi:** nüfus 2007–2025, GSYH 2000–2024, yanan alan 2016–2026; yıl kaydırıcısı ve oynatma
 - **Para birimi:** parasal her değer TL, dolar, euro ya da gram altın cinsinden (TCMB EVDS yıllık ortalama kurları)
 - **İl paneli:** sıralar, rozetler ("en kalabalık 5 il"…), ekonomik yapı, iklim grafiği, ilçeler, memleket bağları
@@ -98,7 +98,7 @@ Branch düzeni ve katkı kuralları: [docs/BRANCHING.md](docs/BRANCHING.md).
 | İklim normalleri | [NASA POWER](https://power.larc.nasa.gov/) 1991–2020 | Kısıtlamasız, kaynak gösterilerek |
 | Döviz kurları, gram altın | [TCMB EVDS](https://evds3.tcmb.gov.tr/) (API anahtarı gerekir) · yedek: [ECB](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) | Kaynak gösterilerek |
 | UNESCO alanları | [UNESCO Dünya Mirası Listesi](https://whc.unesco.org/en/list/) | UNESCO kullanım koşulları |
-| İl merkezleri, antik kentler, müzeler, üniversiteler, ibadet yerleri | [Wikidata](https://www.wikidata.org/) | CC0 |
+| İl merkezleri, antik kentler, müzeler, üniversiteler, ibadet yerleri, barajlar | [Wikidata](https://www.wikidata.org/) | CC0 |
 | Santraller, teknoparklar | [OpenStreetMap](https://www.openstreetmap.org/copyright) (Overpass) | ODbL 1.0 |
 | Havalimanları ve yolcular | [OurAirports](https://ourairports.com/data/), [DHMİ istatistikleri](https://www.dhmi.gov.tr/Sayfalar/Istatistikler.aspx) | Kamu malı / kaynak gösterilerek |
 | Sürüş süreleri | [OSRM](https://project-osrm.org/) (OpenStreetMap yol ağı) | ODbL |

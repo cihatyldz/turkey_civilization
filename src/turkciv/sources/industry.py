@@ -10,6 +10,7 @@ import re
 import zipfile
 
 from turkciv.http import Fetcher
+from turkciv.sources.wikidata import parse_point, run_query
 
 OSM_ID = "osm_overpass"
 MRDS_ID = "usgs_mrds"
@@ -125,4 +126,23 @@ def load_mines(fetcher: Fetcher, catalog: dict) -> list[dict]:
                     "commodities": tr, "status": r.get("dev_stat") or "", "url": r.get("url") or None})
     if unknown:
         raise ValueError(f"MRDS: Türkçesi olmayan maden adları, COMMODITY_TR'ye ekleyin: {sorted(unknown)}")
+    return out
+
+
+DAMS_ID = "wikidata_dams"
+RIVER = re.compile(r"Nehri|Irmağı|ırmak|Çayı|Deresi|Fırat|Dicle|Suyu", re.I)  # P706 bazen bölge adı verir
+
+
+def load_dams(fetcher: Fetcher, catalog: dict, root) -> list[dict]:
+    src = catalog[DAMS_ID]
+    out = []
+    for r in run_query(fetcher, DAMS_ID, src["endpoint"], root / src["query"]):
+        pt = parse_point(r.get("coord", ""))
+        name = r.get("itemLabel", "")
+        if pt is None or not name or re.fullmatch(r"Q\d+", name):
+            continue
+        river = r.get("riverName", "")
+        out.append({"name": name, "lon": pt[0], "lat": pt[1], "mw": float(r["power"]) if r.get("power") else None,
+                    "year": (r.get("inception") or "")[:4].lstrip("+") or None, "river": river if RIVER.search(river) else None,
+                    "url": r["item"]})
     return out
