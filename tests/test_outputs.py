@@ -44,3 +44,12 @@ def test_registry_shares_are_fractions():
         for key in ("diaspora_share", "native_share", "renewable_share"):
             if p.get(key) is not None:
                 assert 0 <= p[key] <= 1, (p["name"], key, p[key])
+
+
+def test_money_lenses_have_time_series():
+    # Para birimi çevirisi yalnız zaman serisi olan katmanlarda yapılır (timeline.value); serisiz parasal
+    # katman TL değerini $ ya da € etiketiyle gösterirdi.
+    lenses, ts = load("lenses")["lenses"], load("timeseries")
+    for lens in lenses:
+        if lens.get("money"):
+            assert lens.get("time") in ts, (lens["id"], lens.get("time"))

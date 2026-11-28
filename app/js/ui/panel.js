@@ -19,6 +19,7 @@ export function openProvincePanel(p, ctx) {
   const curName = { try: "₺, cari", usd: "$", eur: "€", gold: "gram altın" }[cur];
   const region = nation.regions.find((r) => r.id === p.region);
   const rank = (k) => `<span class="rank" title="81 il içinde sıra">${p.ranks[k]}.</span>`;
+  const expMain = p.exports_try_mn == null ? "" : money ? money.total(money.convert(p.exports_try_mn, p.exports_year)) : fmt.tryMn(p.exports_try_mn);
   const gdpShare = p.gdp_try_mn / nation.gdp_try_mn;
   const terrain = terrainShares(p, world);
   const cover = coverShares(p, world);
@@ -89,6 +90,8 @@ export function openProvincePanel(p, ctx) {
             <span class="muted">${fmt.int(p.museum_visitors)} ziyaretçi (${p.ranks.museum_visitors}.)</span></dd></div>
           ${p.drive_ankara_min != null ? `<div><dt>🚙 Ulaşım</dt><dd>${p.plate === "06" ? "Başkent" : `Ankara'ya ${fmt.lensValue({ format: "duration" }, p.drive_ankara_min)}`}
             <span class="muted">diğer illere ortalama ${fmt.lensValue({ format: "duration" }, p.drive_mean_min)}${p.airports ? ` · ${fmt.int(p.airports)} havalimanı, ${fmt.compact(p.airport_passengers)} yolcu (${esc(p.airport_period)})` : " · havalimanı yok"}</span></dd></div>` : ""}
+          ${p.exports_try_mn != null ? `<div><dt>🚢 İhracat <small>${p.exports_year}</small></dt><dd>${esc(expMain)} ${rank("exports_try_mn")}
+            <span class="muted">${expMain.endsWith("$") ? "" : `${esc(fmt.usdMn(p.exports_usd_mn))} · `}il toplamının ${fmt.pct(p.exports_share)}${p.exports_change != null ? ` · önceki yıla göre ${fmt.signedPct(p.exports_change)}` : ""}; firma merkezine göre</span></dd></div>` : ""}
           ${p.power_mw != null ? `<div><dt>⚡ Enerji</dt><dd>${fmt.int(p.power_mw)} MW ${rank("power_mw")}
             <span class="muted">${fmt.int(p.power_plants)} santral${p.renewable_share != null ? ` · yenilenebilir ${fmt.pct(p.renewable_share)}` : ""}${p.mine_sites ? ` · ⛏️ ${fmt.int(p.mine_sites)} maden yatağı (${esc(p.mine_commodities.join(", "))})` : ""}${p.tech_parks ? ` · 🧪 ${fmt.int(p.tech_parks)} teknopark` : ""}${p.dams ? ` · 💧 ${fmt.int(p.dams)} baraj` : ""}</span></dd></div>` : ""}
           ${p.vehicles_per_1000 != null ? `<div><dt>🚗 Araç sahipliği</dt><dd>${fmt.int(p.vehicles_per_1000)} / 1000 kişi ${rank("vehicles_per_1000")}

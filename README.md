@@ -18,10 +18,10 @@ aynı fikri Türkiye verisiyle, kendi kodumuzla ve usaciv'de olmayan katmanlarla
 - 81 il plakalı sancaklarla (adlar her zaman görünür), **973 ilçe** sınırı ve nüfusu yakın görünümde
 - **Üst çubukta yedi gösterge** (Nüfus, GSYH, Yiyecek, Üretim, Kültür, Bilim, İnanç): her birine tıklayınca ulusal
   rapor (bölgelere ve illere göre sıralama, zaman grafiği); "Türkiye"ye tıklayınca ülke özeti
-- **42 katman, yedi grupta:**
+- **43 katman, yedi grupta:**
   - Halk: bölgeler, nüfus, yoğunluk, nüfus değişimi, ilçe yoğunluğu, **memleket bağları**, yerlilik, insani gelişme, bebek ölümü,
     doğurganlık, medyan yaş
-  - Ekonomi: GSYH, kişi başı GSYH, tarım ve sanayi katma değeri ve payları, kurulu elektrik gücü
+  - Ekonomi: GSYH, kişi başı GSYH, tarım ve sanayi katma değeri ve payları, **il ihracatı**, kurulu elektrik gücü
   - Kültür ve eğitim: müze ziyaretçisi ve sayısı, üniversiteler, tarihî miras, teknoparklar, okullaşma süresi, **beyin göçü**
   - Doğa: orman, tarım, yapılaşma, rakım, engebe
   - İklim (1991–2020): sıcaklık, yağış, ocak, temmuz, don günü
@@ -29,7 +29,7 @@ aynı fikri Türkiye verisiyle, kendi kodumuzla ve usaciv'de olmayan katmanlarla
   - Afet: deprem, diri fay, **yangınlar** ve yıllık yanan alan
 - **Simgeler:** UNESCO alanları, antik kentler, müzeler, tarihî ibadet yerleri, üniversiteler, otoyol/demiryolu/feribot,
   havalimanları, limanlar, 1.800 santral, 648 baraj, madenler, teknoparklar, 100 ha üstü yangınlar
-- **Zaman makinesi:** nüfus 2007–2025, GSYH 2000–2024, yanan alan 2016–2026; yıl kaydırıcısı ve oynatma
+- **Zaman makinesi:** nüfus 2007–2025, GSYH 2000–2024, ihracat 2019–2025, yanan alan 2016–2026; yıl kaydırıcısı ve oynatma
 - **Para birimi:** parasal her değer TL, dolar, euro ya da gram altın cinsinden (TCMB EVDS yıllık ortalama kurları)
 - **İl paneli:** sıralar, rozetler ("en kalabalık 5 il"…), ekonomik yapı, iklim grafiği, ilçeler, memleket bağları
   (hemşehriler nerede yaşıyor, ilde yaşayanlar nereli); **il karşılaştırma** radar grafiğiyle ve **PNG il kartı**
@@ -103,6 +103,7 @@ Branch düzeni ve katkı kuralları: [docs/BRANCHING.md](docs/BRANCHING.md).
 | Havalimanları ve yolcular | [OurAirports](https://ourairports.com/data/), [DHMİ istatistikleri](https://www.dhmi.gov.tr/Sayfalar/Istatistikler.aspx) | Kamu malı / kaynak gösterilerek |
 | Sürüş süreleri | [OSRM](https://project-osrm.org/) (OpenStreetMap yol ağı) | ODbL |
 | Maden yatakları | [USGS MRDS](https://mrdata.usgs.gov/mrds/) | Kamu malı |
+| İl ihracatı | [TİM iller bazında ihracat](https://tim.org.tr/tr/ihracat-rakamlari) (firmanın kanuni merkezine göre) | Kaynak gösterilerek |
 
 Tüm kaynakların ayrıntısı (URL, indirme tarihi, SHA-256) derleme sırasında `app/data/sources.json`'a yazılır ve sitedeki
 **Rehber** penceresinde görünür.
