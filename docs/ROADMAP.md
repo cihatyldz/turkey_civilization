@@ -45,6 +45,7 @@
 - [x] **Turizm** (Kültür ve Turizm Bakanlığı 2025): geceleme katmanı, il panelinde yabancı payı ve doluluk
 - [x] **Sağlık** (Sağlık Bakanlığı yıllığı 2024): hastane yatağı ve hekim katmanları, il paneli
 - [x] **Hava kalitesi** (EEA 2022): 152 istasyon, PM10 düzeyine göre renkli simgeler, il panelinde istasyon ortalaması
+- [x] **Deprem tehlikesi** (ESHM20, 475 yıllık PGA): altıgen katmanı, il panelinde ortalama ve en yüksek PGA
 - [x] İl paneli açıkken katman satırı aktif katmana kayar
 
 ## Sıradaki adaylar
@@ -60,7 +61,7 @@
 
 ### Diğer
 
-- **Resmî deprem tehlikesi:** AFAD TDTH (PGA), verisi erişilebilir olursa
+- **Resmî deprem tehlikesi:** AFAD TDTH (sunucu otomatik erişime bağlantıyı kapatıyor; şimdilik ESHM20 kullanılıyor)
 - **İç göç akışları** (TÜİK il-il göç matrisi), memleket bağları gibi oklarla
 
 ### Hassas, önerilmiyor

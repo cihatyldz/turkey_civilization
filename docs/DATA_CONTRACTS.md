@@ -25,6 +25,7 @@ Koordinatlar **dünya km'si** cinsindendir: Lambert konik konform projeksiyon (b
 | `fault_km` | int[N] | En yakın diri fay izine uzaklık (km, altıgen adımıyla); denizde -1. |
 | `cover` | int[N] | Baskın arazi örtüsü (`tables.cover` indeksi); kara dışında -1. |
 | `cover_pct` | obje | `{forest, shrub, grass, crop, built, bare, snow, wetland, moss}`: her biri int[N], sınıfın yüzdesi (su hariç, 0-100). |
+| `hazard_pga` | float[N] | ESHM20 deprem tehlikesi: 475 yıllık PGA (g), kaya zemin, en yakın 0,1° ızgara noktası; su hücrelerinde 0. |
 | `district` | int[N] | Hücrenin ilçesi: `districts.json` `districts[]` indeksi; ilçesiz -1. |
 | `district_density` | int[N] | Hücrenin düştüğü ilçenin yoğunluğu (kişi/km²); ilçesiz -1. |
 | `burned_ha` | int[N] | 2016'dan bu yana hücrede yanan toplam alan (ha, EFFIS poligon merkezi). |
@@ -56,6 +57,7 @@ Plaka koduna göre sıralı 81 il. Dizideki indeks `world.owner` değeridir.
 | `museums`, `museum_visitors`, `museum_year` | Müze sayısı ve müze/ören yeri ziyaretçisi. |
 | `infant_mortality`, `infant_year` | Bebek ölüm hızı (‰). |
 | `exports_try_mn`, `exports_usd_mn`, `exports_year`, `exports_share`, `exports_change` | TİM il ihracatı (firmanın kanuni merkezine göre): milyon TL (yıllık ortalama kurla) ve milyon $, il toplamı içindeki pay, önceki yıla göre değişim. |
+| `hazard_pga_mean`, `hazard_pga_max` | ESHM20 475 yıllık PGA'nın il kara altıgenleri üzerinde ortalaması ve en yükseği (g). |
 | `air_pm10`, `air_stations`, `air_year` | EEA: ildeki istasyonların yıllık PM10 ortalaması (µg/m³; istasyon yoksa `null`) ve istasyon sayısı. |
 | `beds_per_10k`, `hospital_beds`, `hospitals`, `icu_beds`, `physicians`, `physicians_per_100k`, `specialists`, `nurses`, `health_year` | Sağlık Bakanlığı yıllığı (Tablo 7.20, 10.12): 10.000 kişiye yatak (yoğun bakım hariç), hastane ve yoğun bakım yatağı sayısı, hekim (uzman+pratisyen+asistan) ve 100.000 kişiye hekim (TÜİK aynı yıl nüfusu). |
 | `tourism_nights`, `tourism_arrivals`, `tourism_foreign_share`, `tourism_occupancy`, `tourism_year` | Kültür ve Turizm Bakanlığı (Bakanlık belgeli tesisler): yıllık geceleme ve geliş, gecelemelerde yabancı payı ve doluluk oranı (0-1). |

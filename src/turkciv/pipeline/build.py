@@ -24,6 +24,7 @@ from turkciv.pipeline.geo_indications import add_geo_indications
 from turkciv.pipeline.tourism import add_tourism
 from turkciv.pipeline.health import add_health
 from turkciv.pipeline.air_quality import air_layer
+from turkciv.pipeline.hazard import hazard_layer
 from turkciv.pipeline.transport import transport_layers
 from turkciv.pipeline.provinces import add_climate
 from turkciv.pipeline.stats import enrich_tuik
@@ -126,6 +127,9 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
     air, aq = air_layer(frame, settings, fetcher, layers, provinces, districts)
     marker_layers.append(air)
     step(f"  {aq['year']}: {aq['stations']} istasyon, {aq['provinces']} il; PM10 yıllık sınırı (40) aşan {aq['over_limit']}")
+    step("Deprem tehlikesi (ESHM20, EFEHR)")
+    hz = hazard_layer(frame, settings, fetcher, layers, provinces)
+    step(f"  {hz['points']} ızgara noktası; Türkiye'de PGA medyan {hz['median']:.2f} g, en yüksek {hz['max']:.2f} g")
     step("Orman yangınları (Copernicus EFFIS)")
     fire_markers, fire_ts = fire_layers(frame, settings, fetcher, layers, provinces, index)
     marker_layers += fire_markers

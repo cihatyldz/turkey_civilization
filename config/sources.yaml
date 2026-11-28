@@ -248,6 +248,15 @@ eea_airquality:
   used_for: [Hava kalitesi istasyonları, il paneli]
   url: https://zenodo.org/api/records/17085064/files/airquality.no2.o3.so2.pm10.pm2p5_4.annual_pnt_20150101_20231231_eu_epsg.3035_v20240718.parquet/content
 
+eshm20:
+  title: 2020 Avrupa Deprem Tehlike Modeli (ESHM20), PGA haritası
+  publisher: EFEHR (European Facilities for Earthquake Hazard and Risk), ETH Zürih
+  homepage: https://www.efehr.org/earthquake-hazard/hazard-map/
+  license: CC BY 4.0 · DOI 10.12686/a15
+  vintage: ESHM20; PGA, 475 yıllık dönüş periyodu (50 yılda %10), referans kaya zemin, 0,1° ızgara
+  used_for: [Deprem tehlikesi katmanı, il paneli]
+  endpoint: https://efehr-services.ethz.ch/hazard/api/v1
+
 effis:
   title: Copernicus EFFIS yanan alan haritalaması
   publisher: Avrupa Orman Yangını Bilgi Sistemi (EFFIS) · Copernicus Acil Durum Yönetimi
