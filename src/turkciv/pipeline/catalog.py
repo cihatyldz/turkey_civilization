@@ -101,6 +101,10 @@ LENSES = [
      "description": "İl ihracatı (TİM, 2019'dan beri; dolar değerleri o yılın ortalama kuruyla çevrilir). Firmanın kanuni merkezinin "
                     "bulunduğu ile yazılır: genel merkezlerin toplandığı iller, özellikle İstanbul, üretimin yapıldığı yerden "
                     "büyük görünür. İl dağılımı Türkiye toplam ihracatının bir kısmını kapsar."},
+    {"id": "tourism", "group": "economy", "name": "Turizm", "emoji": "🏨", "scope": "province", "field": "tourism_nights",
+     "kind": "sequential", "scale": "log", "unit": "geceleme", "format": "int", "ramp": "people", "source": "ktb_konaklama",
+     "description": "Konaklama tesislerinde yıllık geceleme sayısı (Kültür ve Turizm Bakanlığı, Bakanlık belgeli tesisler; "
+                    "belediye belgeli tesisler dahil değil). İl panelinde yabancı payı ve doluluk."},
     {"id": "agri_share", "group": "economy", "name": "Tarımın payı", "emoji": "🚜", "scope": "province", "field": "agri_share",
      "kind": "sequential", "scale": "linear", "unit": "%", "format": "share", "ramp": "crop", "source": "tuik_sdmx",
      "description": "Tarımın il katma değeri içindeki payı (TÜİK, son yıl)."},
