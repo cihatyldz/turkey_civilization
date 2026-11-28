@@ -14,7 +14,7 @@
 </head>
 <body>
   <header id="topbar">
-    <button id="btn-home" class="brand" title="Tüm Türkiye (0)">
+    <button id="btn-home" class="brand" title="Türkiye özeti (haritayı sıfırlamak için 0)" aria-haspopup="dialog">
       <span class="brand-emblem" aria-hidden="true">☾</span><span class="brand-text">Türkiye</span>
     </button>
     <div id="yields" class="yields" aria-label="Ulusal verimler"></div>
@@ -58,6 +58,7 @@
     <div class="modal-card panel help-card" role="dialog" aria-modal="true" aria-label="Yardım"></div>
   </div>
 
+  <div id="yield-report" class="panel yield-report" role="dialog" aria-label="Ulusal rapor" hidden></div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <div id="loading">Topraklar keşfediliyor…</div>
   <script type="module" src="js/main.js"></script>

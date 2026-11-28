@@ -11,6 +11,7 @@ import { buildEdges } from "./render/edges.js";
 import { drawSeismic, MapRenderer } from "./render/map.js";
 import { Markers } from "./render/markers.js";
 import { badgesFor, growthRanks } from "./ui/badges.js";
+import { closeReport, initReports, refreshReport, reportOpen } from "./ui/report.js";
 import { initSymbols, setSymbolsChecked } from "./ui/symbols.js";
 import { hillshade, lensColors, provinceBandColors, terrainColors } from "./render/palette.js";
 import { openGuide, openHelp, closeModals } from "./ui/guide.js";
@@ -319,6 +320,7 @@ async function main() {
     $("#currency").value = money.currency;
     colorCache.clear();
     renderTopbar(nation, money);
+    refreshReport({ nation, provinces, timeseries, money, hasLens: (id) => !!lensById[id] });
     refreshTime();
     if (state.selected >= 0) state.compare >= 0 ? compare(state.compare, { fly: false }) : select(state.selected, { fly: false });
   }
@@ -498,6 +500,7 @@ async function main() {
     if (e.key === "/" || (e.key === "k" && (e.ctrlKey || e.metaKey))) { e.preventDefault(); $("#search-input").focus(); }
     else if (e.key === "Escape") {
       if (state.picking) stopPicking();
+      else if (reportOpen()) closeReport();
       else if (!closeModals()) state.compare >= 0 ? endDuel() : deselect();
     }
     else if (e.key === "l" || e.key === "L") {
@@ -525,7 +528,12 @@ async function main() {
   initSearch(provinces, (i) => select(i));
   $("#btn-guide").onclick = () => openGuide(ui);
   $("#btn-help").onclick = openHelp;
-  $("#btn-home").onclick = resetView;
+  initReports({
+    nation, provinces, timeseries, money,
+    onSelect: (i) => select(i),
+    onLens: (id) => setLens(id),
+    hasLens: (id) => !!lensById[id],
+  });
   addEventListener("resize", resize);
 
   // URL'deki durum: #il=06&vs=34&katman=density&yil=2015&para=usd

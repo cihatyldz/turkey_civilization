@@ -172,7 +172,8 @@ def nation_json(cfg: dict, provinces: list[dict], world: dict, stats: dict) -> d
         extra = {f"gva_{k}_try_mn": round(nat[f"gva_{k}_try_mn"][yg], 1) for k in ("agri", "ind", "serv")}
         extra["museum_visitors"] = sum(p["museum_visitors"] for p in provinces)
         extra["museum_year"] = provinces[0]["museum_year"]
-        yields += TUIK_YIELDS
+        yields = [{**y, "description": y["description"].replace("TÜİK verisi, Eurostat üzerinden", "TÜİK SDMX").replace(", Eurostat üzerinden", "")}
+                  for y in yields] + TUIK_YIELDS
     for y in WIKIDATA_YIELDS:
         if all(y["field"] in p for p in provinces):
             extra[y["field"]] = sum(p[y["field"]] for p in provinces)
