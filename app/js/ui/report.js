@@ -35,8 +35,12 @@ export function initReports(ctx) {
     else if (t.dataset.lens) { close(); ctx.onLens(t.dataset.lens); }
     else if (t.dataset.open) { state = { key: t.dataset.open, mode: "total", all: false }; render(ctx); }
   });
+  // Dışarı tıklayınca kapan. composedPath tıklama anındaki yolu verir: panel içindeki düğme render() ile DOM'dan
+  // kalkmış olsa da (Kişi başı, Tümünü göster) tıklama panelin içinden sayılır.
   document.addEventListener("click", (e) => {
-    if (!panel.hidden && !e.target.closest("#yield-report, #yields, #btn-home")) close();
+    if (panel.hidden) return;
+    const inside = e.composedPath().some((n) => n === panel || n.id === "yields" || n.id === "btn-home");
+    if (!inside) close();
   });
 }
 
@@ -92,13 +96,25 @@ function perText(meta, v, pop, year, money) {
   return `${(v / pop * meta.per).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} / ${label}`;
 }
 
+// Değer yılının ortalama nüfusu (önceki ve bu yılın yıl sonu ortalaması), veri hattındaki kişi başı GSYH ile aynı yöntem.
+// Seri yoksa güncel nüfus. i < 0: Türkiye.
+function popAt(ctx, i, year) {
+  const s = ctx.timeseries?.population;
+  const fallback = i < 0 ? ctx.nation.population : ctx.provinces[i].population;
+  if (!s) return fallback;
+  const a = s.years.indexOf(year - 1), b = s.years.indexOf(year);
+  if (a < 0 || b < 0) return fallback;
+  const row = i < 0 ? s.national : s.values[i];
+  return (row[a] + row[b]) / 2;
+}
+
 function yieldHtml(key, ctx) {
   const { nation, provinces, timeseries, money } = ctx;
   const y = nation.yields.find((v) => v.key === key);
   const meta = YIELD_META[key] || {};
   const year = nation[y.year_field] ?? nation.population_year;
   const total = nation[y.field];
-  const pop = nation.population;
+  const pop = popAt(ctx, -1, year);
 
   // zaman serisi (ulusal)
   let chart = "";
@@ -124,8 +140,9 @@ function yieldHtml(key, ctx) {
   const perMode = state.mode === "per" && meta.per;
   const rows = provinces.map((p, i) => {
     const v = p[y.field] || 0;
-    const sortV = perMode ? v / p.population : v;
-    const text = perMode ? perText(meta, v, p.population, year, money) : valueText(y, v, year, money);
+    const ppop = perMode ? popAt(ctx, i, year) : 0;
+    const sortV = perMode ? v / ppop : v;
+    const text = perMode ? perText(meta, v, ppop, year, money) : valueText(y, v, year, money);
     return { i, p, sortV, text, share: v / (total || 1) };
   }).sort((a, b) => b.sortV - a.sortV);
   const top = state.all ? rows : rows.slice(0, 10);
@@ -178,7 +195,7 @@ function nationHtml(ctx) {
   const regions = nation.regions.map((r) => `<div class="yr-bar"><span class="yr-bl"><i class="dot" style="background:${r.color}"></i>${esc(r.name)}</span>
     <span class="yr-bv">${fmt.int(r.provinces)} il · ${fmt.compact(r.population)}</span>
     <span class="yr-track"><i style="width:${(r.population / nation.population) * 100 * 2.5}%;background:${r.color}"></i></span></div>`).join("");
-  const pc = nation.gdp_try_mn && nation.population ? money.perCapita(money.convert((nation.gdp_try_mn * 1e6) / nation.population, nation.gdp_year)) : null;
+  const pc = nation.gdp_try_mn ? money.perCapita(money.convert((nation.gdp_try_mn * 1e6) / popAt(ctx, -1, nation.gdp_year), nation.gdp_year)) : null;
   return `
     <div class="yr-head">
       <span class="yr-ic brand-emblem" aria-hidden="true">☾</span>
