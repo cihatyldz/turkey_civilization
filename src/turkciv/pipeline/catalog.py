@@ -191,6 +191,12 @@ LENSES = [
      "kind": "sequential", "scale": "linear", "unit": "eşdeğer büyüklük (Mw)", "format": "mw", "ramp": "quake", "source": "usgs_comcat",
      "overlay": "quakes",
      "description": "1900'den beri M≥4,5 depremlerin altıgen çevresinde (30 km) açığa çıkardığı toplam enerji, tek bir depremin büyüklüğü olarak. Resmî tehlike haritası değildir (bkz. AFAD TDTH)."},
+    {"id": "hazard", "group": "hazard", "name": "Deprem tehlikesi", "emoji": "📈", "scope": "cell", "field": "hazard_pga",
+     "kind": "sequential", "scale": "linear", "unit": "g", "format": "dec2", "ramp": "quake", "source": "eshm20",
+     "overlay": "faults",
+     "description": "50 yılda %10 olasılıkla aşılması beklenen en büyük yer ivmesi (PGA, 475 yıllık dönüş periyodu, kaya zemin; "
+                    "2020 Avrupa Deprem Tehlike Modeli ESHM20). Türkiye'nin resmî haritası AFAD Türkiye Deprem Tehlike "
+                    "Haritası'dır (TDTH); bina tasarımında o kullanılır."},
     {"id": "fault", "group": "hazard", "name": "Diri fay", "emoji": "〰️", "scope": "cell", "field": "fault_km",
      "kind": "sequential", "scale": "sqrt", "unit": "km", "format": "int", "ramp": "fault", "source": "gem_faults",
      "overlay": "faults",
