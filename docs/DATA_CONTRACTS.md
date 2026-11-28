@@ -56,6 +56,7 @@ Plaka koduna göre sıralı 81 il. Dizideki indeks `world.owner` değeridir.
 | `museums`, `museum_visitors`, `museum_year` | Müze sayısı ve müze/ören yeri ziyaretçisi. |
 | `infant_mortality`, `infant_year` | Bebek ölüm hızı (‰). |
 | `exports_try_mn`, `exports_usd_mn`, `exports_year`, `exports_share`, `exports_change` | TİM il ihracatı (firmanın kanuni merkezine göre): milyon TL (yıllık ortalama kurla) ve milyon $, il toplamı içindeki pay, önceki yıla göre değişim. |
+| `beds_per_10k`, `hospital_beds`, `hospitals`, `icu_beds`, `physicians`, `physicians_per_100k`, `specialists`, `nurses`, `health_year` | Sağlık Bakanlığı yıllığı (Tablo 7.20, 10.12): 10.000 kişiye yatak (yoğun bakım hariç), hastane ve yoğun bakım yatağı sayısı, hekim (uzman+pratisyen+asistan) ve 100.000 kişiye hekim (TÜİK aynı yıl nüfusu). |
 | `tourism_nights`, `tourism_arrivals`, `tourism_foreign_share`, `tourism_occupancy`, `tourism_year` | Kültür ve Turizm Bakanlığı (Bakanlık belgeli tesisler): yıllık geceleme ve geliş, gecelemelerde yabancı payı ve doluluk oranı (0-1). |
 | `geo_indications`, `geo_origin`, `geo_top` | TÜRKPATENT tescilli coğrafi işaret sayısı, bunların menşe adı olanları, öne çıkan ürünler `[{name, kind, category}]` (önce menşe adları, sonra en eski tescil). |
 | `fertility`, `median_age`, `school_life`, `brain_drain` (+ `_year`), `brain_drain_cohort` | TÜİK: toplam doğurganlık hızı (çocuk), medyan yaş, beklenen okullaşma süresi (yıl, ISCED 1-8), yükseköğretim mezunlarından yurt dışına göç edenlerin oranı (0-1) ve izlenen mezun grubu (`2010-2019`). |

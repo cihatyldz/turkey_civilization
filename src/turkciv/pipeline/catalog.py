@@ -81,6 +81,15 @@ LENSES = [
     {"id": "infant", "group": "people", "name": "Bebek ölümü", "emoji": "🍼", "scope": "province", "field": "infant_mortality",
      "kind": "sequential", "scale": "linear", "unit": "‰", "format": "dec1", "ramp": "built", "source": "tuik_sdmx",
      "description": "Bebek ölüm hızı: bin canlı doğumda bir yaşını doldurmadan ölen bebek sayısı (TÜİK Ölüm İstatistikleri)."},
+    {"id": "beds", "group": "people", "name": "Hastane yatağı", "emoji": "🏥", "scope": "province", "field": "beds_per_10k",
+     "kind": "sequential", "scale": "linear", "unit": "yatak / 10 bin kişi", "format": "dec1", "ramp": "people",
+     "source": "saglik_yilligi",
+     "description": "10.000 kişiye düşen hastane yatağı (yoğun bakım hariç; Sağlık Bakanlığı Sağlık İstatistikleri Yıllığı). "
+                    "Büyük hastanelerin bulunduğu iller komşu illere de hizmet verir."},
+    {"id": "physicians", "group": "people", "name": "Hekim", "emoji": "🩺", "scope": "province", "field": "physicians_per_100k",
+     "kind": "sequential", "scale": "linear", "unit": "hekim / 100 bin kişi", "format": "dec1", "ramp": "people",
+     "source": "saglik_yilligi",
+     "description": "100.000 kişiye düşen hekim (uzman, pratisyen ve asistan; Sağlık Bakanlığı yıllığı, nüfus TÜİK aynı yıl)."},
     {"id": "fertility", "group": "people", "name": "Doğurganlık", "emoji": "👶", "scope": "province", "field": "fertility",
      "kind": "sequential", "scale": "linear", "unit": "çocuk", "format": "dec2", "ramp": "people", "source": "tuik_sdmx",
      "description": "Toplam doğurganlık hızı: bir kadının doğurganlık çağı boyunca doğurması beklenen ortalama çocuk sayısı "
