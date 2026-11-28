@@ -65,6 +65,15 @@ export async function launch({ base = process.env.TURKCIV_TEST_URL || "http://lo
       for (let k = 0; k < 75; k++) { if (await api.evaluate("!!window.turkciv && document.getElementById('loading').hidden")) break; await sleep(200); }
       await sleep(1200);
     },
+    // Gerçek fare tıklaması (öğeyi görünür alana kaydırıp ortasına). element.click()'ten farkı: belge düzeyindeki
+    // dinleyiciler ve koordinat temelli davranış da kullanıcıdaki gibi çalışır.
+    async click(sel) {
+      const p = await api.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null;
+        e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+      if (!p) { errors.push(`tıklanacak öğe yok: ${sel}`); return; }
+      for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x: p[0], y: p[1], button: "left", clickCount: 1 });
+      await sleep(250);
+    },
     async downloadsTo(dir) {
       await send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: dir });
     },

@@ -37,6 +37,11 @@ Biçim: **Kural** · neden (yaşanan olay).
   usaciv'de etiketler kalıcı. Kalıcı küçük etiket + tıklanınca rapor paneli.
 - **İl adları her zaman görünür.** · Gümüşhane, Antalya, Sinop, Artvin adları yalnız üzerine gelince çıkıyordu.
 - **Yeni katman/çubuk eklenince göstergeyi kontrol et.** · Gösterge Artvin'i örttü; zaman çubuğu + grup satırı açıkken çakıştı.
+- **Tarayıcı testinde gerçek tıklama (`t.click`) kullan ve sonucu doğrula.** · Raporda "Kişi başı" ve "81 ilin tümünü göster"
+  paneli kapatıyordu (yeniden çizilen düğme DOM'dan kalkınca "dışarı tıklama" sanılıyordu); test `element.click()` ile
+  yalnız metne baktığı için yakalamadı, kullanıcı buldu. Dışarı tıklama denetiminde `e.composedPath()` kullan.
+- **Aynı büyüklüğü iki yerde farklı hesaplama.** · Rapor kişi başı GSYH'yi güncel nüfusla, il paneli yıllık ortalama
+  nüfusla bölüyordu (829.829 ₺ / 825.863 ₺). Tek yöntem: veri hattının yöntemi.
 - **Ekran görüntüsüne bakmadan "çalışıyor" deme.** · Konsol hatası olmaması görsel doğruluk değildir.
 
 ## Araçlar ve ortam
