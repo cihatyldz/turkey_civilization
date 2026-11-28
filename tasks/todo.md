@@ -10,7 +10,9 @@ Uzun vadeli yol haritası: `docs/ROADMAP.md`.
 - [x] Barajlar simge katmanı (Wikidata, 648 baraj)
 - [x] TİM il ihracatı 2019–2025 (feature/ihracat)
 - [x] TÜRKPATENT coğrafi işaretler (1.915 tescil, 81 il)
-- [x] Sürüm v0.5.0
+- [x] Sürüm v0.5.0 (main'de, v0.5.0 etiketi)
+- [ ] v0.5.0 Pages yayını: ilk run'da deploy-pages yüklenmiş paketi "bulamadı" (GitHub tarafı); yeniden çalıştırmalar aynı run'a
+      paket biriktirdiği için "2 paket" hatası verdi. Yeni run için main'e birleştirildi; sonra canlıda senaryolar
 
 - [x] İlçeler (973) ve memleket bağları (TÜİK ADNKS) → `develop`
 - [x] Yangınlar ve yanan alan (Copernicus EFFIS 2016–2026) → `develop`
