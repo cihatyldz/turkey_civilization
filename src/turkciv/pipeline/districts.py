@@ -126,21 +126,32 @@ def build_districts(frame: Frame, cfg: dict, features: list[dict], tuik: dict, p
     return out, {"district": district, "district_density": np.round(ddens).astype(np.int32)}
 
 
-def registry_json(reg: dict, provinces: list[dict]) -> dict:
-    """Memleket matrisi: m[a][b] = a ilinin nüfusuna kayıtlı olup b ilinde yaşayan kişi (il sırası provinces.json)."""
+def origin_json(reg: dict, provinces: list[dict], local_key: str, away_key: str, total_key: str) -> dict:
+    """İl × il matrisi: m[a][b] = a kökenli (kayıtlı ya da doğmuş) olup b ilinde yaşayan kişi (il sırası provinces.json).
+    local_key: ilde yaşayanların o ilden olan payı; away_key: o ilden olanların başka ilde yaşayan payı."""
     idx = {p["plate"]: i for i, p in enumerate(provinces)}
     n = len(provinces)
     m = [[0] * n for _ in range(n)]
     for (a, b), v in reg["flows"].items():
         m[idx[a]][idx[b]] = v
     for i, p in enumerate(provinces):
-        registered = sum(m[i])
+        origin = sum(m[i])
         resident = sum(m[j][i] for j in range(n))
-        p["native_share"] = round(m[i][i] / resident, 3) if resident else None      # ilde yaşayanların ilin nüfusuna kayıtlı payı
-        p["diaspora_share"] = round(1 - m[i][i] / registered, 3) if registered else None  # ilin hemşehrilerinin başka ilde yaşayan payı
-        p["registered_pop"] = registered
-    for key in ("native_share", "diaspora_share"):
+        p[local_key] = round(m[i][i] / resident, 3) if resident else None
+        p[away_key] = round(1 - m[i][i] / origin, 3) if origin else None
+        p[total_key] = origin
+    for key in (local_key, away_key):
         order = sorted(range(n), key=lambda k: -(provinces[k][key] or 0))
         for rank, k in enumerate(order, 1):
             provinces[k]["ranks"][key] = rank
     return {"version": 1, "year": reg["year"], "matrix": m}
+
+
+def registry_json(reg: dict, provinces: list[dict]) -> dict:
+    """Memleket matrisi (nüfusa kayıtlı il × ikamet ili)."""
+    return origin_json(reg, provinces, "native_share", "diaspora_share", "registered_pop")
+
+
+def birthplace_json(reg: dict, provinces: list[dict]) -> dict:
+    """Doğum yeri matrisi (doğum ili × ikamet ili): ömür boyu iller arası göç."""
+    return origin_json(reg, provinces, "born_here_share", "born_away_share", "born_pop")

@@ -18,8 +18,8 @@ aynı fikri Türkiye verisiyle, kendi kodumuzla ve usaciv'de olmayan katmanlarla
 - 81 il plakalı sancaklarla (adlar her zaman görünür), **973 ilçe** sınırı ve nüfusu yakın görünümde
 - **Üst çubukta yedi gösterge** (Nüfus, GSYH, Yiyecek, Üretim, Kültür, Bilim, İnanç): her birine tıklayınca ulusal
   rapor (bölgelere ve illere göre sıralama, zaman grafiği); "Türkiye"ye tıklayınca ülke özeti
-- **48 katman, yedi grupta:**
-  - Halk: bölgeler, nüfus, yoğunluk, nüfus değişimi, ilçe yoğunluğu, **memleket bağları**, yerlilik, insani gelişme, bebek ölümü,
+- **49 katman, yedi grupta:**
+  - Halk: bölgeler, nüfus, yoğunluk, nüfus değişimi, ilçe yoğunluğu, **memleket bağları**, **göç (doğum yeri)**, yerlilik, insani gelişme, bebek ölümü,
     doğurganlık, medyan yaş, **hastane yatağı**, **hekim**
   - Ekonomi: GSYH, kişi başı GSYH, tarım ve sanayi katma değeri ve payları, **il ihracatı**, **turizm**, kurulu elektrik gücü
   - Kültür ve eğitim: müze ziyaretçisi ve sayısı, üniversiteler, tarihî miras, teknoparklar, **coğrafi işaretli ürünler**, okullaşma süresi, **beyin göçü**
@@ -89,7 +89,7 @@ Branch düzeni ve katkı kuralları: [docs/BRANCHING.md](docs/BRANCHING.md).
 | İl ve ilçe sınırları | [geoBoundaries](https://www.geoboundaries.org/) gbOpen TUR ADM1/ADM2 (OpenStreetMap kaynaklı) | CC BY-SA 2.0 / © OpenStreetMap katkıcıları |
 | Rakım | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen Terrarium; SRTM, ETOPO1 vd.) | Kaynak başına atıf ([liste](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)) |
 | Göller, yollar, demiryolları, limanlar | [Natural Earth](https://www.naturalearthdata.com/) 1:10m | Kamu malı |
-| Nüfus (il, ilçe), memleket matrisi, il GSYH ve sektörler, insani gelişme, müze, bebek ölümü, araçlar, doğurganlık, medyan yaş, okullaşma, beyin göçü | [TÜİK Veri Portalı SDMX](https://veriportali.tuik.gov.tr/) (API anahtarı gerekir) | Kaynak gösterilerek |
+| Nüfus (il, ilçe), memleket ve doğum yeri matrisleri, il GSYH ve sektörler, insani gelişme, müze, bebek ölümü, araçlar, doğurganlık, medyan yaş, okullaşma, beyin göçü | [TÜİK Veri Portalı SDMX](https://veriportali.tuik.gov.tr/) (API anahtarı gerekir) | Kaynak gösterilerek |
 | Nüfus ve GSYH (yedek) | TÜİK verisi, [Eurostat](https://ec.europa.eu/eurostat/) NUTS 3 tabloları üzerinden | Eurostat yeniden kullanım politikası |
 | Arazi örtüsü | [ESA WorldCover 10 m 2021 v200](https://esa-worldcover.org/) | CC BY 4.0 · © ESA WorldCover project 2021 |
 | Depremler | [USGS ComCat](https://earthquake.usgs.gov/data/comcat/) (1900+, M≥4,5) | Kamu malı |

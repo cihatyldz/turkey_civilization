@@ -72,6 +72,11 @@ LENSES = [
     {"id": "diaspora", "group": "people", "name": "Memleket bağları", "emoji": "🧳", "scope": "province", "field": "diaspora_share",
      "kind": "sequential", "scale": "linear", "unit": "%", "format": "share", "ramp": "diverging", "source": "tuik_sdmx", "overlay": "registry",
      "description": "İlin nüfusuna kayıtlı olanların başka illerde yaşayan payı (TÜİK). İl seçince en çok hemşehrinin yaşadığı iller oklarla gösterilir."},
+    {"id": "birthplace", "group": "people", "name": "Göç (doğum yeri)", "emoji": "🧭", "scope": "province",
+     "field": "born_away_share", "kind": "sequential", "scale": "linear", "unit": "%", "format": "share", "ramp": "people",
+     "source": "tuik_sdmx", "overlay": "birthplace",
+     "description": "İlde doğanların bugün başka illerde yaşayan payı (TÜİK, doğum ili × ikamet ili): ömür boyu iller arası göç. "
+                    "Bir il seçince orada doğanların en çok yaşadığı illere oklar çizilir."},
     {"id": "native", "group": "people", "name": "Yerlilik", "emoji": "🏡", "scope": "province", "field": "native_share",
      "kind": "sequential", "scale": "linear", "unit": "%", "format": "share", "ramp": "forest", "source": "tuik_sdmx",
      "description": "İlde yaşayanların o ilin nüfusuna kayıtlı olan payı (TÜİK). Düşük değer çok göç almış ili gösterir."},

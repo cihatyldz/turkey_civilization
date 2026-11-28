@@ -6,7 +6,7 @@ import { $, esc } from "./dom.js";
 import { climograph, sparkline } from "./spark.js";
 
 export function openProvincePanel(p, ctx) {
-  const { nation, world, onClose, onGuide, onCompare, onCard, onLink, series, year, money, badges = [], symbols = [], registry, provinces: all } = ctx;
+  const { nation, world, onClose, onGuide, onCompare, onCard, onLink, series, year, money, badges = [], symbols = [], registry, birthplace, provinces: all } = ctx;
   const gdpMain = money ? money.total(money.convert(p.gdp_try_mn, p.gdp_year)) : fmt.tryMn(p.gdp_try_mn);
   const pcMain = money ? money.perCapita(money.convert(p.gdp_pc_try, p.gdp_pc_year)) : `${fmt.int(p.gdp_pc_try)} ₺`;
   const gdpOther = money ? money.others(p.gdp_try_mn, p.gdp_year, "total") : [];
@@ -118,7 +118,8 @@ export function openProvincePanel(p, ctx) {
         ${pcSeries ? sparkline(pcSeries, { label: `💵 Kişi başı GSYH (${curName})`, fmt: (v) => money.perCapita(v), mark: year, color: "#7fc4b4" }) : ""}` : ""}
       ${p.top_districts ? `<h3>İlçeler <small class="muted">${fmt.int(p.districts)} ilçe</small></h3>
         <ul class="sym-list">${p.top_districts.map((d) => `<li>🏘️ <b>${esc(d.name)}</b> · ${fmt.int(d.population)} kişi</li>`).join("")}</ul>` : ""}
-      ${registry && all ? registryHtml(p, registry, all) : ""}
+      ${registry && all ? originHtml(p, registry, all, ORIGIN.registry) : ""}
+      ${birthplace && all ? originHtml(p, birthplace, all, ORIGIN.birthplace) : ""}
       ${symbols.length ? `<h3>Simgeler</h3><ul class="sym-list">${symbols.map((s) => `<li>${s.layer.emoji} <b>${fmt.int(s.count)}</b> ${esc(s.layer.name)}${
         s.sum != null ? ` · ${fmt.int(s.sum)} ${esc(s.layer.sum_label)}` : ""}
         <span class="muted">${s.top.map((t) => esc(t.n)).join(" · ")}${s.count > 3 ? " …" : ""}</span></li>`).join("")}</ul>` : ""}
@@ -156,17 +157,24 @@ export function closeProvincePanel() {
   $("#panel").hidden = true;
 }
 
-// Memleket bağları: hemşehrilerin yaşadığı iller ve ilde yaşayanların memleketleri (TÜİK nüfusa kayıtlı il × ikamet ili).
-function registryHtml(p, reg, provinces) {
+// İl × il matrisleri (TÜİK): memleket (nüfusa kayıtlı il × ikamet ili) ve doğum yeri (doğum ili × ikamet ili).
+const ORIGIN = {
+  registry: { title: "Memleket bağları", what: "nüfusuna kayıtlı", away: "diaspora_share", local: "native_share",
+              out: "🧳 Hemşehriler nerede?", inn: "🏡 Burada yaşayanlar nereli?" },
+  birthplace: { title: "Göç (doğum yeri)", what: "doğumlu", away: "born_away_share", local: "born_here_share",
+                out: "🧭 Burada doğanlar nerede?", inn: "🚚 Buraya kimler göçtü?" },
+};
+
+function originHtml(p, reg, provinces, o) {
   const self = provinces.indexOf(p);
   const top = (arr) => arr.map((v, j) => ({ j, v })).filter((x) => x.j !== self && x.v > 0).sort((a, b) => b.v - a.v).slice(0, 5);
   const out = top(reg.row), inn = top(reg.col);
   const regTotal = reg.row.reduce((a, b) => a + b, 0);
   const resTotal = reg.col.reduce((a, b) => a + b, 0);
   const li = (x, total) => `<li>${esc(provinces[x.j].name)} <b>${fmt.compact(x.v)}</b> <span class="muted">${fmt.pct(x.v / total)}</span></li>`;
-  return `<h3>Memleket bağları <small class="muted">${reg.year}</small></h3>
-    <p class="muted small">${esc(p.name)} nüfusuna kayıtlı ${fmt.compact(regTotal)} kişi: başka illerde yaşayanların payı ${fmt.pct(p.diaspora_share)}.
-      İlde yaşayanlar içinde ${esc(p.name)} nüfusuna kayıtlı olanların payı ${fmt.pct(p.native_share)}.</p>
-    <div class="reg-cols"><div><b class="reg-h">🧳 Hemşehriler nerede?</b><ol class="reg-list">${out.map((x) => li(x, regTotal)).join("")}</ol></div>
-      <div><b class="reg-h">🏡 Burada yaşayanlar nereli?</b><ol class="reg-list">${inn.map((x) => li(x, resTotal)).join("")}</ol></div></div>`;
+  return `<h3>${o.title} <small class="muted">${reg.year}</small></h3>
+    <p class="muted small">${esc(p.name)} ${o.what} ${fmt.compact(regTotal)} kişi: başka illerde yaşayanların payı ${fmt.pct(p[o.away])}.
+      İlde yaşayanlar içinde ${esc(p.name)} ${o.what} olanların payı ${fmt.pct(p[o.local])}.</p>
+    <div class="reg-cols"><div><b class="reg-h">${o.out}</b><ol class="reg-list">${out.map((x) => li(x, regTotal)).join("")}</ol></div>
+      <div><b class="reg-h">${o.inn}</b><ol class="reg-list">${inn.map((x) => li(x, resTotal)).join("")}</ol></div></div>`;
 }
