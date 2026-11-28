@@ -24,7 +24,7 @@
 - [x] **İklim** (NASA POWER 1991–2020) ve iklim grafiği; il rozetleri; karşılaştırmada radar
 - [x] Katman grupları, Türkçe terimler (Rehber, Katmanlar), il adları her zaman görünür
 
-## v0.4: bu sürüm
+## v0.4
 
 - [x] **973 ilçe:** sınırlar, ad ve nüfus yakın görünümde, ilçe yoğunluğu katmanı, il panelinde en kalabalık ilçeler
 - [x] **Memleket bağları** (TÜİK nüfusa kayıtlı il × ikamet ili): oklar, yerlilik katmanı, il panelinde iki yönlü liste
@@ -32,7 +32,7 @@
 - [x] **Üst çubuk usaciv gibi:** göstergeler tıklanınca altlarında ulusal rapor; üzerine gelince ipucu kutusu yok
 - [x] Tarayıcı senaryoları depoda (`tests/browser/`), Claude Code yapılandırması (`CLAUDE.md`, ajanlar, skill'ler)
 
-## Sonraki sürüm (develop)
+## v0.5: bu sürüm
 
 - [x] **Toplum katmanları** (TÜİK): doğurganlık, medyan yaş, beklenen okullaşma süresi, beyin göçü; rozetler
 - [x] **Coğrafi işaretler** (TÜRKPATENT, 1.915 tescil): katman, il panelinde öne çıkan ürünler, rozet
