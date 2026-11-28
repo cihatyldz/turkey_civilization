@@ -63,7 +63,7 @@ Plaka koduna göre sıralı 81 il. Dizideki indeks `world.owner` değeridir.
 | `unesco`, `heritage_sites`, `ancient_cities`, `historic_worship`, `universities` | Kültür simgelerinin il içindeki sayıları (UNESCO alanı, tarihî miras toplamı, antik kent, tarihî ibadet yeri, üniversite). |
 | `airports`, `airport_passengers`, `airport_period` | Havalimanı sayısı ve DHMİ yolcu sayısı (dönem etiketiyle). |
 | `drive_ankara_min`, `drive_mean_min` | OSRM: il merkezinden Ankara'ya ve diğer il merkezlerine ortalama sürüş süresi (dk). |
-| `power_plants`, `power_mw`, `renewable_share`, `mine_sites`, `mine_commodities`, `tech_parks` | Santral sayısı, kurulu güç (MW), yenilenebilir payı (0-1), maden yatakları ve başlıca madenler, teknoparklar. |
+| `power_plants`, `power_mw`, `renewable_share`, `mine_sites`, `mine_commodities`, `tech_parks`, `dams` | Santral sayısı, kurulu güç (MW), yenilenebilir payı (0-1), maden yatakları ve başlıca madenler, teknoparklar, Wikidata'daki baraj sayısı. |
 | `districts`, `top_districts` | İlçe sayısı; en kalabalık ilçeler `[{name, population}]`. |
 | `registered_pop`, `diaspora_share`, `native_share` | İl nüfusuna kayıtlı kişi sayısı; bunların başka ilde yaşayan payı; ilde yaşayanlar içinde il nüfusuna kayıtlı olanların payı (0-1). |
 | `burned_ha`, `burned_years`, `burned_worst_year`, `largest_fire` | EFFIS: tamamlanmış yıllarda toplam yanan alan (ha), yıl aralığı, en kötü yıl, en büyük yangın `{date, ha}`. |

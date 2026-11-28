@@ -35,6 +35,7 @@
 ## Sonraki sürüm (develop)
 
 - [x] **Toplum katmanları** (TÜİK): doğurganlık, medyan yaş, beklenen okullaşma süresi, beyin göçü; rozetler
+- [x] **Barajlar** (Wikidata, 648): simgeler, kurulu güç, akarsu; il panelinde baraj sayısı
 - [x] Katman satırı sığmadığında kenar solması ve tekerlekle kaydırma; Kültür grubu "Kültür ve eğitim"
 
 ## Sıradaki adaylar
@@ -47,7 +48,7 @@
 | İl dış ticareti | TÜİK SDMX'te yok; TİM yıllık il ihracatı Excel dosyaları var |
 | Tarım ürün çeşitliliği | TÜİK bitkisel üretim SDMX'te yok |
 | Coğrafi işaretli ürünler = lüks kaynaklar | TÜRKPATENT CI portalı (ci.turkpatent.gov.tr) |
-| Barajlar | Wikidata'da ~650 baraj (konumlu, hacim bilgisi yok); doluluk yalnız bazı şehirlerde (İSKİ, İZSU) |
+| Baraj doluluğu | Yalnız bazı şehirlerde (İSKİ, İZSU), sürekli güncelleme ister |
 | Sulama (DSİ), taşkın riski (JRC) | Açık il verisi sınırlı |
 
 ### Diğer

@@ -18,6 +18,7 @@ def industry_layers(frame, settings, fetcher, layers: dict, provinces: list[dict
     plants = industry.load_plants(fetcher, catalog)
     mines = industry.load_mines(fetcher, catalog)
     parks = industry.load_tech_parks(fetcher, catalog)
+    dams = industry.load_dams(fetcher, catalog, settings.root)
 
     fmt_mw = lambda v: f"{v:,.0f} MW".replace(",", ".") if v and v >= 1 else (f"{v * 1000:.0f} kW" if v else "kapasite bilinmiyor")  # noqa: E731
     plant_layer = point_layer(
@@ -37,7 +38,17 @@ def industry_layers(frame, settings, fetcher, layers: dict, provinces: list[dict
         source=industry.OSM_ID, records=parks, value=lambda r: r["parts"],
         detail=lambda r: "Teknoloji geliştirme bölgesi" + (f" · {r['parts']} kayıt" if r["parts"] > 1 else ""))
 
+    dam_layer = point_layer(
+        placer, id="dams", name="Barajlar", emoji="💧", color="#5aa7c9", group_name="Enerji ve sanayi",
+        description="Wikidata'daki barajlar (koordinatı ve Türkçe adı olanlar); değer kurulu güç (biliniyorsa). "
+                    "Yıl, Wikidata'daki başlangıç tarihidir (çoğu zaman yapımın başladığı yıl). Doluluk bilgisi yoktur.",
+        source=industry.DAMS_ID, records=dams, value=lambda r: round(r["mw"]) if r["mw"] else 0,
+        url=lambda r: r["url"],
+        detail=lambda r: " · ".join(x for x in (r["river"], fmt_mw(r["mw"]) if r["mw"] else None,
+                                                 f"başlangıç {r['year']}" if r["year"] else None) if x) or "Baraj")
+
     add_counts(provinces, plant_layer, "power_plants", "power_mw")
+    add_counts(provinces, dam_layer, "dams")
     add_counts(provinces, mine_layer, "mine_sites")
     add_counts(provinces, park_layer, "tech_parks")
     renew = defaultdict(float)
@@ -56,4 +67,4 @@ def industry_layers(frame, settings, fetcher, layers: dict, provinces: list[dict
     for i, p in enumerate(provinces):
         top = sorted(commods[i].items(), key=lambda kv: -kv[1])[:3]
         p["mine_commodities"] = [c for c, _ in top]
-    return [plant_layer, mine_layer, park_layer]
+    return [plant_layer, mine_layer, park_layer, dam_layer]
