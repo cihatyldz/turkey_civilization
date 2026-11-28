@@ -17,7 +17,7 @@ Uzun vadeli yol haritası: `docs/ROADMAP.md`.
   - [ ] Sulama (DSİ), taşkın riski (JRC)
 - [x] ROADMAP, README, DATA_CONTRACTS güncelle (v0.3 ve v0.4 dahil)
 - [x] Üst çubuk: üzerine gelince ipucu yok, rapor tıklanan göstergenin altında
-- [ ] Sürüm v0.4.0: `develop` → `main`, etiket, push; Pages yayınını kontrol et
+- [x] Sürüm v0.4.0 yayında (Pages ve CI başarılı, canlı sitede 4 senaryo geçti)
 
 ## Sonuçlar
 
