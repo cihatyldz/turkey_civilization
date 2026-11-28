@@ -40,6 +40,10 @@
 - [x] **Barajlar** (Wikidata, 648): simgeler, kurulu güç, akarsu; il panelinde baraj sayısı
 - [x] Katman satırı sığmadığında kenar solması ve tekerlekle kaydırma; Kültür grubu "Kültür ve eğitim"
 
+## Sonraki sürüm (develop)
+
+- [x] **Turizm** (Kültür ve Turizm Bakanlığı 2025): geceleme katmanı, il panelinde yabancı payı ve doluluk
+
 ## Sıradaki adaylar
 
 ### Yapılabilirliği araştırılıyor
@@ -54,7 +58,7 @@
 ### Diğer
 
 - **Resmî deprem tehlikesi:** AFAD TDTH (PGA), verisi erişilebilir olursa
-- **Hava kalitesi** (Bakanlık izleme ağı) · **Sağlık altyapısı** (yatak, hekim başına nüfus) · **Turizm** (konaklama)
+- **Hava kalitesi** (Bakanlık izleme ağı) · **Sağlık altyapısı** (yatak, hekim başına nüfus)
 - **İç göç akışları** (TÜİK il-il göç matrisi), memleket bağları gibi oklarla
 
 ### Hassas, önerilmiyor

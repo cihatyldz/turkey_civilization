@@ -18,10 +18,10 @@ aynı fikri Türkiye verisiyle, kendi kodumuzla ve usaciv'de olmayan katmanlarla
 - 81 il plakalı sancaklarla (adlar her zaman görünür), **973 ilçe** sınırı ve nüfusu yakın görünümde
 - **Üst çubukta yedi gösterge** (Nüfus, GSYH, Yiyecek, Üretim, Kültür, Bilim, İnanç): her birine tıklayınca ulusal
   rapor (bölgelere ve illere göre sıralama, zaman grafiği); "Türkiye"ye tıklayınca ülke özeti
-- **44 katman, yedi grupta:**
+- **45 katman, yedi grupta:**
   - Halk: bölgeler, nüfus, yoğunluk, nüfus değişimi, ilçe yoğunluğu, **memleket bağları**, yerlilik, insani gelişme, bebek ölümü,
     doğurganlık, medyan yaş
-  - Ekonomi: GSYH, kişi başı GSYH, tarım ve sanayi katma değeri ve payları, **il ihracatı**, kurulu elektrik gücü
+  - Ekonomi: GSYH, kişi başı GSYH, tarım ve sanayi katma değeri ve payları, **il ihracatı**, **turizm**, kurulu elektrik gücü
   - Kültür ve eğitim: müze ziyaretçisi ve sayısı, üniversiteler, tarihî miras, teknoparklar, **coğrafi işaretli ürünler**, okullaşma süresi, **beyin göçü**
   - Doğa: orman, tarım, yapılaşma, rakım, engebe
   - İklim (1991–2020): sıcaklık, yağış, ocak, temmuz, don günü
@@ -104,6 +104,7 @@ Branch düzeni ve katkı kuralları: [docs/BRANCHING.md](docs/BRANCHING.md).
 | Sürüş süreleri | [OSRM](https://project-osrm.org/) (OpenStreetMap yol ağı) | ODbL |
 | Maden yatakları | [USGS MRDS](https://mrdata.usgs.gov/mrds/) | Kamu malı |
 | Coğrafi işaretli ürünler | [TÜRKPATENT Coğrafi İşaret Portalı](https://ci.turkpatent.gov.tr/cografi-isaretler) (tescil listesi) | Resmî sicil, kaynak gösterilerek |
+| Turizm (geceleme, doluluk) | [Kültür ve Turizm Bakanlığı konaklama istatistikleri](https://yigm.ktb.gov.tr/TR-201120/konaklama-istatistikleri.html) | Kaynak gösterilerek |
 | İl ihracatı | [TİM iller bazında ihracat](https://tim.org.tr/tr/ihracat-rakamlari) (firmanın kanuni merkezine göre) | Kaynak gösterilerek |
 
 Tüm kaynakların ayrıntısı (URL, indirme tarihi, SHA-256) derleme sırasında `app/data/sources.json`'a yazılır ve sitedeki

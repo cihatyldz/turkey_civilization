@@ -219,6 +219,16 @@ turkpatent_ci:
   used_for: [Coğrafi işaret katmanı, il paneli]
   url: https://ci.turkpatent.gov.tr/cografi-isaretler
 
+ktb_konaklama:
+  title: Kültür ve Turizm Bakanlığı, konaklama istatistikleri yıllık bülteni
+  publisher: T.C. Kültür ve Turizm Bakanlığı, Yatırım ve İşletmeler Genel Müdürlüğü
+  homepage: https://yigm.ktb.gov.tr/TR-201120/konaklama-istatistikleri.html
+  license: Kamuya açık yayın · kaynak gösterilerek
+  vintage: 2025 (Bakanlık işletme ve basit belgeli tesisler; belediye belgeli tesisler dahil değil)
+  used_for: [Turizm katmanı, il paneli]
+  url: https://yigm.ktb.gov.tr/Eklenti/145670,konaklama-yillik-b-lten-2025-ver2xlsx.xlsx?0
+  year: 2025
+
 effis:
   title: Copernicus EFFIS yanan alan haritalaması
   publisher: Avrupa Orman Yangını Bilgi Sistemi (EFFIS) · Copernicus Acil Durum Yönetimi
