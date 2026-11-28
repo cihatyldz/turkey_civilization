@@ -239,6 +239,15 @@ saglik_yilligi:
   url: https://dosyamerkez.saglik.gov.tr/Eklenti/52859/0/siy2024tr31122025pdf.pdf
   year: 2024
 
+eea_airquality:
+  title: Avrupa Çevre Ajansı (EEA), hava kalitesi istasyon yıllık istatistikleri
+  publisher: European Environment Agency (Zenodo kaydı 17085064); Türkiye verisi Çevre, Şehircilik ve İklim Değişikliği Bakanlığı
+  homepage: https://zenodo.org/records/17085064
+  license: CC BY 4.0
+  vintage: 2015–2023 dosyası; Türkiye için en son yıl 2022 (yıllık kapsamı %75 üstü istasyonlar)
+  used_for: [Hava kalitesi istasyonları, il paneli]
+  url: https://zenodo.org/api/records/17085064/files/airquality.no2.o3.so2.pm10.pm2p5_4.annual_pnt_20150101_20231231_eu_epsg.3035_v20240718.parquet/content
+
 effis:
   title: Copernicus EFFIS yanan alan haritalaması
   publisher: Avrupa Orman Yangını Bilgi Sistemi (EFFIS) · Copernicus Acil Durum Yönetimi

@@ -23,6 +23,7 @@ from turkciv.pipeline.trade import add_exports
 from turkciv.pipeline.geo_indications import add_geo_indications
 from turkciv.pipeline.tourism import add_tourism
 from turkciv.pipeline.health import add_health
+from turkciv.pipeline.air_quality import air_layer
 from turkciv.pipeline.transport import transport_layers
 from turkciv.pipeline.provinces import add_climate
 from turkciv.pipeline.stats import enrich_tuik
@@ -121,6 +122,10 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
     step("Sağlık altyapısı (Sağlık Bakanlığı yıllığı)")
     hl = add_health(settings, fetcher, provinces, index, stats)
     step(f"  {hl['year']}: 10.000 kişiye {hl['beds_per_10k']} yatak, 100.000 kişiye {hl['physicians_per_100k']} hekim")
+    step("Hava kalitesi (EEA istasyon yıllık ortalamaları)")
+    air, aq = air_layer(frame, settings, fetcher, layers, provinces, districts)
+    marker_layers.append(air)
+    step(f"  {aq['year']}: {aq['stations']} istasyon, {aq['provinces']} il; PM10 yıllık sınırı (40) aşan {aq['over_limit']}")
     step("Orman yangınları (Copernicus EFFIS)")
     fire_markers, fire_ts = fire_layers(frame, settings, fetcher, layers, provinces, index)
     marker_layers += fire_markers
