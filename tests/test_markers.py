@@ -61,3 +61,12 @@ def test_dhmi_period_label():
     assert period_label("2026 YILI EKİM SONU") == "2026 Ocak–Ekim"
     assert period_label("2025 ARALIK SONU") == "2025 Ocak–Aralık"
     assert period_label("2026 YILI OCAK SONU") == "2026 Ocak"
+
+
+def test_parse_mw_formats():
+    from turkciv.sources.industry import parse_mw
+    assert parse_mw("4800 MW") == 4800
+    assert parse_mw("2.4 GW") == 2400
+    assert parse_mw("1.440,5 MW") == 1440.5
+    assert parse_mw("500 kW") == 0.5
+    assert parse_mw("yes") is None and parse_mw(None) is None
