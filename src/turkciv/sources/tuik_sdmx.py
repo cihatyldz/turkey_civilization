@@ -53,6 +53,8 @@ class Tuik:
                     r = requests.get(url, headers={"Authorization": f"Bearer {self.token()}", "Accept": CSV_ACCEPT,
                                                    "User-Agent": self.fetcher.session.headers["User-Agent"]}, timeout=300)
                     r.raise_for_status()
+                    if "csv" not in r.headers.get("content-type", ""):  # sunucu hata sayfasını 200 ile döndürebiliyor
+                        raise requests.HTTPError(f"CSV yerine {r.headers.get('content-type')} geldi")
                     path.write_bytes(r.content)
                     break
                 except requests.RequestException as err:
@@ -69,6 +71,8 @@ def parse_csv(text: str) -> list[dict]:
     for raw in csv.DictReader(io.StringIO(text)):
         row = {}
         for col, val in raw.items():
+            if col is None or isinstance(val, list):
+                continue  # başlıktan fazla alan (etiket içi virgül vb.)
             key = col.split(":", 1)[0].strip()
             code, _, label = (val or "").partition(":")
             row[key] = code.strip()

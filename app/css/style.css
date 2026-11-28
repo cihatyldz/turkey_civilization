@@ -357,3 +357,8 @@ button.yield.open .caret { transform: rotate(180deg); }
   .yield-report { top: 92px; left: 8px; right: 8px; width: auto; max-height: calc(100vh - 220px); }
   .yield-grid { grid-template-columns: repeat(3, 1fr); }
 }
+
+.reg-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; }
+.reg-h { display: block; font-size: 11.5px; color: var(--gold-hi); margin-bottom: 3px; }
+.reg-list { margin: 0; padding-left: 18px; }
+.reg-list li { padding: 1px 0; }

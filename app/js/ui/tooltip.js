@@ -16,6 +16,8 @@ export function showCellTooltip(sx, sy, i, ctx) {
   } else {
     const p = o >= 0 ? provinces[o] : null;
     title = p ? `${p.name} <span class="muted">${p.plate}</span>` : "Yurt dışı";
+    const d = ctx.districts && world.district ? ctx.districts[world.district[i]] : null;
+    if (d && p) lines.push(`🏘️ ${esc(d.name)} ilçesi · ${fmt.compact(d.population || 0)} kişi${d.density ? ` · ${fmt.int(d.density)}/km²` : ""}`);
     if (w === 2) lines.push(esc(world.lake_names[world.lake[i]] || "Göl"));
     else {
       const t = world.tables.terrain[world.terrain[i]];
