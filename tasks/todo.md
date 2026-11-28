@@ -1,0 +1,24 @@
+# Yapılacaklar
+
+Plan burada işaretlenebilir maddelerle yazılır, ilerledikçe işaretlenir; iş bitince altına kısa bir "Sonuç" eklenir.
+Uzun vadeli yol haritası: `docs/ROADMAP.md`.
+
+## Şu an
+
+- [x] İlçeler (973) ve memleket bağları (TÜİK ADNKS) → `develop`
+- [x] Yangınlar ve yanan alan (Copernicus EFFIS 2016–2026) → `develop`
+- [x] Claude Code yapılandırması: CLAUDE.md'ler, agent'lar, skill'ler, `tests/browser/` depoya
+- [ ] Bilgi yarışması modu ("Bu ilin nüfusu kaç?")
+- [ ] Kalan fikirlerin fizibilitesi: coğrafi işaretli ürünler (TÜRKPATENT), dış ticaret (TİM), kütüphaneler,
+      tarım ürün çeşitliliği, baraj doluluk (İSKİ/İZSU), sulama (DSİ), taşkın riski. Engelliyse nedenini raporla.
+- [ ] ROADMAP, README, DATA_CONTRACTS güncelle (ilçe, memleket, yangın alanları)
+- [ ] Sürüm v0.4.0: `develop` → `main`, etiket, push; arka plan sunucusunu kapat
+
+## Sonuçlar
+
+### İlçeler ve memleket bağları
+- 973 ilçe; ilçe toplamları il nüfuslarıyla birebir. En kalabalık Esenyurt (1.003.905), en yoğun Gaziosmanpaşa.
+- Diaspora payı en yüksek Ardahan (%86,3), yerlilik en düşük İstanbul (%14).
+
+### Yangınlar
+- 2016–2025 toplam ≈ 955 bin ha; en kötü yıl 2021 (206 bin ha), en büyük tek yangın Manavgat 28.07.2021 (54.769 ha).
