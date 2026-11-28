@@ -1,5 +1,5 @@
 # Veri kaynakları kataloğu. Her kaynağın indirilen dosyaları, derleme sırasında URL, tarih ve SHA-256 ile
-# app/data/sources.json'a yazılır (sitedeki Almanak bu dosyayı gösterir).
+# app/data/sources.json'a yazılır (sitedeki Rehber bu dosyayı gösterir).
 
 geoboundaries_adm1:
   title: geoBoundaries gbOpen, Türkiye ADM1 (iller)
@@ -124,6 +124,81 @@ nasa_power:
   vintage: 1991–2020 klimatolojisi, il merkezinin ~50 km'lik ızgara hücresi
   used_for: [Sıcaklık, Yağış, Ocak/Temmuz sıcaklığı, Don günü, İklim grafiği]
   endpoint: https://power.larc.nasa.gov/api/temporal/climatology/point
+
+natural_earth_transport:
+  title: Natural Earth 1:10m yollar, demiryolları, limanlar
+  publisher: Natural Earth
+  homepage: https://www.naturalearthdata.com/
+  license: Kamu malı
+  vintage: Natural Earth v5 (yeni açılan otoyol ve YHT hatları eksik olabilir)
+  used_for: [Otoyollar, Ana yollar, Demiryolları, Feribot hatları, Limanlar]
+  roads: https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_roads.geojson
+  rail: https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_railroads.geojson
+  ports: https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_ports.geojson
+
+ourairports:
+  title: OurAirports havalimanı veritabanı
+  publisher: OurAirports (topluluk)
+  homepage: https://ourairports.com/data/
+  license: Kamu malı
+  vintage: güncel CSV
+  used_for: [Havalimanı konumları]
+  url: https://davidmegginson.github.io/ourairports-data/airports.csv
+
+dhmi:
+  title: DHMİ havalimanı istatistikleri
+  publisher: Devlet Hava Meydanları İşletmesi
+  homepage: https://www.dhmi.gov.tr/Sayfalar/Istatistikler.aspx
+  license: Kamu kurumu yayını · kaynak gösterilerek
+  vintage: Sayfadaki en güncel kümülatif dönem (kesin olmayan)
+  used_for: [Havalimanı yolcu sayıları]
+  page: https://www.dhmi.gov.tr/Sayfalar/Istatistikler.aspx
+  attachment: https://www.dhmi.gov.tr/Lists/Istatislikler/Attachments/{id}/T%C3%9CM%C3%9C.xlsx
+
+osrm:
+  title: OSRM rota motoru (OpenStreetMap)
+  publisher: Project OSRM · © OpenStreetMap katkıcıları
+  homepage: https://project-osrm.org/
+  license: Yol verisi ODbL (© OpenStreetMap katkıcıları)
+  vintage: derleme tarihindeki OSM; il merkezleri arası tek tablo isteği
+  used_for: [İller arası sürüş süresi ve mesafesi]
+  endpoint: https://router.project-osrm.org/table/v1/driving/
+
+osm_overpass:
+  title: OpenStreetMap (Overpass API)
+  publisher: © OpenStreetMap katkıcıları
+  homepage: https://www.openstreetmap.org/copyright
+  license: ODbL 1.0
+  vintage: derleme tarihindeki OSM (santral kapasitesi her kayıtta girilmemiş olabilir)
+  used_for: [Enerji santralleri ve kurulu güç, Teknoparklar]
+  endpoint: https://maps.mail.ru/osm/tools/overpass/api/interpreter
+
+usgs_mrds:
+  title: USGS Mineral Resources Data System (MRDS)
+  publisher: ABD Jeoloji Araştırmaları Kurumu
+  homepage: https://mrdata.usgs.gov/mrds/
+  license: Kamu malı
+  vintage: Arşiv veri seti (güncellenmiyor; ruhsat ya da güncel üretim bilgisi değildir)
+  used_for: [Maden yatakları]
+  url: https://mrdata.usgs.gov/mrds/mrds-csv.zip
+
+geoboundaries_adm2:
+  title: geoBoundaries gbOpen, Türkiye ADM2 (ilçeler)
+  publisher: William & Mary geoLab · kaynak OpenStreetMap
+  homepage: https://www.geoboundaries.org/
+  license: CC BY-SA 2.0 · © OpenStreetMap katkıcıları
+  vintage: geoBoundaries gbOpen (973 ilçe)
+  used_for: [İlçe sınırları ve alanları]
+  url: https://github.com/wmgeolab/geoBoundaries/raw/main/releaseData/gbOpen/TUR/ADM2/geoBoundaries-TUR-ADM2_simplified.geojson
+
+effis:
+  title: Copernicus EFFIS yanan alan haritalaması
+  publisher: Avrupa Orman Yangını Bilgi Sistemi (EFFIS) · Copernicus Acil Durum Yönetimi
+  homepage: https://forest-fire.emergency.copernicus.eu/
+  license: Copernicus veri politikası · kaynak gösterilerek serbest
+  vintage: 2016–2025 yıllık katmanlar + 2026 sezonu (yaklaşık 30 ha üstü yangınlar)
+  used_for: [Orman yangınları, Yanan alan katmanları]
+  endpoint: https://maps.effis.emergency.copernicus.eu/effis
 
 wikidata_provinces:
   title: Wikidata, Türkiye illeri ve il merkezleri

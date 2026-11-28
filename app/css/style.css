@@ -55,7 +55,7 @@ kbd { font: 600 11px var(--font); padding: 1px 6px; border: 1px solid var(--line
   background: var(--accent); color: #fff3e0; font-size: 15px; box-shadow: 0 0 0 2px var(--gold);
 }
 .yields { display: flex; align-items: center; gap: 10px; white-space: nowrap; overflow: hidden; min-width: 0; }
-.yield { display: inline-flex; align-items: center; gap: 5px; color: var(--c, var(--text)); font-variant-numeric: tabular-nums; }
+.yield { position: relative; display: inline-flex; align-items: center; gap: 5px; color: var(--c, var(--text)); font-variant-numeric: tabular-nums; }
 .yield b { font-weight: 600; }
 .yield.planned { color: var(--muted); opacity: 0.55; filter: grayscale(0.8); }
 .yield-ic { font-size: 15px; }
@@ -299,4 +299,71 @@ body.has-sub .legend { bottom: 124px; }
 @media (max-width: 720px) {
   body.has-sub .legend { bottom: 112px; }
   body.has-sub.has-timebar .legend { bottom: 186px; }
+}
+
+/* --- üst bar göstergeleri düğme + ulusal rapor (usaciv'deki gibi) --- */
+#topbar .yields { overflow-x: auto; scrollbar-width: none; }
+#topbar .yields::-webkit-scrollbar { display: none; }
+.yields.clipped { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); }
+button.yield { background: none; border: 1px solid transparent; border-radius: 7px; padding: 2px 7px 4px; cursor: pointer; flex: none; }
+button.yield:hover { background: rgba(201, 164, 92, 0.12); border-color: rgba(201, 164, 92, 0.35); }
+button.yield.open { background: linear-gradient(180deg, rgba(90, 74, 36, 0.85), rgba(58, 47, 21, 0.85)); border-color: var(--gold-hi); }
+.yield-txt { display: flex; flex-direction: column; line-height: 1.05; text-align: left; }
+.yield-txt b { font-size: 13.5px; }
+.yield-txt small { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-top: 1px; }
+.yield .caret { position: absolute; left: 50%; bottom: 0; margin-left: -3.5px; border-left: 3.5px solid transparent; border-right: 3.5px solid transparent;
+  border-top: 3px solid var(--gold); opacity: 0.45; transition: transform 0.15s, opacity 0.15s; }
+button.yield:hover .caret, button.yield.open .caret { opacity: 1; }
+button.yield.open .caret { transform: rotate(180deg); }
+.brand.open { background: rgba(201, 164, 92, 0.16); }
+.yield-report { position: fixed; top: 54px; left: 12px; z-index: 30; width: min(440px, calc(100vw - 24px)); max-height: calc(100vh - 140px);
+  overflow-y: auto; padding: 12px 16px 14px; }
+.yr-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.yr-ic { font-size: 26px; }
+.yr-ic.brand-emblem { width: 32px; height: 32px; font-size: 17px; }
+.yr-titles { flex: 1; }
+.yr-kind { font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.yr-titles h2 { margin: 0; font: 700 21px var(--display); color: var(--gold-hi); letter-spacing: 0.04em; }
+.yr-total b { font-size: 26px; font-variant-numeric: tabular-nums; }
+.yr-ctx { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
+.yr-def { margin: 8px 0; font-size: 12.5px; color: var(--muted); }
+.yr-sec h3 { margin: 14px 0 6px; font: 600 12px var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.yr-bar { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; padding: 4px 0; font-size: 12.5px; }
+.yr-bl .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.yr-bv { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.yr-track { grid-column: 1 / -1; height: 4px; background: rgba(255, 255, 255, 0.06); border-radius: 2px; overflow: hidden; }
+.yr-track i { display: block; height: 100%; background: var(--gold); border-radius: 2px; max-width: 100%; }
+.yr-list { list-style: none; margin: 0; padding: 0; }
+.yr-row { width: 100%; display: grid; grid-template-columns: 26px 1fr auto; gap: 2px 8px; align-items: center; background: none; border: 0;
+  padding: 5px 4px; border-radius: 6px; cursor: pointer; text-align: left; font-size: 12.5px; }
+.yr-row:hover { background: rgba(201, 164, 92, 0.12); }
+.yr-row .yr-track { grid-column: 2 / -1; }
+.yr-rk { color: var(--gold-hi); font-weight: 700; text-align: right; }
+.yr-v { font-weight: 600; font-variant-numeric: tabular-nums; }
+.yr-modes { display: inline-flex; gap: 2px; margin-bottom: 6px; padding: 2px; border: 1px solid var(--line); border-radius: 7px; }
+.yr-modes button { background: none; border: 0; padding: 3px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; color: var(--muted); }
+.yr-modes button[aria-pressed="true"] { background: rgba(201, 164, 92, 0.2); color: var(--gold-hi); }
+.yr-more { margin-top: 6px; background: none; border: 1px dashed var(--line); color: var(--gold-hi); border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 12px; }
+.yr-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; font-size: 11.5px; }
+.yr-note { font-size: 11.5px; color: var(--muted); }
+.yield-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0 4px; }
+.yield-tile { display: flex; flex-direction: column; align-items: center; gap: 1px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(201, 164, 92, 0.25);
+  border-radius: 6px; padding: 6px 2px; cursor: pointer; }
+.yield-tile:hover { border-color: var(--gold); }
+.yield-tile .ico { font-size: 17px; }
+.yield-tile .val { font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; }
+.yield-tile .lbl { font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+@media (max-width: 720px) {
+  .yield-report { top: 92px; left: 8px; right: 8px; width: auto; max-height: calc(100vh - 220px); }
+  .yield-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+.reg-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; }
+.reg-h { display: block; font-size: 11.5px; color: var(--gold-hi); margin-bottom: 3px; }
+.reg-list { margin: 0; padding-left: 18px; }
+.reg-list li { padding: 1px 0; }
+
+/* Grup satırı ve zaman çubuğu birlikte açıkken gösterge ikisinin de üstüne çıkar (masaüstü) */
+@media (min-width: 721px) {
+  body.has-sub.has-timebar .legend { bottom: 196px; }
 }

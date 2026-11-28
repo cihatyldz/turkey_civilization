@@ -54,3 +54,31 @@ def test_placer_and_counts():
     add_counts(provinces, layer, "t_count", "t_sum")
     assert provinces[0]["t_count"] == 1 and provinces[1]["t_count"] == 0
     assert provinces[0]["t_sum"] == 5 and provinces[0]["ranks"]["t_count"] == 1
+
+
+def test_dhmi_period_label():
+    from turkciv.sources.transport import period_label
+    assert period_label("2026 YILI EKİM SONU") == "2026 Ocak–Ekim"
+    assert period_label("2025 ARALIK SONU") == "2025 Ocak–Aralık"
+    assert period_label("2026 YILI OCAK SONU") == "2026 Ocak"
+
+
+def test_parse_mw_formats():
+    from turkciv.sources.industry import parse_mw
+    assert parse_mw("4800 MW") == 4800
+    assert parse_mw("2.4 GW") == 2400
+    assert parse_mw("1.440,5 MW") == 1440.5
+    assert parse_mw("500 kW") == 0.5
+    assert parse_mw("yes") is None and parse_mw(None) is None
+
+
+def test_district_names_and_matching():
+    from turkciv.pipeline.districts import display_name, match_code, tr_title
+    assert tr_title("IĞDIR MERKEZ") == "Iğdır Merkez" and tr_title("İSKİLİP") == "İskilip"
+    assert display_name("DENİZLİ KALE", "Denizli") == "Kale"
+    assert display_name("ADIYAMAN MERKEZ", "Adıyaman") == "Adıyaman Merkez"
+    labels = {"denizli kale": "1", "malatya kale": "2", "adiyaman merkez": "3", "merkezefendi": "4", "abana": "5"}
+    assert match_code("Kale", "Denizli", labels, {}) == "1"
+    assert match_code("Adıyaman merkez", "Adıyaman", labels, {}) == "3"
+    assert match_code("Merkezefendi", "Denizli", labels, {}) == "4"   # 'merkez' sözcüğü ad içinde
+    assert match_code("Abana", "Kastamonu", labels, {}) == "5"

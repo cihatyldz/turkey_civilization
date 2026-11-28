@@ -16,6 +16,10 @@ from turkciv.pipeline.seismic import build_seismic
 from turkciv.pipeline.world import build_world, make_frame, world_json
 from turkciv.settings import Settings
 from turkciv.pipeline.culture import culture_layers
+from turkciv.pipeline.districts import build_districts, registry_json
+from turkciv.pipeline.fires import fire_layers
+from turkciv.pipeline.industry import industry_layers
+from turkciv.pipeline.transport import transport_layers
 from turkciv.pipeline.provinces import add_climate
 from turkciv.pipeline.stats import enrich_tuik
 from turkciv.sources import climate as climate_src
@@ -78,6 +82,14 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
     faults = seismic.load_faults(fetcher, catalog, cfg["map"]["bbox"])
     quake_data = build_seismic(frame, cfg, layers, provinces, quakes, faults)
     step(f"  {len(quakes)} deprem, {len(faults)} fay parçası, {len(quake_data['events'])} işaret")
+    districts, registry = [], None
+    if tuik:
+        step("İlçeler (geoBoundaries ADM2, TÜİK ADNKS) ve memleket matrisi (TÜİK)")
+        districts, dlayers = build_districts(frame, cfg, geoboundaries.load_districts(fetcher, catalog),
+                                             tuik_stats.load_districts(tuik), provinces, layers, geo)
+        layers.update(dlayers)
+        registry = registry_json(tuik_stats.load_registry(tuik, stats["nuts3"]), provinces)
+        step(f"  {len(districts)} ilçe, memleket matrisi {registry['year']}")
     step("İklim normalleri 1991–2020 (NASA POWER)")
     clim = climate_src.load(fetcher, catalog, [(p["plate"], p["capital"]["lat"], p["capital"]["lon"]) for p in provinces],
                             1991, 2020)
@@ -85,7 +97,20 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
     step("Kültür ve tarih (UNESCO, Wikidata)")
     marker_layers: list[dict] = culture_layers(frame, settings, fetcher, layers, provinces)
     step("  " + ", ".join(f"{m['name']} {len(m['items'])}" for m in marker_layers))
+    step("Ulaşım (Natural Earth, OurAirports, DHMİ, OSRM)")
+    tr_layers, drive = transport_layers(frame, settings, fetcher, layers, provinces)
+    marker_layers += tr_layers
+    step("  " + ", ".join(f"{m['name']} {len(m.get('items', m.get('lines', [])))}" for m in tr_layers))
+    step("Enerji, maden, teknopark (OpenStreetMap, USGS)")
+    ind_layers = industry_layers(frame, settings, fetcher, layers, provinces)
+    marker_layers += ind_layers
+    step("  " + ", ".join(f"{m['name']} {len(m['items'])}" for m in ind_layers))
+    step("Orman yangınları (Copernicus EFFIS)")
+    fire_markers, fire_ts = fire_layers(frame, settings, fetcher, layers, provinces, index)
+    marker_layers += fire_markers
+    step(f"  {len(fire_markers[0]['items'])} büyük yangın, toplam {sum(fire_ts['burned_ha']['national'][:-1]):,} ha")
     world = world_json(frame, cfg, layers)
+    extra_ts = fire_ts
 
     out = settings.output_dir
     sizes = {
@@ -94,7 +119,10 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
         "nation.json": write_json(out / "nation.json", nation_json(cfg, provinces, world, stats)),
         "quakes.json": write_json(out / "quakes.json", quake_data),
         "markers.json": write_json(out / "markers.json", {"version": 1, "layers": marker_layers}),
-        "timeseries.json": write_json(out / "timeseries.json", timeseries_json(provinces, stats, fx)),
+        "drive.json": write_json(out / "drive.json", drive),
+        **({"districts.json": write_json(out / "districts.json", {"version": 1, "year": provinces[0]["population_year"], "districts": districts}),
+            "registry.json": write_json(out / "registry.json", registry)} if registry else {}),
+        "timeseries.json": write_json(out / "timeseries.json", {**timeseries_json(provinces, stats, fx), **extra_ts}),
         "lenses.json": write_json(out / "lenses.json", lenses_json(provinces, world)),
         "sources.json": write_json(out / "sources.json", sources_json(catalog, fetcher.provenance)),
     }

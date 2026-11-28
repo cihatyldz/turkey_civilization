@@ -10,7 +10,9 @@ import { Banners } from "./render/banners.js";
 import { buildEdges } from "./render/edges.js";
 import { drawSeismic, MapRenderer } from "./render/map.js";
 import { Markers } from "./render/markers.js";
+import { buildDistrictEdges, drawDistrictEdges, drawDistrictLabels, drawRegistryArrows } from "./render/districts.js";
 import { badgesFor, growthRanks } from "./ui/badges.js";
+import { closeReport, initReports, refreshReport, reportOpen } from "./ui/report.js";
 import { initSymbols, setSymbolsChecked } from "./ui/symbols.js";
 import { hillshade, lensColors, provinceBandColors, terrainColors } from "./render/palette.js";
 import { openGuide, openHelp, closeModals } from "./ui/guide.js";
@@ -41,6 +43,9 @@ async function main() {
     ...["world", "provinces", "nation", "lenses", "sources"].map((n) => loadJSON(n)),
     loadJSON("timeseries", true), loadJSON("quakes", true)]);
   const markers = new Markers(await loadJSON("markers", true));
+  const drive = await loadJSON("drive", true);
+  const [districtsData, registry] = await Promise.all([loadJSON("districts", true), loadJSON("registry", true)]);
+  const districts = districtsData?.districts || null;
   const growth = growthRanks(timeseries);
 
   const grid = new HexGrid(world.grid);
@@ -56,17 +61,20 @@ async function main() {
   const money = new Money(timeseries?.rates);
   const timeline = timeseries ? new Timeline(timeseries, provinces, money) : null;
   // Zaman serisi yoksa zaman lenslerini (nüfus değişimi) gösterme
-  lenses.lenses = lenses.lenses.filter((l) => (l.time !== "pop_change" || timeline) && (!l.overlay || quakes));
+  lenses.lenses = lenses.lenses.filter((l) => (l.time !== "pop_change" || timeline) && (l.dynamic !== "drive" || drive)
+    && (!l.overlay || (l.overlay === "registry" ? registry : quakes)));
+  const districtEdges = buildDistrictEdges(grid, world);
   const lensById = Object.fromEntries(lenses.lenses.map((l) => [l.id, l]));
   const timeLens = (id) => (id && timeline?.supports(lensById[id]) ? lensById[id] : null);
   const colorCache = new Map();
   const colorsFor = (id) => {
     const tl = timeLens(id);
     const year = tl ? timeline.clampYear(tl, state.year) : null;
-    const key = tl ? `${id}:${year}` : id;
+    const key = tl ? `${id}:${year}` : id === "drive" ? `drive:${driveOrigin()}` : id;
     if (!colorCache.has(key)) {
       let colors;
       if (!id) colors = terrainColors(grid, world, shadeArr);
+      else if (lensById[id].dynamic === "drive") colors = lensColors(lensById[id], grid, world, provinces, nation, shadeArr, driveOverride());
       else if (tl) colors = lensColors(tl, grid, world, provinces, nation, shadeArr, { values: timeline.values(tl, year), dom: timeline.domain(tl, year) });
       else colors = lensColors(lensById[id], grid, world, provinces, nation, shadeArr);
       colorCache.set(key, colors);
@@ -89,7 +97,9 @@ async function main() {
   const state = { symbols: [], lens: null, year: null, playing: false, selected: -1, compare: -1, picking: false, hover: -1, pulseUntil: 0 };
   const ui = {
     world, provinces, nation, lenses, sources, rates: timeseries?.rates,
-    domainFor: (lens) => (timeline?.supports(lens) ? timeline.domain(lens, timeline.clampYear(lens, state.year)) : null),
+    domainFor: (lens) => (lens.dynamic === "drive" ? driveOverride().dom
+      : timeline?.supports(lens) ? timeline.domain(lens, timeline.clampYear(lens, state.year)) : null),
+    titleSuffix: (lens) => (lens.dynamic === "drive" ? ` · ${provinces[driveOrigin()].name}'dan` : ""),
     yearFor: (lens) => (timeline?.supports(lens) ? timeline.clampYear(lens, state.year) : null),
   };
   const canvas = $("#map");
@@ -133,10 +143,14 @@ async function main() {
       hover: state.hover, bandColors, dimBands: !!state.lens, time: pulsing ? now : Math.PI * 150,
     });
     const overlay = state.lens ? lensById[state.lens].overlay : null;
+    const rpx = grid.radius * cam.scale;
+    drawDistrictEdges(ctx, cam, dpr, districtEdges, rpx);
     if (state.symbols.length) markers.drawLines(ctx, cam, dpr, state.symbols);
-    if (overlay && quakes) drawSeismic(ctx, cam, dpr, quakes, { faults: true, events: overlay === "quakes", strong: overlay === "faults" });
+    if (overlay && overlay !== "registry" && quakes) drawSeismic(ctx, cam, dpr, quakes, { faults: true, events: overlay === "quakes", strong: overlay === "faults" });
     if (state.symbols.length) markers.drawPoints(ctx, cam, dpr, state.symbols, grid.radius * cam.scale);
     banners.draw(ctx, cam, dpr, grid.radius * cam.scale, state.selected, state.compare);
+    drawDistrictLabels(ctx, cam, dpr, districts, rpx, banners.boxes);
+    if (overlay === "registry" && registry) drawRegistryArrows(ctx, cam, dpr, provinces, registry.matrix, state.selected);
     if (animating || pulsing) requestDraw();
   }
 
@@ -185,11 +199,14 @@ async function main() {
       onLink: copyLink,
       series: timeline?.provinceSeries(i),
       money,
+      provinces,
       badges: badgesFor(provinces[i], provinces, { growthRank: growth?.[i] }),
+      registry: registry ? { year: registry.year, row: registry.matrix[i], col: registry.matrix.map((r) => r[i]) } : null,
       symbols: markers.provinceSummary(i),
       year: timeLens(state.lens) ? timeline.clampYear(timeLens(state.lens), state.year) : null,
     });
     if (fly) flyTo([i]);
+    if (state.lens === "drive") renderLegend(lensById.drive, ui);
     writeHash();
     requestDraw();
   }
@@ -277,6 +294,7 @@ async function main() {
     state.compare = -1;
     closeProvincePanel();
     document.body.classList.remove("panel-open");
+    if (state.lens === "drive") renderLegend(lensById.drive, ui);
     writeHash();
     requestDraw();
   }
@@ -285,6 +303,16 @@ async function main() {
     state.lens = id && lensById[id] ? id : null;
     setActiveLens(state.lens);
     refreshTime();
+  }
+
+  // --- sürüş süresi: seçili ilden (yoksa Ankara'dan) ---
+  const ankaraIndex = provinces.findIndex((p) => p.plate === "06");
+  const driveOrigin = () => (state.selected >= 0 ? state.selected : ankaraIndex);
+  function driveOverride() {
+    const values = drive.minutes[driveOrigin()].map((v, i) => (i === driveOrigin() ? 0 : v));
+    const all = values.filter((v) => v != null);
+    const lo = 0, hi = Math.max(...all);
+    return { values, dom: { lo, hi, norm: (v) => (hi === lo ? 0.5 : (v - lo) / (hi - lo)) } };
   }
 
   // --- para birimi ---
@@ -303,6 +331,7 @@ async function main() {
     $("#currency").value = money.currency;
     colorCache.clear();
     renderTopbar(nation, money);
+    refreshReport({ nation, provinces, timeseries, money, hasLens: (id) => !!lensById[id] });
     refreshTime();
     if (state.selected >= 0) state.compare >= 0 ? compare(state.compare, { fly: false }) : select(state.selected, { fly: false });
   }
@@ -453,8 +482,9 @@ async function main() {
       requestDraw();
     }
     const tl = timeLens(state.lens), year = tl ? timeline.clampYear(tl, state.year) : null;
-    if (i >= 0) showCellTooltip(sx, sy, i, { world, provinces, lens: state.lens ? lensById[state.lens] : null,
-      valueOf: tl ? (o) => timeline.value(tl, o, year) : null, year });
+    const isDrive = state.lens && lensById[state.lens].dynamic === "drive";
+    if (i >= 0) showCellTooltip(sx, sy, i, { world, provinces, districts, lens: state.lens ? lensById[state.lens] : null,
+      valueOf: tl ? (o) => timeline.value(tl, o, year) : isDrive ? (o) => driveOverride().values[o] : null, year });
     else hideTooltip();
   }
 
@@ -481,6 +511,7 @@ async function main() {
     if (e.key === "/" || (e.key === "k" && (e.ctrlKey || e.metaKey))) { e.preventDefault(); $("#search-input").focus(); }
     else if (e.key === "Escape") {
       if (state.picking) stopPicking();
+      else if (reportOpen()) closeReport();
       else if (!closeModals()) state.compare >= 0 ? endDuel() : deselect();
     }
     else if (e.key === "l" || e.key === "L") {
@@ -508,7 +539,12 @@ async function main() {
   initSearch(provinces, (i) => select(i));
   $("#btn-guide").onclick = () => openGuide(ui);
   $("#btn-help").onclick = openHelp;
-  $("#btn-home").onclick = resetView;
+  initReports({
+    nation, provinces, timeseries, money,
+    onSelect: (i) => select(i),
+    onLens: (id) => setLens(id),
+    hasLens: (id) => !!lensById[id],
+  });
   addEventListener("resize", resize);
 
   // URL'deki durum: #il=06&vs=34&katman=density&yil=2015&para=usd

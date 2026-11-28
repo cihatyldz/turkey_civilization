@@ -66,6 +66,15 @@ LENSES = [
      "field": "population", "kind": "diverging", "scale": "linear", "unit": "%", "format": "pct", "ramp": "diverging",
      "source": "eurostat_population", "time": "pop_change",
      "description": "Seçili yıldaki nüfusun 2007'ye (ADNKS'nin ilk yılı) göre değişimi."},
+    {"id": "district_density", "group": "people", "name": "İlçe yoğunluğu", "emoji": "🏘️", "scope": "cell", "field": "district_density",
+     "kind": "sequential", "scale": "log", "unit": "kişi / km²", "format": "int", "ramp": "people", "source": "tuik_sdmx",
+     "description": "Her altıgen, düştüğü ilçenin nüfus yoğunluğuyla boyanır (TÜİK ADNKS ilçe nüfusu ÷ geoBoundaries ilçe alanı)."},
+    {"id": "diaspora", "group": "people", "name": "Memleket bağları", "emoji": "🧳", "scope": "province", "field": "diaspora_share",
+     "kind": "sequential", "scale": "linear", "unit": "%", "format": "share", "ramp": "diverging", "source": "tuik_sdmx", "overlay": "registry",
+     "description": "İlin nüfusuna kayıtlı olanların başka illerde yaşayan payı (TÜİK). İl seçince en çok hemşehrinin yaşadığı iller oklarla gösterilir."},
+    {"id": "native", "group": "people", "name": "Yerlilik", "emoji": "🏡", "scope": "province", "field": "native_share",
+     "kind": "sequential", "scale": "linear", "unit": "%", "format": "share", "ramp": "forest", "source": "tuik_sdmx",
+     "description": "İlde yaşayanların o ilin nüfusuna kayıtlı olan payı (TÜİK). Düşük değer çok göç almış ili gösterir."},
     {"id": "hdi", "group": "people", "name": "İnsani gelişme", "emoji": "🎓", "scope": "province", "field": "hdi",
      "kind": "sequential", "scale": "linear", "unit": "endeks", "format": "dec3", "ramp": "people", "source": "tuik_sdmx",
      "description": "İnsani Gelişme Endeksi: eğitim, gelir ve yaşam beklentisi alt endekslerinin bileşimi (TÜİK, il düzeyi)."},
@@ -99,6 +108,21 @@ LENSES = [
     {"id": "heritage", "group": "culture", "name": "Tarihî miras", "emoji": "🏺", "scope": "province", "field": "heritage_sites",
      "kind": "sequential", "scale": "sqrt", "unit": "yer", "format": "int", "ramp": "gold", "source": "wikidata_culture",
      "description": "UNESCO alanları, antik kentler ve 1900 öncesi ibadet yerlerinin toplamı (UNESCO, Wikidata)."},
+    {"id": "drive", "group": "transport", "name": "Sürüş süresi", "emoji": "🚙", "scope": "province", "field": "drive_ankara_min",
+     "kind": "sequential", "scale": "linear", "unit": "", "format": "duration", "ramp": "fault", "dynamic": "drive",
+     "source": "osrm", "description": "İl merkezleri arası karayolu sürüş süresi (OSRM, OpenStreetMap). Seçili il varsa ondan, yoksa Ankara'dan."},
+    {"id": "airport_passengers", "group": "transport", "name": "Havalimanı yolcusu", "emoji": "✈️", "scope": "province",
+     "field": "airport_passengers", "kind": "sequential", "scale": "sqrt", "unit": "yolcu", "format": "int", "ramp": "people",
+     "source": "dhmi", "description": "İldeki havalimanlarının toplam yolcusu (DHMİ, en güncel kümülatif dönem, kesin olmayan)."},
+    {"id": "power", "group": "economy", "name": "Kurulu güç", "emoji": "⚡", "scope": "province", "field": "power_mw",
+     "kind": "sequential", "scale": "sqrt", "unit": "MW", "format": "int", "ramp": "gold", "source": "osm_overpass",
+     "description": "İldeki santrallerin toplam elektrik gücü (OpenStreetMap; kapasitesi girilmemiş santraller sayılmaz, inşaat hâlindekiler dahil olabilir)."},
+    {"id": "renewable", "group": "economy", "name": "Yenilenebilir payı", "emoji": "🌱", "scope": "province", "field": "renewable_share",
+     "kind": "sequential", "scale": "linear", "unit": "%", "format": "share", "ramp": "forest", "source": "osm_overpass",
+     "description": "Kurulu gücün hidroelektrik, rüzgâr, güneş, jeotermal ve biyokütleden gelen payı (OpenStreetMap)."},
+    {"id": "techparks", "group": "culture", "name": "Teknoparklar", "emoji": "🧪", "scope": "province", "field": "tech_parks",
+     "kind": "sequential", "scale": "sqrt", "unit": "teknopark", "format": "int", "ramp": "people", "source": "osm_overpass",
+     "description": "İldeki teknopark/teknokent sayısı (OpenStreetMap adlarından; yakın binalar birleştirildi)."},
     {"id": "vehicles", "group": "transport", "name": "Araç sahipliği", "emoji": "🚗", "scope": "province", "field": "vehicles_per_1000",
      "kind": "sequential", "scale": "linear", "unit": "araç / 1000 kişi", "format": "int", "ramp": "people", "source": "tuik_sdmx",
      "description": "Trafiğe kayıtlı motorlu kara taşıtı sayısı, bin kişi başına (TÜİK, son ay)."},
@@ -134,6 +158,12 @@ LENSES = [
      "kind": "sequential", "scale": "sqrt", "unit": "km", "format": "int", "ramp": "fault", "source": "gem_faults",
      "overlay": "faults",
      "description": "Altıgenden en yakın diri fay izine uzaklık (GEM Global Active Faults, altıgen adımıyla ~12 km çözünürlük)."},
+    {"id": "fire_cells", "group": "hazard", "name": "Yangınlar", "emoji": "🔥", "scope": "cell", "field": "burned_ha",
+     "kind": "sequential", "scale": "sqrt", "unit": "ha", "format": "int", "ramp": "quake", "source": "effis",
+     "description": "2016'dan bu yana altıgende yanan toplam alan (Copernicus EFFIS). Orman ve makinin yanında tarım/mera yangınları (anız yakma) da dahildir."},
+    {"id": "burned", "group": "hazard", "name": "Yanan alan", "emoji": "🚒", "scope": "province", "field": "burned_ha",
+     "kind": "sequential", "scale": "sqrt", "unit": "ha", "format": "int", "ramp": "quake", "source": "effis", "time": "burned_ha",
+     "description": "İlde yıl içinde yanan alan (Copernicus EFFIS; orman, maki ve tarım/mera yangınları). Son yıl içinde bulunulan sezondur."},
     {"id": "elevation", "group": "land", "name": "Rakım", "emoji": "⛰️", "scope": "cell", "field": "elev",
      "kind": "sequential", "scale": "linear", "unit": "m", "format": "int", "ramp": "elevation",
      "source": "terrain_tiles", "description": "Altıgenin ortalama kara rakımı (AWS Terrain Tiles, ~1 km örnekler)."},
@@ -157,7 +187,8 @@ def nation_json(cfg: dict, provinces: list[dict], world: dict, stats: dict) -> d
         extra = {f"gva_{k}_try_mn": round(nat[f"gva_{k}_try_mn"][yg], 1) for k in ("agri", "ind", "serv")}
         extra["museum_visitors"] = sum(p["museum_visitors"] for p in provinces)
         extra["museum_year"] = provinces[0]["museum_year"]
-        yields += TUIK_YIELDS
+        yields = [{**y, "description": y["description"].replace("TÜİK verisi, Eurostat üzerinden", "TÜİK SDMX").replace(", Eurostat üzerinden", "")}
+                  for y in yields] + TUIK_YIELDS
     for y in WIKIDATA_YIELDS:
         if all(y["field"] in p for p in provinces):
             extra[y["field"]] = sum(p[y["field"]] for p in provinces)

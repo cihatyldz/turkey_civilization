@@ -6,7 +6,7 @@ import { $, esc } from "./dom.js";
 import { climograph, sparkline } from "./spark.js";
 
 export function openProvincePanel(p, ctx) {
-  const { nation, world, onClose, onGuide, onCompare, onCard, onLink, series, year, money, badges = [], symbols = [] } = ctx;
+  const { nation, world, onClose, onGuide, onCompare, onCard, onLink, series, year, money, badges = [], symbols = [], registry, provinces: all } = ctx;
   const gdpMain = money ? money.total(money.convert(p.gdp_try_mn, p.gdp_year)) : fmt.tryMn(p.gdp_try_mn);
   const pcMain = money ? money.perCapita(money.convert(p.gdp_pc_try, p.gdp_pc_year)) : `${fmt.int(p.gdp_pc_try)} ₺`;
   const gdpOther = money ? money.others(p.gdp_try_mn, p.gdp_year, "total") : [];
@@ -48,6 +48,8 @@ export function openProvincePanel(p, ctx) {
           <span class="muted">${esc([...gdpOther, `Türkiye payı ${fmt.pct(gdpShare)}`].join(" · "))}</span></dd></div>
         <div><dt>💵 Kişi başı GSYH <small>${p.gdp_pc_year}</small></dt><dd>${esc(pcMain)} ${rank("gdp_pc_eur")}
           <span class="muted">${esc(pcOther.join(" · "))}</span></dd></div>
+        ${p.burned_ha != null ? `<div><dt>🔥 Yangınlar <small>${esc(p.burned_years)}</small></dt><dd>${fmt.int(p.burned_ha)} ha ${rank("burned_ha")}
+          <span class="muted">${p.largest_fire ? `en büyük ${fmt.int(p.largest_fire.ha)} ha (${new Date(p.largest_fire.date).toLocaleDateString("tr-TR")})` : "100 ha üstü yangın kaydı yok"}${p.burned_worst_year ? ` · en kötü yıl ${p.burned_worst_year}` : ""}</span></dd></div>` : ""}
         ${p.quakes_m5 != null ? `<div><dt>⚠️ Deprem <small>1900+</small></dt><dd>${fmt.int(p.quakes_m5)} adet M≥5 ${rank("quakes_m5")}
           <span class="muted">${p.quake_max ? `en büyük M${p.quake_max.mag.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} (${new Date(p.quake_max.date).toLocaleDateString("tr-TR")})` : "il içinde M≥5 kaydı yok"}${p.fault_km_min == null || p.fault_km_min < 0 ? "" : p.fault_km_min === 0 ? " · il içinden diri fay geçiyor" : ` · en yakın diri fay ~${fmt.int(p.fault_km_min)} km`}</span></dd></div>` : ""}
         <div><dt>⛰️ Rakım</dt><dd>ort. ${p.elev_mean != null ? fmt.m(p.elev_mean) : "—"}
@@ -78,6 +80,10 @@ export function openProvincePanel(p, ctx) {
             <span class="muted">1900 öncesi; UNESCO ${fmt.int(p.unesco)} · antik kent ${fmt.int(p.ancient_cities)}</span></dd></div>` : ""}
           <div><dt>🎭 Müze <small>${p.museum_year}</small></dt><dd>${fmt.int(p.museums)} müze ${rank("museums")}
             <span class="muted">${fmt.int(p.museum_visitors)} ziyaretçi (${p.ranks.museum_visitors}.)</span></dd></div>
+          ${p.drive_ankara_min != null ? `<div><dt>🚙 Ulaşım</dt><dd>${p.plate === "06" ? "Başkent" : `Ankara'ya ${fmt.lensValue({ format: "duration" }, p.drive_ankara_min)}`}
+            <span class="muted">diğer illere ortalama ${fmt.lensValue({ format: "duration" }, p.drive_mean_min)}${p.airports ? ` · ${fmt.int(p.airports)} havalimanı, ${fmt.compact(p.airport_passengers)} yolcu (${esc(p.airport_period)})` : " · havalimanı yok"}</span></dd></div>` : ""}
+          ${p.power_mw != null ? `<div><dt>⚡ Enerji</dt><dd>${fmt.int(p.power_mw)} MW ${rank("power_mw")}
+            <span class="muted">${fmt.int(p.power_plants)} santral${p.renewable_share != null ? ` · yenilenebilir ${fmt.pct(p.renewable_share)}` : ""}${p.mine_sites ? ` · ⛏️ ${fmt.int(p.mine_sites)} maden yatağı (${esc(p.mine_commodities.join(", "))})` : ""}${p.tech_parks ? ` · 🧪 ${fmt.int(p.tech_parks)} teknopark` : ""}</span></dd></div>` : ""}
           ${p.vehicles_per_1000 != null ? `<div><dt>🚗 Araç sahipliği</dt><dd>${fmt.int(p.vehicles_per_1000)} / 1000 kişi ${rank("vehicles_per_1000")}
             <span class="muted">otomobil ${fmt.int(p.cars_per_1000)} / 1000 · ${esc(p.vehicles_month)}</span></dd></div>` : ""}
         </dl>` : ""}
@@ -92,6 +98,9 @@ export function openProvincePanel(p, ctx) {
       ${series ? `<h3>Zaman içinde</h3>
         ${series.population ? sparkline(series.population, { label: "👥 Nüfus", fmt: fmt.compact, mark: year }) : ""}
         ${pcSeries ? sparkline(pcSeries, { label: `💵 Kişi başı GSYH (${curName})`, fmt: (v) => money.perCapita(v), mark: year, color: "#7fc4b4" }) : ""}` : ""}
+      ${p.top_districts ? `<h3>İlçeler <small class="muted">${fmt.int(p.districts)} ilçe</small></h3>
+        <ul class="sym-list">${p.top_districts.map((d) => `<li>🏘️ <b>${esc(d.name)}</b> · ${fmt.int(d.population)} kişi</li>`).join("")}</ul>` : ""}
+      ${registry && all ? registryHtml(p, registry, all) : ""}
       ${symbols.length ? `<h3>Simgeler</h3><ul class="sym-list">${symbols.map((s) => `<li>${s.layer.emoji} <b>${fmt.int(s.count)}</b> ${esc(s.layer.name)}${
         s.sum != null ? ` · ${fmt.int(s.sum)} ${esc(s.layer.sum_label)}` : ""}
         <span class="muted">${s.top.map((t) => esc(t.n)).join(" · ")}${s.count > 3 ? " …" : ""}</span></li>`).join("")}</ul>` : ""}
@@ -110,10 +119,10 @@ export function openProvincePanel(p, ctx) {
       <ul class="terrain-legend">
         ${terrain.map((t) => `<li><i style="background:${t.color}"></i>${esc(t.name)} <b>${fmt.pct(t.share)}</b></li>`).join("")}
       </ul>
-      <h3>Yakında</h3>
+      ${nation.planned_yields.length ? `<h3>Yakında</h3>
       <div class="planned">
         ${nation.planned_yields.map((y) => `<span class="chip" title="${esc(y.note)}">${y.emoji} ${esc(y.label)}</span>`).join("")}
-      </div>
+      </div>` : ""}
       <p class="pn-foot">${p.cells} altıgen · Kaynak: TÜİK (ADNKS ${p.population_year}, il GSYH ${p.gdp_year}${p.hdi != null ? "" : "; Eurostat üzerinden"}), geoBoundaries, AWS Terrain Tiles, ESA WorldCover, Wikidata.
         <button class="link" data-guide>Rehberde kaynaklar ve yöntem</button></p>
     </div>`;
@@ -127,4 +136,19 @@ export function openProvincePanel(p, ctx) {
 
 export function closeProvincePanel() {
   $("#panel").hidden = true;
+}
+
+// Memleket bağları: hemşehrilerin yaşadığı iller ve ilde yaşayanların memleketleri (TÜİK nüfusa kayıtlı il × ikamet ili).
+function registryHtml(p, reg, provinces) {
+  const self = provinces.indexOf(p);
+  const top = (arr) => arr.map((v, j) => ({ j, v })).filter((x) => x.j !== self && x.v > 0).sort((a, b) => b.v - a.v).slice(0, 5);
+  const out = top(reg.row), inn = top(reg.col);
+  const regTotal = reg.row.reduce((a, b) => a + b, 0);
+  const resTotal = reg.col.reduce((a, b) => a + b, 0);
+  const li = (x, total) => `<li>${esc(provinces[x.j].name)} <b>${fmt.compact(x.v)}</b> <span class="muted">${fmt.pct(x.v / total)}</span></li>`;
+  return `<h3>Memleket bağları <small class="muted">${reg.year}</small></h3>
+    <p class="muted small">${esc(p.name)} nüfusuna kayıtlı ${fmt.compact(regTotal)} kişi: başka illerde yaşayanların payı ${fmt.pct(p.diaspora_share)}.
+      İlde yaşayanlar içinde ${esc(p.name)} nüfusuna kayıtlı olanların payı ${fmt.pct(p.native_share)}.</p>
+    <div class="reg-cols"><div><b class="reg-h">🧳 Hemşehriler nerede?</b><ol class="reg-list">${out.map((x) => li(x, regTotal)).join("")}</ol></div>
+      <div><b class="reg-h">🏡 Burada yaşayanlar nereli?</b><ol class="reg-list">${inn.map((x) => li(x, resTotal)).join("")}</ol></div></div>`;
 }
