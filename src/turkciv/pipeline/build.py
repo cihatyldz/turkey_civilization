@@ -16,6 +16,7 @@ from turkciv.pipeline.seismic import build_seismic
 from turkciv.pipeline.world import build_world, make_frame, world_json
 from turkciv.settings import Settings
 from turkciv.pipeline.culture import culture_layers
+from turkciv.pipeline.transport import transport_layers
 from turkciv.pipeline.provinces import add_climate
 from turkciv.pipeline.stats import enrich_tuik
 from turkciv.sources import climate as climate_src
@@ -85,6 +86,10 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
     step("Kültür ve tarih (UNESCO, Wikidata)")
     marker_layers: list[dict] = culture_layers(frame, settings, fetcher, layers, provinces)
     step("  " + ", ".join(f"{m['name']} {len(m['items'])}" for m in marker_layers))
+    step("Ulaşım (Natural Earth, OurAirports, DHMİ, OSRM)")
+    tr_layers, drive = transport_layers(frame, settings, fetcher, layers, provinces)
+    marker_layers += tr_layers
+    step("  " + ", ".join(f"{m['name']} {len(m.get('items', m.get('lines', [])))}" for m in tr_layers))
     world = world_json(frame, cfg, layers)
 
     out = settings.output_dir
@@ -94,6 +99,7 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
         "nation.json": write_json(out / "nation.json", nation_json(cfg, provinces, world, stats)),
         "quakes.json": write_json(out / "quakes.json", quake_data),
         "markers.json": write_json(out / "markers.json", {"version": 1, "layers": marker_layers}),
+        "drive.json": write_json(out / "drive.json", drive),
         "timeseries.json": write_json(out / "timeseries.json", timeseries_json(provinces, stats, fx)),
         "lenses.json": write_json(out / "lenses.json", lenses_json(provinces, world)),
         "sources.json": write_json(out / "sources.json", sources_json(catalog, fetcher.provenance)),

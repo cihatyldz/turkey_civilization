@@ -80,7 +80,7 @@ export function renderLegend(lens, ctx) {
   const stops = RAMPS[lens.ramp] || RAMPS.people;
   const grad = Array.from({ length: 11 }, (_, k) => css(ramp(stops, k / 10))).join(",");
   const year = ctx.yearFor?.(lens);
-  el.innerHTML = `<div class="lg-title">${esc(lens.name)} <span class="muted">${esc(lens.format === "pct" ? "" : lens.unit || "")}</span>${year ? `<span class="lg-year">${year}</span>` : ""}</div>
+  el.innerHTML = `<div class="lg-title">${esc(lens.name + (ctx.titleSuffix?.(lens) || ""))} <span class="muted">${esc(lens.format === "pct" ? "" : lens.unit || "")}</span>${year ? `<span class="lg-year">${year}</span>` : ""}</div>
     <div class="lg-ramp" style="background:linear-gradient(90deg,${grad})"></div>
     <div class="lg-ticks"><span>${esc(fmt.lensValue({ ...lens, unit: "" }, lo))}</span>
       <span class="muted">${lens.kind === "diverging" ? "0" : lens.scale === "log" ? "logaritmik ölçek" : lens.scale === "sqrt" ? "karekök ölçek" : ""}${lens.time_domain === "year" ? " · yıl içi ölçek" : ""}</span>

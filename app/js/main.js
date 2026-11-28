@@ -41,6 +41,7 @@ async function main() {
     ...["world", "provinces", "nation", "lenses", "sources"].map((n) => loadJSON(n)),
     loadJSON("timeseries", true), loadJSON("quakes", true)]);
   const markers = new Markers(await loadJSON("markers", true));
+  const drive = await loadJSON("drive", true);
   const growth = growthRanks(timeseries);
 
   const grid = new HexGrid(world.grid);
@@ -56,17 +57,18 @@ async function main() {
   const money = new Money(timeseries?.rates);
   const timeline = timeseries ? new Timeline(timeseries, provinces, money) : null;
   // Zaman serisi yoksa zaman lenslerini (nüfus değişimi) gösterme
-  lenses.lenses = lenses.lenses.filter((l) => (l.time !== "pop_change" || timeline) && (!l.overlay || quakes));
+  lenses.lenses = lenses.lenses.filter((l) => (l.time !== "pop_change" || timeline) && (!l.overlay || quakes) && (l.dynamic !== "drive" || drive));
   const lensById = Object.fromEntries(lenses.lenses.map((l) => [l.id, l]));
   const timeLens = (id) => (id && timeline?.supports(lensById[id]) ? lensById[id] : null);
   const colorCache = new Map();
   const colorsFor = (id) => {
     const tl = timeLens(id);
     const year = tl ? timeline.clampYear(tl, state.year) : null;
-    const key = tl ? `${id}:${year}` : id;
+    const key = tl ? `${id}:${year}` : id === "drive" ? `drive:${driveOrigin()}` : id;
     if (!colorCache.has(key)) {
       let colors;
       if (!id) colors = terrainColors(grid, world, shadeArr);
+      else if (lensById[id].dynamic === "drive") colors = lensColors(lensById[id], grid, world, provinces, nation, shadeArr, driveOverride());
       else if (tl) colors = lensColors(tl, grid, world, provinces, nation, shadeArr, { values: timeline.values(tl, year), dom: timeline.domain(tl, year) });
       else colors = lensColors(lensById[id], grid, world, provinces, nation, shadeArr);
       colorCache.set(key, colors);
@@ -89,7 +91,9 @@ async function main() {
   const state = { symbols: [], lens: null, year: null, playing: false, selected: -1, compare: -1, picking: false, hover: -1, pulseUntil: 0 };
   const ui = {
     world, provinces, nation, lenses, sources, rates: timeseries?.rates,
-    domainFor: (lens) => (timeline?.supports(lens) ? timeline.domain(lens, timeline.clampYear(lens, state.year)) : null),
+    domainFor: (lens) => (lens.dynamic === "drive" ? driveOverride().dom
+      : timeline?.supports(lens) ? timeline.domain(lens, timeline.clampYear(lens, state.year)) : null),
+    titleSuffix: (lens) => (lens.dynamic === "drive" ? ` · ${provinces[driveOrigin()].name}'dan` : ""),
     yearFor: (lens) => (timeline?.supports(lens) ? timeline.clampYear(lens, state.year) : null),
   };
   const canvas = $("#map");
@@ -190,6 +194,7 @@ async function main() {
       year: timeLens(state.lens) ? timeline.clampYear(timeLens(state.lens), state.year) : null,
     });
     if (fly) flyTo([i]);
+    if (state.lens === "drive") renderLegend(lensById.drive, ui);
     writeHash();
     requestDraw();
   }
@@ -277,6 +282,7 @@ async function main() {
     state.compare = -1;
     closeProvincePanel();
     document.body.classList.remove("panel-open");
+    if (state.lens === "drive") renderLegend(lensById.drive, ui);
     writeHash();
     requestDraw();
   }
@@ -285,6 +291,16 @@ async function main() {
     state.lens = id && lensById[id] ? id : null;
     setActiveLens(state.lens);
     refreshTime();
+  }
+
+  // --- sürüş süresi: seçili ilden (yoksa Ankara'dan) ---
+  const ankaraIndex = provinces.findIndex((p) => p.plate === "06");
+  const driveOrigin = () => (state.selected >= 0 ? state.selected : ankaraIndex);
+  function driveOverride() {
+    const values = drive.minutes[driveOrigin()].map((v, i) => (i === driveOrigin() ? 0 : v));
+    const all = values.filter((v) => v != null);
+    const lo = 0, hi = Math.max(...all);
+    return { values, dom: { lo, hi, norm: (v) => (hi === lo ? 0.5 : (v - lo) / (hi - lo)) } };
   }
 
   // --- para birimi ---
@@ -453,8 +469,9 @@ async function main() {
       requestDraw();
     }
     const tl = timeLens(state.lens), year = tl ? timeline.clampYear(tl, state.year) : null;
+    const isDrive = state.lens && lensById[state.lens].dynamic === "drive";
     if (i >= 0) showCellTooltip(sx, sy, i, { world, provinces, lens: state.lens ? lensById[state.lens] : null,
-      valueOf: tl ? (o) => timeline.value(tl, o, year) : null, year });
+      valueOf: tl ? (o) => timeline.value(tl, o, year) : isDrive ? (o) => driveOverride().values[o] : null, year });
     else hideTooltip();
   }
 

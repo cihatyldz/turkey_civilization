@@ -71,6 +71,69 @@ quakes:
     "2023-02-06@7.8": Pazarcık (Kahramanmaraş) depremi
     "2023-02-06@7.5": Elbistan (Kahramanmaraş) depremi
 
+transport:
+  # DHMİ istatistik tablosundaki havalimanı adı ("(*)" atılmış) → IATA kodu (konum OurAirports'tan).
+  # DHMİ yeni bir havalimanı eklerse derleme durur ve buraya eklenmesini ister.
+  dhmi_iata:
+    "İstanbul Atatürk": ISL
+    "İstanbul": IST
+    "İstanbul Sabiha Gökçen": SAW
+    "Ankara Esenboğa": ESB
+    "İzmir Adnan Menderes": ADB
+    "Antalya": AYT
+    "Gazipaşa Alanya": GZP
+    "Muğla Dalaman": DLM
+    "Muğla Milas-Bodrum": BJV
+    "Adana": ADA
+    "Çukurova": COV
+    "Trabzon": TZX
+    "Erzurum": ERZ
+    "Gaziantep": GZT
+    "Adıyaman": ADF
+    "Ağrı Ahmed-i Hani": AJI
+    "Amasya Merzifon": MZH
+    "Aydın Çıldır": CII
+    "Balıkesir Koca Seyit": EDO
+    "Balıkesir Merkez": BZI
+    "Batman": BAL
+    "Bingöl": BGG
+    "Bursa Yenişehir": YEI
+    "Çanakkale": CKZ
+    "Çanakkale Gökçeada": GKD
+    "Denizli Çardak": DNZ
+    "Diyarbakır": DIY
+    "Elazığ": EZS
+    "Erzincan Yıldırım Akbulut": ERC
+    "Eskişehir Hasan Polatkan": AOE
+    "Hakkari Yüksekova Selahaddin Eyyubi": YKO
+    "Hatay": HTY
+    "Iğdır Şehit Bülent Aydın": IGD
+    "Isparta Süleyman Demirel": ISE
+    "Kahramanmaraş": KCM
+    "Kapadokya": NAV
+    "Kars Harakani": KSY
+    "Kastamonu": KFS
+    "Kayseri": ASR
+    "Kocaeli Cengiz Topel": KCO
+    "Konya": KYA
+    "Malatya": MLX
+    "Mardin Prof. Dr. Aziz Sancar": MQM
+    "Muş Sultan Alparslan": MSR
+    "Ordu-Giresun": OGU
+    "Rize-Artvin": RZV
+    "Samsun Çarşamba": SZF
+    "Siirt": SXZ
+    "Sinop": NOP
+    "Sivas Nuri Demirağ": VAS
+    "Şanlıurfa Gap": GNY
+    "Şırnak Şerafettin Elçi": NKT
+    "Tekirdağ Çorlu Atatürk": TEQ
+    "Tokat": TJK
+    "Uşak": USQ
+    "Van Ferit Melen": VAN
+    "Zafer": KZR
+    "Zonguldak Çaycuma": ONQ
+
 terrain:
   # Altıgenin kara sayılması için kara (rakım > 0) örneklerinin oranı.
   land_fraction: 0.5

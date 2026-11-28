@@ -34,6 +34,7 @@ export function lensValue(lens, v) {
   if (lens.format === "mw") return `M ${nf1.format(v)}`;
   if (lens.format === "pct") return `${v > 0 ? "+" : v < 0 ? "−" : ""}%${nf1.format(Math.abs(v) * 100)}`;
   if (lens.format === "try_mn") return tryMn(v);
+  if (lens.format === "duration") return v >= 60 ? `${Math.floor(v / 60)} sa ${Math.round(v % 60)} dk` : `${Math.round(v)} dk`;
   if (lens.format === "share") return `%${nf1.format(v * 100)}`;
   if (lens.format === "dec3") return v.toLocaleString("tr-TR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   if (lens.format === "dec1") return `${nf1.format(v)}${lens.unit ? " " + lens.unit : ""}`;

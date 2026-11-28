@@ -78,6 +78,8 @@ export function openProvincePanel(p, ctx) {
             <span class="muted">1900 öncesi; UNESCO ${fmt.int(p.unesco)} · antik kent ${fmt.int(p.ancient_cities)}</span></dd></div>` : ""}
           <div><dt>🎭 Müze <small>${p.museum_year}</small></dt><dd>${fmt.int(p.museums)} müze ${rank("museums")}
             <span class="muted">${fmt.int(p.museum_visitors)} ziyaretçi (${p.ranks.museum_visitors}.)</span></dd></div>
+          ${p.drive_ankara_min != null ? `<div><dt>🚙 Ulaşım</dt><dd>${p.plate === "06" ? "Başkent" : `Ankara'ya ${fmt.lensValue({ format: "duration" }, p.drive_ankara_min)}`}
+            <span class="muted">diğer illere ortalama ${fmt.lensValue({ format: "duration" }, p.drive_mean_min)}${p.airports ? ` · ${fmt.int(p.airports)} havalimanı, ${fmt.compact(p.airport_passengers)} yolcu (${esc(p.airport_period)})` : " · havalimanı yok"}</span></dd></div>` : ""}
           ${p.vehicles_per_1000 != null ? `<div><dt>🚗 Araç sahipliği</dt><dd>${fmt.int(p.vehicles_per_1000)} / 1000 kişi ${rank("vehicles_per_1000")}
             <span class="muted">otomobil ${fmt.int(p.cars_per_1000)} / 1000 · ${esc(p.vehicles_month)}</span></dd></div>` : ""}
         </dl>` : ""}
