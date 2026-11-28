@@ -59,6 +59,13 @@ def province_extras(stats: dict, plate: str, pop: float) -> dict:
     y, v = _last(stats["infant_mortality"].get(plate))
     if v is not None:
         out.update(infant_mortality=round(v, 1), infant_year=y)
+    soc = stats["society"]
+    for key, digits, scale in (("fertility", 2, 1), ("median_age", 1, 1), ("school_life", 1, 1), ("brain_drain", 4, 0.01)):
+        y, v = _last(soc[key].get(plate))
+        if v is not None:
+            out[key], out[f"{key}_year"] = round(v * scale, digits), y
+    if out.get("brain_drain_year"):
+        out["brain_drain_cohort"] = stats["brain_drain_cohorts"].get(out["brain_drain_year"])
     veh = stats["vehicles"]
     if plate in veh["total"]:
         out.update(vehicles_per_1000=round(veh["total"][plate] / pop * 1000, 1),

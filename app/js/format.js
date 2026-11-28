@@ -23,6 +23,7 @@ export const usd = (v) => `${nf0.format(v)} $`;
 export const eur = (v) => `${nf0.format(v)} €`;
 export const eurMn = (mn) => `${compact(mn * 1e6)} €`;
 export const pct = (v) => `%${nf1.format(v * 100)}`;
+export const signedPct = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}%${nf1.format(Math.abs(v) * 100)}`;
 export const km2 = (v) => `${nf0.format(v)} km²`;
 export const m = (v) => `${nf0.format(v)} m`;
 
@@ -32,10 +33,11 @@ export function lensValue(lens, v) {
   if (lens.format === "usd") return usd(v);
   if (lens.format === "eur") return eur(v);
   if (lens.format === "mw") return `M ${nf1.format(v)}`;
-  if (lens.format === "pct") return `${v > 0 ? "+" : v < 0 ? "−" : ""}%${nf1.format(Math.abs(v) * 100)}`;
+  if (lens.format === "pct") return signedPct(v);
   if (lens.format === "try_mn") return tryMn(v);
   if (lens.format === "duration") return v >= 60 ? `${Math.floor(v / 60)} sa ${Math.round(v % 60)} dk` : `${Math.round(v)} dk`;
   if (lens.format === "share") return `%${nf1.format(v * 100)}`;
+  if (lens.format === "dec2") return `${v.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${lens.unit ? " " + lens.unit : ""}`;
   if (lens.format === "dec3") return v.toLocaleString("tr-TR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   if (lens.format === "dec1") return `${nf1.format(v)}${lens.unit ? " " + lens.unit : ""}`;
   const s = Math.abs(v) >= 1e5 ? compact(v) : int(v);

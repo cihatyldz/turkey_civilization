@@ -24,13 +24,21 @@
 - [x] **İklim** (NASA POWER 1991–2020) ve iklim grafiği; il rozetleri; karşılaştırmada radar
 - [x] Katman grupları, Türkçe terimler (Rehber, Katmanlar), il adları her zaman görünür
 
-## v0.4: bu sürüm
+## v0.4
 
 - [x] **973 ilçe:** sınırlar, ad ve nüfus yakın görünümde, ilçe yoğunluğu katmanı, il panelinde en kalabalık ilçeler
 - [x] **Memleket bağları** (TÜİK nüfusa kayıtlı il × ikamet ili): oklar, yerlilik katmanı, il panelinde iki yönlü liste
 - [x] **Yangınlar** (Copernicus EFFIS 2016–2026): büyük yangın simgeleri, hücre ve il yanan alanı, yıl yıl
 - [x] **Üst çubuk usaciv gibi:** göstergeler tıklanınca altlarında ulusal rapor; üzerine gelince ipucu kutusu yok
 - [x] Tarayıcı senaryoları depoda (`tests/browser/`), Claude Code yapılandırması (`CLAUDE.md`, ajanlar, skill'ler)
+
+## v0.5: bu sürüm
+
+- [x] **Toplum katmanları** (TÜİK): doğurganlık, medyan yaş, beklenen okullaşma süresi, beyin göçü; rozetler
+- [x] **Coğrafi işaretler** (TÜRKPATENT, 1.915 tescil): katman, il panelinde öne çıkan ürünler, rozet
+- [x] **İl ihracatı** (TİM 2019–2025): katman, zaman makinesi, para birimi çevirisi, il paneli
+- [x] **Barajlar** (Wikidata, 648): simgeler, kurulu güç, akarsu; il panelinde baraj sayısı
+- [x] Katman satırı sığmadığında kenar solması ve tekerlekle kaydırma; Kültür grubu "Kültür ve eğitim"
 
 ## Sıradaki adaylar
 
@@ -39,12 +47,9 @@
 | Fikir | Durum |
 |---|---|
 | Kütüphaneler | TÜİK SDMX'te yok; OSM'de ~800 kayıt (resmî sayının altında), il sıralaması yanıltıcı olur |
-| İl dış ticareti | TÜİK SDMX'te yok; TİM yıllık il ihracatı Excel dosyaları var |
 | Tarım ürün çeşitliliği | TÜİK bitkisel üretim SDMX'te yok |
-| Coğrafi işaretli ürünler = lüks kaynaklar | TÜRKPATENT CI portalı (ci.turkpatent.gov.tr) |
-| Barajlar | Wikidata'da ~650 baraj (konumlu, hacim bilgisi yok); doluluk yalnız bazı şehirlerde (İSKİ, İZSU) |
+| Baraj doluluğu | Yalnız bazı şehirlerde (İSKİ, İZSU), sürekli güncelleme ister |
 | Sulama (DSİ), taşkın riski (JRC) | Açık il verisi sınırlı |
-| Doğurganlık, medyan yaş, okullaşma süresi, beyin göçü | TÜİK SDMX'te il düzeyinde var |
 
 ### Diğer
 

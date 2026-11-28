@@ -19,6 +19,7 @@ export function openProvincePanel(p, ctx) {
   const curName = { try: "₺, cari", usd: "$", eur: "€", gold: "gram altın" }[cur];
   const region = nation.regions.find((r) => r.id === p.region);
   const rank = (k) => `<span class="rank" title="81 il içinde sıra">${p.ranks[k]}.</span>`;
+  const expMain = p.exports_try_mn == null ? "" : money ? money.total(money.convert(p.exports_try_mn, p.exports_year)) : fmt.tryMn(p.exports_try_mn);
   const gdpShare = p.gdp_try_mn / nation.gdp_try_mn;
   const terrain = terrainShares(p, world);
   const cover = coverShares(p, world);
@@ -74,16 +75,27 @@ export function openProvincePanel(p, ctx) {
             <span class="muted">eğitim ${p.hdi_edu.toLocaleString("tr-TR")} · gelir ${p.hdi_income.toLocaleString("tr-TR")} · yaşam ${p.hdi_life.toLocaleString("tr-TR")}</span></dd></div>
           ${p.infant_mortality != null ? `<div><dt>🍼 Bebek ölümü <small>${p.infant_year}</small></dt><dd>‰${p.infant_mortality.toLocaleString("tr-TR")} ${rank("infant_mortality")}
             <span class="muted">bin canlı doğumda; sıra yüksekten düşüğe</span></dd></div>` : ""}
+          ${p.fertility != null ? `<div><dt>👶 Doğurganlık <small>${p.fertility_year}</small></dt><dd>${p.fertility.toLocaleString("tr-TR", { minimumFractionDigits: 2 })} çocuk ${rank("fertility")}
+            <span class="muted">kadın başına; yenilenme düzeyi ≈ 2,1</span></dd></div>` : ""}
+          ${p.median_age != null ? `<div><dt>🧓 Medyan yaş <small>${p.median_age_year}</small></dt><dd>${p.median_age.toLocaleString("tr-TR", { minimumFractionDigits: 1 })} ${rank("median_age")}</dd></div>` : ""}
+          ${p.school_life != null ? `<div><dt>🏫 Okullaşma süresi <small>${p.school_life_year}</small></dt><dd>${p.school_life.toLocaleString("tr-TR", { minimumFractionDigits: 1 })} yıl ${rank("school_life")}
+            <span class="muted">ilkokuldan yükseköğretime beklenen</span></dd></div>` : ""}
+          ${p.brain_drain != null ? `<div><dt>✈️ Beyin göçü <small>${p.brain_drain_year}</small></dt><dd>${fmt.pct(p.brain_drain)} ${rank("brain_drain")}
+            <span class="muted">yurt dışına göç eden mezunlar${p.brain_drain_cohort ? `, ${esc(p.brain_drain_cohort)} mezunları` : ""}</span></dd></div>` : ""}
           ${p.universities != null ? `<div><dt>🔬 Bilim</dt><dd>${fmt.int(p.universities)} üniversite ${rank("universities")}
             <span class="muted">Wikidata kayıtları</span></dd></div>
           <div><dt>🕌 İnanç</dt><dd>${fmt.int(p.historic_worship)} tarihî ibadet yeri ${rank("historic_worship")}
             <span class="muted">1900 öncesi; UNESCO ${fmt.int(p.unesco)} · antik kent ${fmt.int(p.ancient_cities)}</span></dd></div>` : ""}
           <div><dt>🎭 Müze <small>${p.museum_year}</small></dt><dd>${fmt.int(p.museums)} müze ${rank("museums")}
             <span class="muted">${fmt.int(p.museum_visitors)} ziyaretçi (${p.ranks.museum_visitors}.)</span></dd></div>
+          ${p.geo_indications != null ? `<div><dt>🏷️ Coğrafi işaret</dt><dd>${fmt.int(p.geo_indications)} ürün ${rank("geo_indications")}
+            <span class="muted">${p.geo_origin ? `${fmt.int(p.geo_origin)} menşe adı · ` : ""}${p.geo_top.map((g) => esc(g.name)).join(", ")}${p.geo_indications > p.geo_top.length ? "…" : ""}</span></dd></div>` : ""}
           ${p.drive_ankara_min != null ? `<div><dt>🚙 Ulaşım</dt><dd>${p.plate === "06" ? "Başkent" : `Ankara'ya ${fmt.lensValue({ format: "duration" }, p.drive_ankara_min)}`}
             <span class="muted">diğer illere ortalama ${fmt.lensValue({ format: "duration" }, p.drive_mean_min)}${p.airports ? ` · ${fmt.int(p.airports)} havalimanı, ${fmt.compact(p.airport_passengers)} yolcu (${esc(p.airport_period)})` : " · havalimanı yok"}</span></dd></div>` : ""}
+          ${p.exports_try_mn != null ? `<div><dt>🚢 İhracat <small>${p.exports_year}</small></dt><dd>${esc(expMain)} ${rank("exports_try_mn")}
+            <span class="muted">${expMain.endsWith("$") ? "" : `${esc(fmt.usdMn(p.exports_usd_mn))} · `}il toplamının ${fmt.pct(p.exports_share)}${p.exports_change != null ? ` · önceki yıla göre ${fmt.signedPct(p.exports_change)}` : ""}; firma merkezine göre</span></dd></div>` : ""}
           ${p.power_mw != null ? `<div><dt>⚡ Enerji</dt><dd>${fmt.int(p.power_mw)} MW ${rank("power_mw")}
-            <span class="muted">${fmt.int(p.power_plants)} santral${p.renewable_share != null ? ` · yenilenebilir ${fmt.pct(p.renewable_share)}` : ""}${p.mine_sites ? ` · ⛏️ ${fmt.int(p.mine_sites)} maden yatağı (${esc(p.mine_commodities.join(", "))})` : ""}${p.tech_parks ? ` · 🧪 ${fmt.int(p.tech_parks)} teknopark` : ""}</span></dd></div>` : ""}
+            <span class="muted">${fmt.int(p.power_plants)} santral${p.renewable_share != null ? ` · yenilenebilir ${fmt.pct(p.renewable_share)}` : ""}${p.mine_sites ? ` · ⛏️ ${fmt.int(p.mine_sites)} maden yatağı (${esc(p.mine_commodities.join(", "))})` : ""}${p.tech_parks ? ` · 🧪 ${fmt.int(p.tech_parks)} teknopark` : ""}${p.dams ? ` · 💧 ${fmt.int(p.dams)} baraj` : ""}</span></dd></div>` : ""}
           ${p.vehicles_per_1000 != null ? `<div><dt>🚗 Araç sahipliği</dt><dd>${fmt.int(p.vehicles_per_1000)} / 1000 kişi ${rank("vehicles_per_1000")}
             <span class="muted">otomobil ${fmt.int(p.cars_per_1000)} / 1000 · ${esc(p.vehicles_month)}</span></dd></div>` : ""}
         </dl>` : ""}

@@ -367,3 +367,11 @@ button.yield.open .caret { transform: rotate(180deg); }
 @media (min-width: 721px) {
   body.has-sub.has-timebar .legend { bottom: 196px; }
 }
+
+/* Katman alt satırı sığmadığında görünmeyen kenarda solma (devamı var; tekerlek ya da kaydırmayla) */
+.lens-sub.clip-r { --fade-r: 48px; }
+.lens-sub.clip-l { --fade-l: 48px; }
+.lens-sub.clip-l, .lens-sub.clip-r {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent);
+}

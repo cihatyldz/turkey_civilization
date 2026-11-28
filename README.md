@@ -8,7 +8,7 @@ aynı fikri Türkiye verisiyle, kendi kodumuzla ve usaciv'de olmayan katmanlarla
 
 **Canlı:** https://cihatyldz.github.io/turkey_civilization/
 
-> Durum: **v0.4**. Ayrıntılar ve sıradaki işler için [docs/ROADMAP.md](docs/ROADMAP.md).
+> Durum: **v0.5**. Ayrıntılar ve sıradaki işler için [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ![turkciv önizleme: Türkiye'nin altıgen strateji haritası](docs/img/onizleme.png)
 
@@ -18,17 +18,18 @@ aynı fikri Türkiye verisiyle, kendi kodumuzla ve usaciv'de olmayan katmanlarla
 - 81 il plakalı sancaklarla (adlar her zaman görünür), **973 ilçe** sınırı ve nüfusu yakın görünümde
 - **Üst çubukta yedi gösterge** (Nüfus, GSYH, Yiyecek, Üretim, Kültür, Bilim, İnanç): her birine tıklayınca ulusal
   rapor (bölgelere ve illere göre sıralama, zaman grafiği); "Türkiye"ye tıklayınca ülke özeti
-- **38 katman, yedi grupta:**
-  - Halk: bölgeler, nüfus, yoğunluk, nüfus değişimi, ilçe yoğunluğu, **memleket bağları**, yerlilik, insani gelişme, bebek ölümü
-  - Ekonomi: GSYH, kişi başı GSYH, tarım ve sanayi katma değeri ve payları, kurulu elektrik gücü
-  - Kültür: müze ziyaretçisi ve sayısı, üniversiteler, tarihî miras, teknoparklar
+- **44 katman, yedi grupta:**
+  - Halk: bölgeler, nüfus, yoğunluk, nüfus değişimi, ilçe yoğunluğu, **memleket bağları**, yerlilik, insani gelişme, bebek ölümü,
+    doğurganlık, medyan yaş
+  - Ekonomi: GSYH, kişi başı GSYH, tarım ve sanayi katma değeri ve payları, **il ihracatı**, kurulu elektrik gücü
+  - Kültür ve eğitim: müze ziyaretçisi ve sayısı, üniversiteler, tarihî miras, teknoparklar, **coğrafi işaretli ürünler**, okullaşma süresi, **beyin göçü**
   - Doğa: orman, tarım, yapılaşma, rakım, engebe
   - İklim (1991–2020): sıcaklık, yağış, ocak, temmuz, don günü
   - Ulaşım: seçili ilden **sürüş süresi**, havalimanı yolcusu, araç sahipliği
   - Afet: deprem, diri fay, **yangınlar** ve yıllık yanan alan
 - **Simgeler:** UNESCO alanları, antik kentler, müzeler, tarihî ibadet yerleri, üniversiteler, otoyol/demiryolu/feribot,
-  havalimanları, limanlar, 1.800 santral, madenler, teknoparklar, 100 ha üstü yangınlar
-- **Zaman makinesi:** nüfus 2007–2025, GSYH 2000–2024, yanan alan 2016–2026; yıl kaydırıcısı ve oynatma
+  havalimanları, limanlar, 1.800 santral, 648 baraj, madenler, teknoparklar, 100 ha üstü yangınlar
+- **Zaman makinesi:** nüfus 2007–2025, GSYH 2000–2024, ihracat 2019–2025, yanan alan 2016–2026; yıl kaydırıcısı ve oynatma
 - **Para birimi:** parasal her değer TL, dolar, euro ya da gram altın cinsinden (TCMB EVDS yıllık ortalama kurları)
 - **İl paneli:** sıralar, rozetler ("en kalabalık 5 il"…), ekonomik yapı, iklim grafiği, ilçeler, memleket bağları
   (hemşehriler nerede yaşıyor, ilde yaşayanlar nereli); **il karşılaştırma** radar grafiğiyle ve **PNG il kartı**
@@ -88,7 +89,7 @@ Branch düzeni ve katkı kuralları: [docs/BRANCHING.md](docs/BRANCHING.md).
 | İl ve ilçe sınırları | [geoBoundaries](https://www.geoboundaries.org/) gbOpen TUR ADM1/ADM2 (OpenStreetMap kaynaklı) | CC BY-SA 2.0 / © OpenStreetMap katkıcıları |
 | Rakım | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen Terrarium; SRTM, ETOPO1 vd.) | Kaynak başına atıf ([liste](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)) |
 | Göller, yollar, demiryolları, limanlar | [Natural Earth](https://www.naturalearthdata.com/) 1:10m | Kamu malı |
-| Nüfus (il, ilçe), memleket matrisi, il GSYH ve sektörler, insani gelişme, müze, bebek ölümü, araçlar | [TÜİK Veri Portalı SDMX](https://veriportali.tuik.gov.tr/) (API anahtarı gerekir) | Kaynak gösterilerek |
+| Nüfus (il, ilçe), memleket matrisi, il GSYH ve sektörler, insani gelişme, müze, bebek ölümü, araçlar, doğurganlık, medyan yaş, okullaşma, beyin göçü | [TÜİK Veri Portalı SDMX](https://veriportali.tuik.gov.tr/) (API anahtarı gerekir) | Kaynak gösterilerek |
 | Nüfus ve GSYH (yedek) | TÜİK verisi, [Eurostat](https://ec.europa.eu/eurostat/) NUTS 3 tabloları üzerinden | Eurostat yeniden kullanım politikası |
 | Arazi örtüsü | [ESA WorldCover 10 m 2021 v200](https://esa-worldcover.org/) | CC BY 4.0 · © ESA WorldCover project 2021 |
 | Depremler | [USGS ComCat](https://earthquake.usgs.gov/data/comcat/) (1900+, M≥4,5) | Kamu malı |
@@ -97,11 +98,13 @@ Branch düzeni ve katkı kuralları: [docs/BRANCHING.md](docs/BRANCHING.md).
 | İklim normalleri | [NASA POWER](https://power.larc.nasa.gov/) 1991–2020 | Kısıtlamasız, kaynak gösterilerek |
 | Döviz kurları, gram altın | [TCMB EVDS](https://evds3.tcmb.gov.tr/) (API anahtarı gerekir) · yedek: [ECB](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) | Kaynak gösterilerek |
 | UNESCO alanları | [UNESCO Dünya Mirası Listesi](https://whc.unesco.org/en/list/) | UNESCO kullanım koşulları |
-| İl merkezleri, antik kentler, müzeler, üniversiteler, ibadet yerleri | [Wikidata](https://www.wikidata.org/) | CC0 |
+| İl merkezleri, antik kentler, müzeler, üniversiteler, ibadet yerleri, barajlar | [Wikidata](https://www.wikidata.org/) | CC0 |
 | Santraller, teknoparklar | [OpenStreetMap](https://www.openstreetmap.org/copyright) (Overpass) | ODbL 1.0 |
 | Havalimanları ve yolcular | [OurAirports](https://ourairports.com/data/), [DHMİ istatistikleri](https://www.dhmi.gov.tr/Sayfalar/Istatistikler.aspx) | Kamu malı / kaynak gösterilerek |
 | Sürüş süreleri | [OSRM](https://project-osrm.org/) (OpenStreetMap yol ağı) | ODbL |
 | Maden yatakları | [USGS MRDS](https://mrdata.usgs.gov/mrds/) | Kamu malı |
+| Coğrafi işaretli ürünler | [TÜRKPATENT Coğrafi İşaret Portalı](https://ci.turkpatent.gov.tr/cografi-isaretler) (tescil listesi) | Resmî sicil, kaynak gösterilerek |
+| İl ihracatı | [TİM iller bazında ihracat](https://tim.org.tr/tr/ihracat-rakamlari) (firmanın kanuni merkezine göre) | Kaynak gösterilerek |
 
 Tüm kaynakların ayrıntısı (URL, indirme tarihi, SHA-256) derleme sırasında `app/data/sources.json`'a yazılır ve sitedeki
 **Rehber** penceresinde görünür.

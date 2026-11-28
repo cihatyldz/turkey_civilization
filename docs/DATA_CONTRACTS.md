@@ -55,6 +55,9 @@ Plaka koduna göre sıralı 81 il. Dizideki indeks `world.owner` değeridir.
 | `hdi`, `hdi_edu`, `hdi_income`, `hdi_life`, `hdi_year` | TÜİK İnsani Gelişme Endeksi ve alt endeksleri. |
 | `museums`, `museum_visitors`, `museum_year` | Müze sayısı ve müze/ören yeri ziyaretçisi. |
 | `infant_mortality`, `infant_year` | Bebek ölüm hızı (‰). |
+| `exports_try_mn`, `exports_usd_mn`, `exports_year`, `exports_share`, `exports_change` | TİM il ihracatı (firmanın kanuni merkezine göre): milyon TL (yıllık ortalama kurla) ve milyon $, il toplamı içindeki pay, önceki yıla göre değişim. |
+| `geo_indications`, `geo_origin`, `geo_top` | TÜRKPATENT tescilli coğrafi işaret sayısı, bunların menşe adı olanları, öne çıkan ürünler `[{name, kind, category}]` (önce menşe adları, sonra en eski tescil). |
+| `fertility`, `median_age`, `school_life`, `brain_drain` (+ `_year`), `brain_drain_cohort` | TÜİK: toplam doğurganlık hızı (çocuk), medyan yaş, beklenen okullaşma süresi (yıl, ISCED 1-8), yükseköğretim mezunlarından yurt dışına göç edenlerin oranı (0-1) ve izlenen mezun grubu (`2010-2019`). |
 | `vehicles_per_1000`, `cars_per_1000`, `vehicles_month` | Bin kişi başına motorlu kara taşıtı ve otomobil (son ay). |
 | `quakes_m5`, `quake_max`, `quake_mw_max`, `fault_km_min` | Merkez üssü il içinde M≥5 deprem sayısı, en büyüğü `{mag, date}`, en yüksek Mw eşdeğeri, en yakın faya uzaklık. |
 | `climate_temp`, `climate_prec`, `climate_jan`, `climate_jul`, `climate_frost_days`, `climate_monthly` | NASA POWER 1991–2020 normalleri: yıllık ortalama sıcaklık (°C), yağış (mm), ocak/temmuz ortalaması, don günü; aylık `{t: [12], p: [12]}`. |
@@ -62,7 +65,7 @@ Plaka koduna göre sıralı 81 il. Dizideki indeks `world.owner` değeridir.
 | `unesco`, `heritage_sites`, `ancient_cities`, `historic_worship`, `universities` | Kültür simgelerinin il içindeki sayıları (UNESCO alanı, tarihî miras toplamı, antik kent, tarihî ibadet yeri, üniversite). |
 | `airports`, `airport_passengers`, `airport_period` | Havalimanı sayısı ve DHMİ yolcu sayısı (dönem etiketiyle). |
 | `drive_ankara_min`, `drive_mean_min` | OSRM: il merkezinden Ankara'ya ve diğer il merkezlerine ortalama sürüş süresi (dk). |
-| `power_plants`, `power_mw`, `renewable_share`, `mine_sites`, `mine_commodities`, `tech_parks` | Santral sayısı, kurulu güç (MW), yenilenebilir payı (0-1), maden yatakları ve başlıca madenler, teknoparklar. |
+| `power_plants`, `power_mw`, `renewable_share`, `mine_sites`, `mine_commodities`, `tech_parks`, `dams` | Santral sayısı, kurulu güç (MW), yenilenebilir payı (0-1), maden yatakları ve başlıca madenler, teknoparklar, Wikidata'daki baraj sayısı. |
 | `districts`, `top_districts` | İlçe sayısı; en kalabalık ilçeler `[{name, population}]`. |
 | `registered_pop`, `diaspora_share`, `native_share` | İl nüfusuna kayıtlı kişi sayısı; bunların başka ilde yaşayan payı; ilde yaşayanlar içinde il nüfusuna kayıtlı olanların payı (0-1). |
 | `burned_ha`, `burned_years`, `burned_worst_year`, `largest_fire` | EFFIS: tamamlanmış yıllarda toplam yanan alan (ha), yıl aralığı, en kötü yıl, en büyük yangın `{date, ha}`. |
@@ -99,7 +102,7 @@ ve `point` için `items: [{n, x, y, p, pn, v?, d?, u?}]` (ad, dünya km, il inde
 ## timeseries.json
 
 Zaman makinesi serileri. Her alan (`population`, `gdp_try_mn`, `gdp_eur_mn`, `gdp_pc_eur`, `gdp_pc_try`,
-`gva_agri_try_mn`, `gva_ind_try_mn`, `gva_serv_try_mn`, `museum_visitors_series`, `burned_ha`) için
+`gva_agri_try_mn`, `gva_ind_try_mn`, `gva_serv_try_mn`, `museum_visitors_series`, `exports_try_mn`, `burned_ha`) için
 `{years: [..], values: [il][yıl], national: [yıl], note?}`; il sırası `provinces.json` ile aynı. Nüfus yılı ADNKS yıl sonudur.
 `burned_ha` serisinin son yılı içinde bulunulan (tamamlanmamış) yangın sezonudur (`note`).
 `gdp_pc_try` = GSYH ÷ yıllık ortalama nüfus.
@@ -127,7 +130,7 @@ source, description}`; `field` provinces.json'daki alan). `regions[]`: `{id, nam
 | `kind` | `sequential`, `diverging` (0 ortada, simetrik alan) ya da `category` (kategori: bölge rengi). |
 | `time` | Varsa lens zaman makinesini destekler: `timeseries.json` anahtarı (`population`, `gdp_try_mn`, `burned_ha`…) ya da `density`, `pop_change`. |
 | `time_domain` | `year`: renk alanı yalnız seçili yıldan (nominal TL); yoksa tüm yıllardan (yıllar karşılaştırılabilir). |
-| `money` | `total` ya da `per_capita`: değer TL'dir, arayüz seçilen para birimine (₺, $, €, gram altın) çevirir; TL'de ölçek yıl içidir. |
+| `money` | `total` ya da `per_capita`: değer TL'dir, arayüz seçilen para birimine (₺, $, €, gram altın) çevirir; TL'de ölçek yıl içidir. Çeviri yıla göre yapıldığından parasal katmanın `time` serisi olmalıdır (test edilir). |
 | `scale` | `linear`, `log`, `sqrt`. |
 | `unit`, `format` | Gösterim: `int`, `eur`, `usd`, `try_mn`, `pct` (işaretli yüzde), `money` (para birimine göre). |
 | `ramp` | Renk rampası adı (`RAMPS`, `app/js/render/palette.js`). |

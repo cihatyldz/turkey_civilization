@@ -81,6 +81,13 @@ LENSES = [
     {"id": "infant", "group": "people", "name": "Bebek ölümü", "emoji": "🍼", "scope": "province", "field": "infant_mortality",
      "kind": "sequential", "scale": "linear", "unit": "‰", "format": "dec1", "ramp": "built", "source": "tuik_sdmx",
      "description": "Bebek ölüm hızı: bin canlı doğumda bir yaşını doldurmadan ölen bebek sayısı (TÜİK Ölüm İstatistikleri)."},
+    {"id": "fertility", "group": "people", "name": "Doğurganlık", "emoji": "👶", "scope": "province", "field": "fertility",
+     "kind": "sequential", "scale": "linear", "unit": "çocuk", "format": "dec2", "ramp": "people", "source": "tuik_sdmx",
+     "description": "Toplam doğurganlık hızı: bir kadının doğurganlık çağı boyunca doğurması beklenen ortalama çocuk sayısı "
+                    "(TÜİK Doğum İstatistikleri). Nüfusun kendini yenilemesi için yaklaşık 2,1 gerekir."},
+    {"id": "median_age", "group": "people", "name": "Medyan yaş", "emoji": "🧓", "scope": "province", "field": "median_age",
+     "kind": "sequential", "scale": "linear", "unit": "yaş", "format": "dec1", "ramp": "built", "source": "tuik_sdmx",
+     "description": "Ortanca yaş: nüfusu yaşa göre iki eşit parçaya bölen yaş (TÜİK ADNKS)."},
     {"id": "agri", "group": "economy", "name": "Tarım (Yiyecek)", "emoji": "🌾", "scope": "province", "field": "gva_agri_try_mn",
      "kind": "sequential", "scale": "log", "unit": "toplam", "format": "money", "money": "total", "ramp": "crop",
      "source": "tuik_sdmx", "time": "gva_agri_try_mn",
@@ -89,6 +96,11 @@ LENSES = [
      "kind": "sequential", "scale": "log", "unit": "toplam", "format": "money", "money": "total", "ramp": "built",
      "source": "tuik_sdmx", "time": "gva_ind_try_mn",
      "description": "Sanayi (madencilik, imalat, enerji) ve inşaat katma değeri (TÜİK Bölgesel Hesaplar), seçilen para biriminde."},
+    {"id": "exports", "group": "economy", "name": "İhracat", "emoji": "🚢", "scope": "province", "field": "exports_try_mn",
+     "kind": "sequential", "scale": "log", "unit": "toplam", "format": "money", "money": "total", "ramp": "gold", "source": "tim_exports", "time": "exports_try_mn",
+     "description": "İl ihracatı (TİM, 2019'dan beri; dolar değerleri o yılın ortalama kuruyla çevrilir). Firmanın kanuni merkezinin "
+                    "bulunduğu ile yazılır: genel merkezlerin toplandığı iller, özellikle İstanbul, üretimin yapıldığı yerden "
+                    "büyük görünür. İl dağılımı Türkiye toplam ihracatının bir kısmını kapsar."},
     {"id": "agri_share", "group": "economy", "name": "Tarımın payı", "emoji": "🚜", "scope": "province", "field": "agri_share",
      "kind": "sequential", "scale": "linear", "unit": "%", "format": "share", "ramp": "crop", "source": "tuik_sdmx",
      "description": "Tarımın il katma değeri içindeki payı (TÜİK, son yıl)."},
@@ -123,6 +135,18 @@ LENSES = [
     {"id": "techparks", "group": "culture", "name": "Teknoparklar", "emoji": "🧪", "scope": "province", "field": "tech_parks",
      "kind": "sequential", "scale": "sqrt", "unit": "teknopark", "format": "int", "ramp": "people", "source": "osm_overpass",
      "description": "İldeki teknopark/teknokent sayısı (OpenStreetMap adlarından; yakın binalar birleştirildi)."},
+    {"id": "geo_indications", "group": "culture", "name": "Coğrafi işaretler", "emoji": "🏷️", "scope": "province",
+     "field": "geo_indications", "kind": "sequential", "scale": "sqrt", "unit": "ürün", "format": "int", "ramp": "crop",
+     "source": "turkpatent_ci",
+     "description": "İlin tescilli coğrafi işaretli ürün sayısı: menşe adı, mahreç işareti ve geleneksel ürün adları "
+                    "(TÜRKPATENT). Antep baklavası, Malatya kayısısı, Rize çayı gibi yöresel ürünler; il panelinde örnekler."},
+    {"id": "school_life", "group": "culture", "name": "Okullaşma süresi", "emoji": "🏫", "scope": "province", "field": "school_life",
+     "kind": "sequential", "scale": "linear", "unit": "yıl", "format": "dec1", "ramp": "people", "source": "tuik_sdmx",
+     "description": "Beklenen okullaşma süresi: bugünkü okullaşma oranları sürerse bir çocuğun ilkokuldan yükseköğretime "
+                    "kadar okulda geçirmesi beklenen yıl (TÜİK, ISCED 1-8)."},
+    {"id": "brain_drain", "group": "culture", "name": "Beyin göçü", "emoji": "✈️", "scope": "province", "field": "brain_drain",
+     "kind": "sequential", "scale": "linear", "unit": "%", "format": "share", "ramp": "built", "source": "tuik_sdmx",
+     "description": "Yükseköğretim mezunlarından yurt dışına göç edenlerin oranı (TÜİK; her yıl on yıllık bir mezun grubu izlenir, ör. 2025 için 2010-2019 mezunları)."},
     {"id": "vehicles", "group": "transport", "name": "Araç sahipliği", "emoji": "🚗", "scope": "province", "field": "vehicles_per_1000",
      "kind": "sequential", "scale": "linear", "unit": "araç / 1000 kişi", "format": "int", "ramp": "people", "source": "tuik_sdmx",
      "description": "Trafiğe kayıtlı motorlu kara taşıtı sayısı, bin kişi başına (TÜİK, son ay)."},
@@ -173,7 +197,7 @@ LENSES = [
 ]
 
 LENS_GROUPS = [{"id": "people", "name": "Halk", "emoji": "👥"}, {"id": "economy", "name": "Ekonomi", "emoji": "💰"},
-               {"id": "culture", "name": "Kültür", "emoji": "🎭"},
+               {"id": "culture", "name": "Kültür ve eğitim", "emoji": "🎭"},
                {"id": "land", "name": "Doğa", "emoji": "🌿"}, {"id": "climate", "name": "İklim", "emoji": "🌡️"},
                {"id": "transport", "name": "Ulaşım", "emoji": "🛣️"}, {"id": "hazard", "name": "Afet", "emoji": "⚠️"}]
 

@@ -191,6 +191,34 @@ geoboundaries_adm2:
   used_for: [İlçe sınırları ve alanları]
   url: https://github.com/wmgeolab/geoBoundaries/raw/main/releaseData/gbOpen/TUR/ADM2/geoBoundaries-TUR-ADM2_simplified.geojson
 
+wikidata_dams:
+  title: Wikidata, Türkiye'deki barajlar
+  publisher: Wikimedia Foundation
+  homepage: https://www.wikidata.org/
+  license: CC0
+  vintage: derleme tarihindeki canlı sorgu (koordinatı ve Türkçe adı olan kayıtlar; hacim ve doluluk bilgisi yok)
+  used_for: [Baraj simgeleri, il baraj sayısı]
+  endpoint: https://query.wikidata.org/sparql
+  query: query/wikidata_dams.sparql
+
+tim_exports:
+  title: TİM, iller bazında ihracat rakamları
+  publisher: Türkiye İhracatçılar Meclisi (Ticaret Bakanlığı verileriyle)
+  homepage: https://tim.org.tr/tr/ihracat-rakamlari
+  license: Kamuya açık yayın · kaynak gösterilerek
+  vintage: yıllık (Aralık dosyasının kümülatif sütunu); ihracatçı firmanın kanuni merkezine göre
+  used_for: [İhracat katmanı, il paneli]
+  url: https://tim.org.tr/files/downloads/rakamlar/{year}/12/{year}-12-iller-bazinda-rakamlar.xlsx
+
+turkpatent_ci:
+  title: TÜRKPATENT, tescilli coğrafi işaretler ve geleneksel ürün adları
+  publisher: Türk Patent ve Marka Kurumu
+  homepage: https://ci.turkpatent.gov.tr/cografi-isaretler
+  license: Kamuya açık resmî sicil · kaynak gösterilerek
+  vintage: derleme tarihindeki tescil listesi (liste sayfaları)
+  used_for: [Coğrafi işaret katmanı, il paneli]
+  url: https://ci.turkpatent.gov.tr/cografi-isaretler
+
 effis:
   title: Copernicus EFFIS yanan alan haritalaması
   publisher: Avrupa Orman Yangını Bilgi Sistemi (EFFIS) · Copernicus Acil Durum Yönetimi
