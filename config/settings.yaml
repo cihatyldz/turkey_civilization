@@ -71,6 +71,13 @@ quakes:
     "2023-02-06@7.8": Pazarcık (Kahramanmaraş) depremi
     "2023-02-06@7.5": Elbistan (Kahramanmaraş) depremi
 
+fires:
+  # EFFIS yıllık yanan alan katmanları (modis.ba.poly.YYYY) ve içinde bulunulan yangın sezonu (season)
+  first_year: 2016
+  last_year: 2025
+  season_year: 2026
+  marker_min_ha: 100      # haritada simgeyle gösterilecek en küçük yangın
+
 transport:
   # DHMİ istatistik tablosundaki havalimanı adı ("(*)" atılmış) → IATA kodu (konum OurAirports'tan).
   # DHMİ yeni bir havalimanı eklerse derleme durur ve buraya eklenmesini ister.
