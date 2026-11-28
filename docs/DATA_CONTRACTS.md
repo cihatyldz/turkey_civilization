@@ -72,6 +72,7 @@ Plaka koduna göre sıralı 81 il. Dizideki indeks `world.owner` değeridir.
 | `drive_ankara_min`, `drive_mean_min` | OSRM: il merkezinden Ankara'ya ve diğer il merkezlerine ortalama sürüş süresi (dk). |
 | `power_plants`, `power_mw`, `renewable_share`, `mine_sites`, `mine_commodities`, `tech_parks`, `dams` | Santral sayısı, kurulu güç (MW), yenilenebilir payı (0-1), maden yatakları ve başlıca madenler, teknoparklar, Wikidata'daki baraj sayısı. |
 | `districts`, `top_districts` | İlçe sayısı; en kalabalık ilçeler `[{name, population}]`. |
+| `born_pop`, `born_away_share`, `born_here_share` | Doğum yeri matrisi: ilde doğanlar; bunların başka ilde yaşayan payı; ilde yaşayanlar içinde o ilde doğanların payı (0-1). |
 | `registered_pop`, `diaspora_share`, `native_share` | İl nüfusuna kayıtlı kişi sayısı; bunların başka ilde yaşayan payı; ilde yaşayanlar içinde il nüfusuna kayıtlı olanların payı (0-1). |
 | `burned_ha`, `burned_years`, `burned_worst_year`, `largest_fire` | EFFIS: tamamlanmış yıllarda toplam yanan alan (ha), yıl aralığı, en kötü yıl, en büyük yangın `{date, ha}`. |
 | `ranks` | 81 il içinde sıra (1 = en yüksek); `ranks` içindeki her anahtar aynı adlı alanın sırasıdır (nüfus, GSYH, iklim, kültür, yangın…). |
@@ -93,6 +94,11 @@ ya da -1; `name` config'teki yaygın ad). `faults`: `{slip, rate, pts: [x0, y0, 
 
 `{version, year, matrix}`: `matrix[a][b]`, `a` ilinin nüfusuna kayıtlı olup `b` ilinde yaşayan kişi sayısı
 (TÜİK ADNKS "nüfusa kayıtlı olunan il × ikamet ili"). Satır toplamı `registered_pop`, sütun toplamı ikamet nüfusudur.
+
+## birthplace.json
+
+`{version, year, matrix}`: `matrix[a][b]`, `a` ilinde doğup `b` ilinde yaşayan kişi (TÜİK ADNKS doğum ili × ikamet ili;
+yurt dışı doğumlular ve bilinmeyenler dahil değil). Ömür boyu iller arası göçün göstergesi; biçim `registry.json` ile aynı.
 
 ## drive.json
 
@@ -130,7 +136,7 @@ source, description}`; `field` provinces.json'daki alan). `regions[]`: `{id, nam
 | `id`, `group`, `name`, `emoji`, `description`, `source` | Kimlik ve metinler; `source` sources.json kimliği. |
 | `scope` | `province` (değer `provinces[].field`) ya da `cell` (değer `world[field][i]`). |
 | `field` | Okunacak alan; noktalı yol olabilir (`cover_pct.forest`). |
-| `overlay` | `quakes` ya da `faults`: `quakes.json`'dan deprem daireleri ve/veya fay çizgileri; `registry`: seçili ilden memleket okları. |
+| `overlay` | `quakes` ya da `faults`: `quakes.json`'dan deprem daireleri ve/veya fay çizgileri; `registry` / `birthplace`: seçili ilden memleket ya da doğum yeri okları. |
 | `dynamic` | `drive`: değer seçili ile göre `drive.json`'dan hesaplanır (sürüş süresi). |
 | `kind` | `sequential`, `diverging` (0 ortada, simetrik alan) ya da `category` (kategori: bölge rengi). |
 | `time` | Varsa lens zaman makinesini destekler: `timeseries.json` anahtarı (`population`, `gdp_try_mn`, `burned_ha`…) ya da `density`, `pop_change`. |

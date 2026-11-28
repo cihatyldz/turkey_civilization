@@ -46,6 +46,7 @@
 - [x] **Sağlık** (Sağlık Bakanlığı yıllığı 2024): hastane yatağı ve hekim katmanları, il paneli
 - [x] **Hava kalitesi** (EEA 2022): 152 istasyon, PM10 düzeyine göre renkli simgeler, il panelinde istasyon ortalaması
 - [x] **Deprem tehlikesi** (ESHM20, 475 yıllık PGA): altıgen katmanı, il panelinde ortalama ve en yüksek PGA
+- [x] **Göç (doğum yeri)** (TÜİK doğum ili × ikamet ili 2025): katman, oklar, il panelinde iki yönlü liste
 - [x] İl paneli açıkken katman satırı aktif katmana kayar
 
 ## Sıradaki adaylar
@@ -62,7 +63,7 @@
 ### Diğer
 
 - **Resmî deprem tehlikesi:** AFAD TDTH (sunucu otomatik erişime bağlantıyı kapatıyor; şimdilik ESHM20 kullanılıyor)
-- **İç göç akışları** (TÜİK il-il göç matrisi), memleket bağları gibi oklarla
+- **Yıllık iç göç akışları:** TÜİK API'sinde il-il yıllık göç matrisi yok (DF_ICGOC_T01 yalnız Türkiye); ömür boyu göç doğum yeri matrisiyle gösteriliyor
 
 ### Hassas, önerilmiyor
 

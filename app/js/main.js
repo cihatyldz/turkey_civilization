@@ -44,7 +44,8 @@ async function main() {
     loadJSON("timeseries", true), loadJSON("quakes", true)]);
   const markers = new Markers(await loadJSON("markers", true));
   const drive = await loadJSON("drive", true);
-  const [districtsData, registry] = await Promise.all([loadJSON("districts", true), loadJSON("registry", true)]);
+  const [districtsData, registry, birthplace] = await Promise.all([loadJSON("districts", true), loadJSON("registry", true), loadJSON("birthplace", true)]);
+  const matrices = { registry, birthplace }; // il × il matrisleri: memleket ve doğum yeri (oklar ve panel listeleri)
   const districts = districtsData?.districts || null;
   const growth = growthRanks(timeseries);
 
@@ -62,7 +63,7 @@ async function main() {
   const timeline = timeseries ? new Timeline(timeseries, provinces, money) : null;
   // Zaman serisi yoksa zaman lenslerini (nüfus değişimi) gösterme
   lenses.lenses = lenses.lenses.filter((l) => (l.time !== "pop_change" || timeline) && (l.dynamic !== "drive" || drive)
-    && (!l.overlay || (l.overlay === "registry" ? registry : quakes)));
+    && (!l.overlay || (l.overlay in matrices ? matrices[l.overlay] : quakes)));
   const districtEdges = buildDistrictEdges(grid, world);
   const lensById = Object.fromEntries(lenses.lenses.map((l) => [l.id, l]));
   const timeLens = (id) => (id && timeline?.supports(lensById[id]) ? lensById[id] : null);
@@ -146,11 +147,11 @@ async function main() {
     const rpx = grid.radius * cam.scale;
     drawDistrictEdges(ctx, cam, dpr, districtEdges, rpx);
     if (state.symbols.length) markers.drawLines(ctx, cam, dpr, state.symbols);
-    if (overlay && overlay !== "registry" && quakes) drawSeismic(ctx, cam, dpr, quakes, { faults: true, events: overlay === "quakes", strong: overlay === "faults" });
+    if (overlay && !(overlay in matrices) && quakes) drawSeismic(ctx, cam, dpr, quakes, { faults: true, events: overlay === "quakes", strong: overlay === "faults" });
     if (state.symbols.length) markers.drawPoints(ctx, cam, dpr, state.symbols, grid.radius * cam.scale);
     banners.draw(ctx, cam, dpr, grid.radius * cam.scale, state.selected, state.compare);
     drawDistrictLabels(ctx, cam, dpr, districts, rpx, banners.boxes);
-    if (overlay === "registry" && registry) drawRegistryArrows(ctx, cam, dpr, provinces, registry.matrix, state.selected);
+    if (matrices[overlay]) drawRegistryArrows(ctx, cam, dpr, provinces, matrices[overlay].matrix, state.selected);
     if (animating || pulsing) requestDraw();
   }
 
@@ -202,6 +203,7 @@ async function main() {
       provinces,
       badges: badgesFor(provinces[i], provinces, { growthRank: growth?.[i] }),
       registry: registry ? { year: registry.year, row: registry.matrix[i], col: registry.matrix.map((r) => r[i]) } : null,
+      birthplace: birthplace ? { year: birthplace.year, row: birthplace.matrix[i], col: birthplace.matrix.map((r) => r[i]) } : null,
       symbols: markers.provinceSummary(i),
       year: timeLens(state.lens) ? timeline.clampYear(timeLens(state.lens), state.year) : null,
     });
