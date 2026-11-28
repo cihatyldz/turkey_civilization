@@ -210,6 +210,15 @@ tim_exports:
   used_for: [İhracat katmanı, il paneli]
   url: https://tim.org.tr/files/downloads/rakamlar/{year}/12/{year}-12-iller-bazinda-rakamlar.xlsx
 
+turkpatent_ci:
+  title: TÜRKPATENT, tescilli coğrafi işaretler ve geleneksel ürün adları
+  publisher: Türk Patent ve Marka Kurumu
+  homepage: https://ci.turkpatent.gov.tr/cografi-isaretler
+  license: Kamuya açık resmî sicil · kaynak gösterilerek
+  vintage: derleme tarihindeki tescil listesi (liste sayfaları)
+  used_for: [Coğrafi işaret katmanı, il paneli]
+  url: https://ci.turkpatent.gov.tr/cografi-isaretler
+
 effis:
   title: Copernicus EFFIS yanan alan haritalaması
   publisher: Avrupa Orman Yangını Bilgi Sistemi (EFFIS) · Copernicus Acil Durum Yönetimi

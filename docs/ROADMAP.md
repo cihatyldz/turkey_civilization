@@ -35,6 +35,7 @@
 ## Sonraki sürüm (develop)
 
 - [x] **Toplum katmanları** (TÜİK): doğurganlık, medyan yaş, beklenen okullaşma süresi, beyin göçü; rozetler
+- [x] **Coğrafi işaretler** (TÜRKPATENT, 1.915 tescil): katman, il panelinde öne çıkan ürünler, rozet
 - [x] **İl ihracatı** (TİM 2019–2025): katman, zaman makinesi, para birimi çevirisi, il paneli
 - [x] **Barajlar** (Wikidata, 648): simgeler, kurulu güç, akarsu; il panelinde baraj sayısı
 - [x] Katman satırı sığmadığında kenar solması ve tekerlekle kaydırma; Kültür grubu "Kültür ve eğitim"
@@ -47,7 +48,6 @@
 |---|---|
 | Kütüphaneler | TÜİK SDMX'te yok; OSM'de ~800 kayıt (resmî sayının altında), il sıralaması yanıltıcı olur |
 | Tarım ürün çeşitliliği | TÜİK bitkisel üretim SDMX'te yok |
-| Coğrafi işaretli ürünler = lüks kaynaklar | TÜRKPATENT CI portalı (ci.turkpatent.gov.tr) |
 | Baraj doluluğu | Yalnız bazı şehirlerde (İSKİ, İZSU), sürekli güncelleme ister |
 | Sulama (DSİ), taşkın riski (JRC) | Açık il verisi sınırlı |
 

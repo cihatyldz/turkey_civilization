@@ -23,6 +23,7 @@ const RULES = [
   { emoji: "✈️", text: "Beyin göçünde ilk 5", test: (p) => p.ranks.brain_drain <= 5 },
   { emoji: "⚡", text: "Kurulu güçte ilk 5", test: (p) => p.ranks.power_mw <= 5 },
   { emoji: "🧪", text: "Teknoparkta ilk 5", test: (p) => p.ranks.tech_parks <= 5 },
+  { emoji: "🏷️", text: "Coğrafi işarette ilk 5", test: (p) => p.ranks.geo_indications <= 5 },
   { emoji: "🎭", text: "Müze ziyaretçisinde ilk 5", test: (p) => p.ranks.museum_visitors <= 5 },
 ];
 

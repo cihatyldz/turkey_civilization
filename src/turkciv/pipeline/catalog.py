@@ -135,6 +135,11 @@ LENSES = [
     {"id": "techparks", "group": "culture", "name": "Teknoparklar", "emoji": "🧪", "scope": "province", "field": "tech_parks",
      "kind": "sequential", "scale": "sqrt", "unit": "teknopark", "format": "int", "ramp": "people", "source": "osm_overpass",
      "description": "İldeki teknopark/teknokent sayısı (OpenStreetMap adlarından; yakın binalar birleştirildi)."},
+    {"id": "geo_indications", "group": "culture", "name": "Coğrafi işaretler", "emoji": "🏷️", "scope": "province",
+     "field": "geo_indications", "kind": "sequential", "scale": "sqrt", "unit": "ürün", "format": "int", "ramp": "crop",
+     "source": "turkpatent_ci",
+     "description": "İlin tescilli coğrafi işaretli ürün sayısı: menşe adı, mahreç işareti ve geleneksel ürün adları "
+                    "(TÜRKPATENT). Antep baklavası, Malatya kayısısı, Rize çayı gibi yöresel ürünler; il panelinde örnekler."},
     {"id": "school_life", "group": "culture", "name": "Okullaşma süresi", "emoji": "🏫", "scope": "province", "field": "school_life",
      "kind": "sequential", "scale": "linear", "unit": "yıl", "format": "dec1", "ramp": "people", "source": "tuik_sdmx",
      "description": "Beklenen okullaşma süresi: bugünkü okullaşma oranları sürerse bir çocuğun ilkokuldan yükseköğretime "
