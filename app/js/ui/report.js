@@ -70,6 +70,15 @@ function render(ctx) {
   panel.hidden = false;
   for (const b of document.querySelectorAll("#yields [data-report]")) b.classList.toggle("open", b.dataset.report === state.key);
   $("#btn-home").classList.toggle("open", state.key === "nation");
+  anchor(panel, state.key === "nation" ? $("#btn-home") : document.querySelector(`#yields [data-report="${state.key}"]`));
+}
+
+function anchor(panel, btn) {
+  if (!btn || window.innerWidth <= 720) { panel.style.left = panel.style.top = ""; return; } // mobilde CSS tam genişlik
+  const r = btn.getBoundingClientRect();
+  const left = Math.max(8, Math.min(r.left, window.innerWidth - panel.offsetWidth - 8));
+  panel.style.left = `${Math.round(left)}px`;
+  panel.style.top = `${Math.round(r.bottom + 6)}px`;
 }
 
 function valueText(y, v, year, money) {
