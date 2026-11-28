@@ -41,7 +41,7 @@ def fire_layers(frame, settings, fetcher, layers: dict, provinces: list[dict], i
         p["burned_years"] = f"{hist[0]}–{hist[-1]}"
         worst = max(hist, key=lambda y: s[y])
         p["burned_worst_year"] = worst if s[worst] > 0 else None
-        mine = [b for b in big if b["name"].startswith(p["name"] + " ")]
+        mine = [b for b in big if b["name"].startswith(p["name"] + " ") and b["year"] in hist]  # toplamla aynı dönem
         if mine:
             top = max(mine, key=lambda b: b["area_ha"])
             p["largest_fire"] = {"date": top["date"], "ha": round(top["area_ha"])}

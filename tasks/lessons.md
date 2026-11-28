@@ -43,6 +43,8 @@ Biçim: **Kural** · neden (yaşanan olay).
 
 - **Bash heredoc'ta regex ve kesme işareti yazma.** · `\b` geri silme karakterine dönüştü (districts.py). Betiği dosyaya yaz.
 - **Windows'ta 1970 öncesi tarih.** · `datetime.fromtimestamp` hata verir; `epoch + timedelta`.
+- **`git add -A` kullanma; dosyaları adıyla ekle ve `git status`'a bak.** · Kullanıcının o sırada kök klasöre koyduğu
+  `claudemd.jpg` yangın commit'ine girip herkese açık depoya push edildi.
 - **Test sonucunu çıkış koduyla kontrol et, `grep` ile süzme.** · `run.mjs … | grep … && git commit` zincirinde grep başarılı
   olduğu için düşen senaryoya rağmen commit atıldı. Önce testi çalıştır, çıkış kodu 0 ise ayrı komutla commit et.
 - **Tarayıcı testinde tek seferlik `ERR_CONNECTION_REFUSED` olabilir.** · Yerel sunucu anlık reddetti; tekrar çalıştır,

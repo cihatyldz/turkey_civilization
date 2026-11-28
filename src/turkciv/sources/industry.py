@@ -33,7 +33,10 @@ COMMODITY_TR = {"Chromium": "Krom", "Boron-Borates": "Bor", "Copper": "Bakır", 
                 "Manganese": "Manganez", "Magnesite": "Manyezit", "Gold": "Altın", "Lead": "Kurşun", "Tungsten": "Tungsten",
                 "Silver": "Gümüş", "Coal": "Kömür", "Uranium": "Uranyum", "Nickel": "Nikel", "Barium-Barite": "Barit",
                 "Fluorine-Fluorite": "Florit", "Sulfur": "Kükürt", "Molybdenum": "Molibden", "Salt": "Tuz", "Perlite": "Perlit",
-                "Emery": "Zımpara taşı", "Talc-Soapstone": "Talk", "Asbestos": "Asbest", "Feldspar": "Feldspat"}
+                "Emery": "Zımpara taşı", "Talc-Soapstone": "Talk", "Asbestos": "Asbest", "Feldspar": "Feldspat",
+                "Cadmium": "Kadmiyum", "Cobalt": "Kobalt", "Ferrochrome": "Ferrokrom", "REE": "Nadir toprak elementleri",
+                "Silica": "Silis", "Sodium": "Sodyum tuzları", "Sulfur-Pyrite": "Pirit"}
+COMMODITY_SKIP = {"Contained or Metal"}  # MRDS'te maden adı değil, alan etiketi
 EXCLUDE_TECH = re.compile(r"Koleji|Otopark|Eczane|Konteyner|inşaat|Ofis|Lisesi|Okulu|Cafe|Kafe|Durak|Kapı", re.I)
 
 
@@ -109,14 +112,17 @@ def load_mines(fetcher: Fetcher, catalog: dict) -> list[dict]:
     with zipfile.ZipFile(path) as z:
         name = next(n for n in z.namelist() if n.endswith(".csv"))
         text = z.read(name).decode("latin-1")
-    out = []
+    out, unknown = [], set()
     for r in csv.DictReader(io.StringIO(text)):
         if r.get("country") != "Turkey" or not r.get("latitude"):
             continue
-        commods = [c.strip() for c in (r.get("commod1") or "").split(",") if c.strip()]
+        commods = [c.strip() for c in (r.get("commod1") or "").split(",") if c.strip() and c.strip() not in COMMODITY_SKIP]
         if not commods:
             continue
+        unknown |= {c for c in commods if c not in COMMODITY_TR}
         tr = [COMMODITY_TR.get(c, c) for c in commods]
         out.append({"name": r["site_name"].strip() or tr[0], "lon": float(r["longitude"]), "lat": float(r["latitude"]),
                     "commodities": tr, "status": r.get("dev_stat") or "", "url": r.get("url") or None})
+    if unknown:
+        raise ValueError(f"MRDS: Türkçesi olmayan maden adları, COMMODITY_TR'ye ekleyin: {sorted(unknown)}")
     return out

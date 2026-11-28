@@ -15,8 +15,9 @@ Uzun vadeli yol haritası: `docs/ROADMAP.md`.
   - [ ] Coğrafi işaretli ürünler (TÜRKPATENT)
   - [ ] Barajlar ve doluluk (Wikidata/OSM, İSKİ/İZSU)
   - [ ] Sulama (DSİ), taşkın riski (JRC)
-- [ ] ROADMAP, README, DATA_CONTRACTS güncelle (ilçe, memleket, yangın alanları)
-- [ ] Sürüm v0.4.0: `develop` → `main`, etiket, push; arka plan sunucusunu kapat
+- [x] ROADMAP, README, DATA_CONTRACTS güncelle (v0.3 ve v0.4 dahil)
+- [x] Üst çubuk: üzerine gelince ipucu yok, rapor tıklanan göstergenin altında
+- [ ] Sürüm v0.4.0: `develop` → `main`, etiket, push; Pages yayınını kontrol et
 
 ## Sonuçlar
 
