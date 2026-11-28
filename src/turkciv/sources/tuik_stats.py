@@ -20,6 +20,13 @@ INFANT = ("DF_OLUM_IL_BOH_C", "1.0")
 VEHICLES = ("DF_MOTORLU_KARA_TASIT_ILLER_V3", "1.0")
 DISTRICTS = ("DF_ADNKS_T22", "1.1")    # İl/ilçe merkezi ve belde/köy nüfusu, ilçelere göre
 REGISTRY = ("DF_ADNKS_T09", "1.1")     # Nüfusa kayıtlı il × ikamet ili
+# Toplum göstergeleri: (akış, il boyutu, satır seçimi); her biri il × yıl tek değer olmalı
+SOCIETY = {
+    "fertility": (("DF_DOGUM_IL_TDH_C", "1.0"), "REF_AREA", None),                                     # toplam doğurganlık hızı
+    "median_age": (("DF_ADNKS_T23", "1.1"), "IKAMET_YERI", lambda r: r.get("SEX") == "_T"),            # ortanca yaş
+    "school_life": (("DF_MUHTEMEL_EGITIM_SURE_ISCED_1_8", "1.0"), "REF_AREA", lambda r: r.get("CINSIYET") == "_T"),
+    "brain_drain": (("DF_YO_MEZUN_BEYIN_GOCU_ORAN", "1.0"), "REF_AREA", lambda r: r.get("CINSIYET") == "_T"),  # %
+}
 
 SECTORS = {"A": "agri", "BTF": "ind", "GTU": "serv"}  # A3 kırılımı
 
@@ -95,6 +102,14 @@ def load(tuik: Tuik, index: NameIndex) -> dict:
             elif r.get("ARAC_TUR") == "1":
                 cars[plate] = r["OBS_VALUE"]
 
+    society, society_tr = {}, {}
+    for key, (flow, dim, keep) in SOCIETY.items():
+        rows = [r for r in tuik.rows(*flow) if keep is None or keep(r)]
+        society[key] = by_province_unique(rows, dim, nuts, key)
+        society_tr[key] = {int(str(r["TIME_PERIOD"])[:4]): r["OBS_VALUE"] for r in rows if r.get(dim) == "TR" and r["OBS_VALUE"] is not None}
+    # beyin göçü: her yıl bir mezuniyet dönemine karşılık gelir (ör. 2025 → 2010-2019 mezunları)
+    cohorts = {int(str(r["TIME_PERIOD"])[:4]): r.get("MEZUNIYET_GRUP__label") for r in tuik.rows(*SOCIETY["brain_drain"][0])}
+
     return {
         "source": "tuik",
         "nuts3": {plate: code for code, plate in nuts.items()},
@@ -113,7 +128,29 @@ def load(tuik: Tuik, index: NameIndex) -> dict:
         "museum_visitors": visitors,
         "infant_mortality": infant,
         "vehicles": {"month": last_month, "total": vehicles, "cars": cars},
+        "society": society,
+        "society_tr": society_tr,
+        "brain_drain_cohorts": cohorts,
     }
+
+
+def by_province_unique(rows: list[dict], dim: str, nuts: dict[str, str], label: str) -> dict[str, dict[int, float]]:
+    """by_province, ama aynı il ve yıl için farklı iki değer gelirse (seçilmemiş bir boyut) hata verir."""
+    seen: dict[tuple[str, int], float] = {}
+    for r in rows:
+        plate = nuts.get(r.get(dim, ""))
+        if plate is None or r["OBS_VALUE"] is None:
+            continue
+        k = (plate, int(str(r["TIME_PERIOD"])[:4]))
+        if k in seen and seen[k] != r["OBS_VALUE"]:
+            raise ValueError(f"TÜİK {label}: {k} için birden çok değer ({seen[k]}, {r['OBS_VALUE']}); bir boyut seçilmemiş")
+        seen[k] = r["OBS_VALUE"]
+    if len({p for p, _ in seen}) != 81:
+        raise ValueError(f"TÜİK {label}: 81 il bekleniyordu, {len({p for p, _ in seen})} bulundu")
+    out: dict[str, dict[int, float]] = {}
+    for (p, y), v in seen.items():
+        out.setdefault(p, {})[y] = v
+    return out
 
 
 def museum_totals(rows: list[dict], nuts: dict[str, str]) -> dict[str, dict[int, float]]:

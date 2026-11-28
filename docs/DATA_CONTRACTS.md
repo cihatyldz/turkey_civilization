@@ -55,6 +55,7 @@ Plaka koduna göre sıralı 81 il. Dizideki indeks `world.owner` değeridir.
 | `hdi`, `hdi_edu`, `hdi_income`, `hdi_life`, `hdi_year` | TÜİK İnsani Gelişme Endeksi ve alt endeksleri. |
 | `museums`, `museum_visitors`, `museum_year` | Müze sayısı ve müze/ören yeri ziyaretçisi. |
 | `infant_mortality`, `infant_year` | Bebek ölüm hızı (‰). |
+| `fertility`, `median_age`, `school_life`, `brain_drain` (+ `_year`), `brain_drain_cohort` | TÜİK: toplam doğurganlık hızı (çocuk), medyan yaş, beklenen okullaşma süresi (yıl, ISCED 1-8), yükseköğretim mezunlarından yurt dışına göç edenlerin oranı (0-1) ve izlenen mezun grubu (`2010-2019`). |
 | `vehicles_per_1000`, `cars_per_1000`, `vehicles_month` | Bin kişi başına motorlu kara taşıtı ve otomobil (son ay). |
 | `quakes_m5`, `quake_max`, `quake_mw_max`, `fault_km_min` | Merkez üssü il içinde M≥5 deprem sayısı, en büyüğü `{mag, date}`, en yüksek Mw eşdeğeri, en yakın faya uzaklık. |
 | `climate_temp`, `climate_prec`, `climate_jan`, `climate_jul`, `climate_frost_days`, `climate_monthly` | NASA POWER 1991–2020 normalleri: yıllık ortalama sıcaklık (°C), yağış (mm), ocak/temmuz ortalaması, don günü; aylık `{t: [12], p: [12]}`. |

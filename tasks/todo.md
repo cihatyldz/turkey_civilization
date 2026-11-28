@@ -5,6 +5,11 @@ Uzun vadeli yol haritası: `docs/ROADMAP.md`.
 
 ## Şu an
 
+- [x] Rapor düğmeleri (Kişi başı, Tümünü göster) ve kişi başı tutarlılığı → v0.4.1
+- [x] TÜİK toplum katmanları: doğurganlık, medyan yaş, beklenen okullaşma süresi, beyin göçü (feature/tuik-toplum)
+- [ ] Barajlar simge katmanı (Wikidata)
+- [ ] TİM il ihracatı, TÜRKPATENT coğrafi işaretler: yapılabilirlik
+
 - [x] İlçeler (973) ve memleket bağları (TÜİK ADNKS) → `develop`
 - [x] Yangınlar ve yanan alan (Copernicus EFFIS 2016–2026) → `develop`
 - [x] Claude Code yapılandırması: CLAUDE.md'ler, agent'lar, skill'ler, `tests/browser/` depoya

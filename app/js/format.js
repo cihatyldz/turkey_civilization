@@ -36,6 +36,7 @@ export function lensValue(lens, v) {
   if (lens.format === "try_mn") return tryMn(v);
   if (lens.format === "duration") return v >= 60 ? `${Math.floor(v / 60)} sa ${Math.round(v % 60)} dk` : `${Math.round(v)} dk`;
   if (lens.format === "share") return `%${nf1.format(v * 100)}`;
+  if (lens.format === "dec2") return `${v.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${lens.unit ? " " + lens.unit : ""}`;
   if (lens.format === "dec3") return v.toLocaleString("tr-TR", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   if (lens.format === "dec1") return `${nf1.format(v)}${lens.unit ? " " + lens.unit : ""}`;
   const s = Math.abs(v) >= 1e5 ? compact(v) : int(v);

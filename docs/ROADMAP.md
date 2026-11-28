@@ -32,6 +32,11 @@
 - [x] **Üst çubuk usaciv gibi:** göstergeler tıklanınca altlarında ulusal rapor; üzerine gelince ipucu kutusu yok
 - [x] Tarayıcı senaryoları depoda (`tests/browser/`), Claude Code yapılandırması (`CLAUDE.md`, ajanlar, skill'ler)
 
+## Sonraki sürüm (develop)
+
+- [x] **Toplum katmanları** (TÜİK): doğurganlık, medyan yaş, beklenen okullaşma süresi, beyin göçü; rozetler
+- [x] Katman satırı sığmadığında kenar solması ve tekerlekle kaydırma; Kültür grubu "Kültür ve eğitim"
+
 ## Sıradaki adaylar
 
 ### Yapılabilirliği araştırılıyor
@@ -44,7 +49,6 @@
 | Coğrafi işaretli ürünler = lüks kaynaklar | TÜRKPATENT CI portalı (ci.turkpatent.gov.tr) |
 | Barajlar | Wikidata'da ~650 baraj (konumlu, hacim bilgisi yok); doluluk yalnız bazı şehirlerde (İSKİ, İZSU) |
 | Sulama (DSİ), taşkın riski (JRC) | Açık il verisi sınırlı |
-| Doğurganlık, medyan yaş, okullaşma süresi, beyin göçü | TÜİK SDMX'te il düzeyinde var |
 
 ### Diğer
 

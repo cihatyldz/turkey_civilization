@@ -10,7 +10,7 @@ from turkciv.pipeline.world import WATER_LAND, WATER_SEA, Frame
 
 RANKED = ("population", "density", "gdp_try_mn", "gdp_pc_eur", "area_km2", "forest_pct", "crop_pct",
           "gva_agri_try_mn", "gva_ind_try_mn", "agri_share", "ind_share", "serv_share", "hdi", "museum_visitors", "museums",
-          "infant_mortality", "vehicles_per_1000")
+          "infant_mortality", "vehicles_per_1000", "fertility", "median_age", "school_life", "brain_drain")
 
 
 def polygon_area_km2(geometry: dict) -> float:
