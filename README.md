@@ -28,7 +28,7 @@ aynı fikri Türkiye verisiyle, kendi kodumuzla ve usaciv'de olmayan katmanlarla
   - Ulaşım: seçili ilden **sürüş süresi**, havalimanı yolcusu, araç sahipliği
   - Afet: deprem, diri fay, **yangınlar** ve yıllık yanan alan
 - **Simgeler:** UNESCO alanları, antik kentler, müzeler, tarihî ibadet yerleri, üniversiteler, otoyol/demiryolu/feribot,
-  havalimanları, limanlar, 1.800 santral, 648 baraj, madenler, teknoparklar, 100 ha üstü yangınlar
+  havalimanları, limanlar, 1.800 santral, 648 baraj, 152 hava kalitesi istasyonu, madenler, teknoparklar, 100 ha üstü yangınlar
 - **Zaman makinesi:** nüfus 2007–2025, GSYH 2000–2024, ihracat 2019–2025, yanan alan 2016–2026; yıl kaydırıcısı ve oynatma
 - **Para birimi:** parasal her değer TL, dolar, euro ya da gram altın cinsinden (TCMB EVDS yıllık ortalama kurları)
 - **İl paneli:** sıralar, rozetler ("en kalabalık 5 il"…), ekonomik yapı, iklim grafiği, ilçeler, memleket bağları
@@ -104,6 +104,7 @@ Branch düzeni ve katkı kuralları: [docs/BRANCHING.md](docs/BRANCHING.md).
 | Sürüş süreleri | [OSRM](https://project-osrm.org/) (OpenStreetMap yol ağı) | ODbL |
 | Maden yatakları | [USGS MRDS](https://mrdata.usgs.gov/mrds/) | Kamu malı |
 | Coğrafi işaretli ürünler | [TÜRKPATENT Coğrafi İşaret Portalı](https://ci.turkpatent.gov.tr/cografi-isaretler) (tescil listesi) | Resmî sicil, kaynak gösterilerek |
+| Hava kalitesi istasyonları (PM10, PM2,5, NO₂) | [EEA istasyon yıllık istatistikleri](https://zenodo.org/records/17085064) (Ulusal Hava Kalitesi İzleme Ağı) | CC BY 4.0 |
 | Hastane yatağı, hekim | [Sağlık Bakanlığı Sağlık İstatistikleri Yıllığı](https://www.saglik.gov.tr/TR-114952/saglik-istatistikleri-yilligi-2024.html) (il tabloları) | Kaynak gösterilerek |
 | Turizm (geceleme, doluluk) | [Kültür ve Turizm Bakanlığı konaklama istatistikleri](https://yigm.ktb.gov.tr/TR-201120/konaklama-istatistikleri.html) | Kaynak gösterilerek |
 | İl ihracatı | [TİM iller bazında ihracat](https://tim.org.tr/tr/ihracat-rakamlari) (firmanın kanuni merkezine göre) | Kaynak gösterilerek |

@@ -8,7 +8,7 @@ Uzun vadeli yol haritası: `docs/ROADMAP.md`.
 - [ ] Yeni fikirler (araştırma sonucu):
   - [x] Turizm: Kültür ve Turizm Bak. 2025 konaklama bülteni, il/ilçe geliş-geceleme-doluluk (Bakanlık belgeli tesisler)
   - [x] Sağlık: Sağlık İstatistikleri Yıllığı 2024 PDF, Tablo 7.20 (yatak) ve 10.12 (hekim), pypdf ile
-  - [ ] Hava kalitesi: EEA istasyon yıllık ortalamaları (Zenodo parquet, 2022 son yıl, 152 istasyon), pyarrow ile;
+  - [x] Hava kalitesi: EEA istasyon yıllık ortalamaları (Zenodo parquet, 2022 son yıl, 152 istasyon), pyarrow ile;
         81 ilde istasyon yok → simge + il paneli, il katmanı değil
   - [ ] Deprem tehlikesi: AFAD TDTH bağlantıyı reddediyor → ESHM20 (EFEHR API, PGA 475 yıl, 0,1° ızgara, CC BY 4.0)
   - [ ] İller arası göç: TÜİK SDMX'te il-il matris yok (DF_ICGOC_T01 yalnız Türkiye); kardeş akışlar deneniyor
