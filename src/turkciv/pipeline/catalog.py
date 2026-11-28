@@ -72,6 +72,11 @@ LENSES = [
     {"id": "diaspora", "group": "people", "name": "Memleket bağları", "emoji": "🧳", "scope": "province", "field": "diaspora_share",
      "kind": "sequential", "scale": "linear", "unit": "%", "format": "share", "ramp": "diverging", "source": "tuik_sdmx", "overlay": "registry",
      "description": "İlin nüfusuna kayıtlı olanların başka illerde yaşayan payı (TÜİK). İl seçince en çok hemşehrinin yaşadığı iller oklarla gösterilir."},
+    {"id": "birthplace", "group": "people", "name": "Göç (doğum yeri)", "emoji": "🧭", "scope": "province",
+     "field": "born_away_share", "kind": "sequential", "scale": "linear", "unit": "%", "format": "share", "ramp": "people",
+     "source": "tuik_sdmx", "overlay": "birthplace",
+     "description": "İlde doğanların bugün başka illerde yaşayan payı (TÜİK, doğum ili × ikamet ili): ömür boyu iller arası göç. "
+                    "Bir il seçince orada doğanların en çok yaşadığı illere oklar çizilir."},
     {"id": "native", "group": "people", "name": "Yerlilik", "emoji": "🏡", "scope": "province", "field": "native_share",
      "kind": "sequential", "scale": "linear", "unit": "%", "format": "share", "ramp": "forest", "source": "tuik_sdmx",
      "description": "İlde yaşayanların o ilin nüfusuna kayıtlı olan payı (TÜİK). Düşük değer çok göç almış ili gösterir."},
@@ -81,6 +86,15 @@ LENSES = [
     {"id": "infant", "group": "people", "name": "Bebek ölümü", "emoji": "🍼", "scope": "province", "field": "infant_mortality",
      "kind": "sequential", "scale": "linear", "unit": "‰", "format": "dec1", "ramp": "built", "source": "tuik_sdmx",
      "description": "Bebek ölüm hızı: bin canlı doğumda bir yaşını doldurmadan ölen bebek sayısı (TÜİK Ölüm İstatistikleri)."},
+    {"id": "beds", "group": "people", "name": "Hastane yatağı", "emoji": "🏥", "scope": "province", "field": "beds_per_10k",
+     "kind": "sequential", "scale": "linear", "unit": "yatak / 10 bin kişi", "format": "dec1", "ramp": "people",
+     "source": "saglik_yilligi",
+     "description": "10.000 kişiye düşen hastane yatağı (yoğun bakım hariç; Sağlık Bakanlığı Sağlık İstatistikleri Yıllığı). "
+                    "Büyük hastanelerin bulunduğu iller komşu illere de hizmet verir."},
+    {"id": "physicians", "group": "people", "name": "Hekim", "emoji": "🩺", "scope": "province", "field": "physicians_per_100k",
+     "kind": "sequential", "scale": "linear", "unit": "hekim / 100 bin kişi", "format": "dec1", "ramp": "people",
+     "source": "saglik_yilligi",
+     "description": "100.000 kişiye düşen hekim (uzman, pratisyen ve asistan; Sağlık Bakanlığı yıllığı, nüfus TÜİK aynı yıl)."},
     {"id": "fertility", "group": "people", "name": "Doğurganlık", "emoji": "👶", "scope": "province", "field": "fertility",
      "kind": "sequential", "scale": "linear", "unit": "çocuk", "format": "dec2", "ramp": "people", "source": "tuik_sdmx",
      "description": "Toplam doğurganlık hızı: bir kadının doğurganlık çağı boyunca doğurması beklenen ortalama çocuk sayısı "
@@ -101,6 +115,10 @@ LENSES = [
      "description": "İl ihracatı (TİM, 2019'dan beri; dolar değerleri o yılın ortalama kuruyla çevrilir). Firmanın kanuni merkezinin "
                     "bulunduğu ile yazılır: genel merkezlerin toplandığı iller, özellikle İstanbul, üretimin yapıldığı yerden "
                     "büyük görünür. İl dağılımı Türkiye toplam ihracatının bir kısmını kapsar."},
+    {"id": "tourism", "group": "economy", "name": "Turizm", "emoji": "🏨", "scope": "province", "field": "tourism_nights",
+     "kind": "sequential", "scale": "log", "unit": "geceleme", "format": "int", "ramp": "people", "source": "ktb_konaklama",
+     "description": "Konaklama tesislerinde yıllık geceleme sayısı (Kültür ve Turizm Bakanlığı, Bakanlık belgeli tesisler; "
+                    "belediye belgeli tesisler dahil değil). İl panelinde yabancı payı ve doluluk."},
     {"id": "agri_share", "group": "economy", "name": "Tarımın payı", "emoji": "🚜", "scope": "province", "field": "agri_share",
      "kind": "sequential", "scale": "linear", "unit": "%", "format": "share", "ramp": "crop", "source": "tuik_sdmx",
      "description": "Tarımın il katma değeri içindeki payı (TÜİK, son yıl)."},
@@ -178,6 +196,12 @@ LENSES = [
      "kind": "sequential", "scale": "linear", "unit": "eşdeğer büyüklük (Mw)", "format": "mw", "ramp": "quake", "source": "usgs_comcat",
      "overlay": "quakes",
      "description": "1900'den beri M≥4,5 depremlerin altıgen çevresinde (30 km) açığa çıkardığı toplam enerji, tek bir depremin büyüklüğü olarak. Resmî tehlike haritası değildir (bkz. AFAD TDTH)."},
+    {"id": "hazard", "group": "hazard", "name": "Deprem tehlikesi", "emoji": "📈", "scope": "cell", "field": "hazard_pga",
+     "kind": "sequential", "scale": "linear", "unit": "g", "format": "dec2", "ramp": "quake", "source": "eshm20",
+     "overlay": "faults",
+     "description": "50 yılda %10 olasılıkla aşılması beklenen en büyük yer ivmesi (PGA, 475 yıllık dönüş periyodu, kaya zemin; "
+                    "2020 Avrupa Deprem Tehlike Modeli ESHM20). Türkiye'nin resmî haritası AFAD Türkiye Deprem Tehlike "
+                    "Haritası'dır (TDTH); bina tasarımında o kullanılır."},
     {"id": "fault", "group": "hazard", "name": "Diri fay", "emoji": "〰️", "scope": "cell", "field": "fault_km",
      "kind": "sequential", "scale": "sqrt", "unit": "km", "format": "int", "ramp": "fault", "source": "gem_faults",
      "overlay": "faults",

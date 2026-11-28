@@ -32,13 +32,22 @@
 - [x] **Üst çubuk usaciv gibi:** göstergeler tıklanınca altlarında ulusal rapor; üzerine gelince ipucu kutusu yok
 - [x] Tarayıcı senaryoları depoda (`tests/browser/`), Claude Code yapılandırması (`CLAUDE.md`, ajanlar, skill'ler)
 
-## v0.5: bu sürüm
+## v0.5
 
 - [x] **Toplum katmanları** (TÜİK): doğurganlık, medyan yaş, beklenen okullaşma süresi, beyin göçü; rozetler
 - [x] **Coğrafi işaretler** (TÜRKPATENT, 1.915 tescil): katman, il panelinde öne çıkan ürünler, rozet
 - [x] **İl ihracatı** (TİM 2019–2025): katman, zaman makinesi, para birimi çevirisi, il paneli
 - [x] **Barajlar** (Wikidata, 648): simgeler, kurulu güç, akarsu; il panelinde baraj sayısı
 - [x] Katman satırı sığmadığında kenar solması ve tekerlekle kaydırma; Kültür grubu "Kültür ve eğitim"
+
+## v0.6: bu sürüm
+
+- [x] **Turizm** (Kültür ve Turizm Bakanlığı 2025): geceleme katmanı, il panelinde yabancı payı ve doluluk
+- [x] **Sağlık** (Sağlık Bakanlığı yıllığı 2024): hastane yatağı ve hekim katmanları, il paneli
+- [x] **Hava kalitesi** (EEA 2022): 152 istasyon, PM10 düzeyine göre renkli simgeler, il panelinde istasyon ortalaması
+- [x] **Deprem tehlikesi** (ESHM20, 475 yıllık PGA): altıgen katmanı, il panelinde ortalama ve en yüksek PGA
+- [x] **Göç (doğum yeri)** (TÜİK doğum ili × ikamet ili 2025): katman, oklar, il panelinde iki yönlü liste
+- [x] İl paneli açıkken katman satırı aktif katmana kayar
 
 ## Sıradaki adaylar
 
@@ -53,9 +62,8 @@
 
 ### Diğer
 
-- **Resmî deprem tehlikesi:** AFAD TDTH (PGA), verisi erişilebilir olursa
-- **Hava kalitesi** (Bakanlık izleme ağı) · **Sağlık altyapısı** (yatak, hekim başına nüfus) · **Turizm** (konaklama)
-- **İç göç akışları** (TÜİK il-il göç matrisi), memleket bağları gibi oklarla
+- **Resmî deprem tehlikesi:** AFAD TDTH (sunucu otomatik erişime bağlantıyı kapatıyor; şimdilik ESHM20 kullanılıyor)
+- **Yıllık iç göç akışları:** TÜİK API'sinde il-il yıllık göç matrisi yok (DF_ICGOC_T01 yalnız Türkiye); ömür boyu göç doğum yeri matrisiyle gösteriliyor
 
 ### Hassas, önerilmiyor
 

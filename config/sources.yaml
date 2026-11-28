@@ -219,6 +219,44 @@ turkpatent_ci:
   used_for: [Coğrafi işaret katmanı, il paneli]
   url: https://ci.turkpatent.gov.tr/cografi-isaretler
 
+ktb_konaklama:
+  title: Kültür ve Turizm Bakanlığı, konaklama istatistikleri yıllık bülteni
+  publisher: T.C. Kültür ve Turizm Bakanlığı, Yatırım ve İşletmeler Genel Müdürlüğü
+  homepage: https://yigm.ktb.gov.tr/TR-201120/konaklama-istatistikleri.html
+  license: Kamuya açık yayın · kaynak gösterilerek
+  vintage: 2025 (Bakanlık işletme ve basit belgeli tesisler; belediye belgeli tesisler dahil değil)
+  used_for: [Turizm katmanı, il paneli]
+  url: https://yigm.ktb.gov.tr/Eklenti/145670,konaklama-yillik-b-lten-2025-ver2xlsx.xlsx?0
+  year: 2025
+
+saglik_yilligi:
+  title: Sağlık Bakanlığı, Sağlık İstatistikleri Yıllığı (il tabloları 7.20 ve 10.12)
+  publisher: T.C. Sağlık Bakanlığı, Sağlık Bilgi Sistemleri Genel Müdürlüğü
+  homepage: https://www.saglik.gov.tr/TR-114952/saglik-istatistikleri-yilligi-2024.html
+  license: Kamuya açık yayın · kaynak gösterilerek
+  vintage: 2024 (yıllık yayın; tablolar PDF'ten okunur)
+  used_for: [Hastane yatağı ve hekim katmanları, il paneli]
+  url: https://dosyamerkez.saglik.gov.tr/Eklenti/52859/0/siy2024tr31122025pdf.pdf
+  year: 2024
+
+eea_airquality:
+  title: Avrupa Çevre Ajansı (EEA), hava kalitesi istasyon yıllık istatistikleri
+  publisher: European Environment Agency (Zenodo kaydı 17085064); Türkiye verisi Çevre, Şehircilik ve İklim Değişikliği Bakanlığı
+  homepage: https://zenodo.org/records/17085064
+  license: CC BY 4.0
+  vintage: 2015–2023 dosyası; Türkiye için en son yıl 2022 (yıllık kapsamı %75 üstü istasyonlar)
+  used_for: [Hava kalitesi istasyonları, il paneli]
+  url: https://zenodo.org/api/records/17085064/files/airquality.no2.o3.so2.pm10.pm2p5_4.annual_pnt_20150101_20231231_eu_epsg.3035_v20240718.parquet/content
+
+eshm20:
+  title: 2020 Avrupa Deprem Tehlike Modeli (ESHM20), PGA haritası
+  publisher: EFEHR (European Facilities for Earthquake Hazard and Risk), ETH Zürih
+  homepage: https://www.efehr.org/earthquake-hazard/hazard-map/
+  license: CC BY 4.0 · DOI 10.12686/a15
+  vintage: ESHM20; PGA, 475 yıllık dönüş periyodu (50 yılda %10), referans kaya zemin, 0,1° ızgara
+  used_for: [Deprem tehlikesi katmanı, il paneli]
+  endpoint: https://efehr-services.ethz.ch/hazard/api/v1
+
 effis:
   title: Copernicus EFFIS yanan alan haritalaması
   publisher: Avrupa Orman Yangını Bilgi Sistemi (EFFIS) · Copernicus Acil Durum Yönetimi

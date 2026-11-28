@@ -20,6 +20,7 @@ INFANT = ("DF_OLUM_IL_BOH_C", "1.0")
 VEHICLES = ("DF_MOTORLU_KARA_TASIT_ILLER_V3", "1.0")
 DISTRICTS = ("DF_ADNKS_T22", "1.1")    # İl/ilçe merkezi ve belde/köy nüfusu, ilçelere göre
 REGISTRY = ("DF_ADNKS_T09", "1.1")     # Nüfusa kayıtlı il × ikamet ili
+BIRTHPLACE = ("DF_ADNKS_T05", "1.1")   # Doğum ili × ikamet ili
 # Toplum göstergeleri: (akış, il boyutu, satır seçimi); her biri il × yıl tek değer olmalı
 SOCIETY = {
     "fertility": (("DF_DOGUM_IL_TDH_C", "1.0"), "REF_AREA", None),                                     # toplam doğurganlık hızı
@@ -189,14 +190,25 @@ def load_districts(tuik: Tuik, year: int | None = None) -> dict:
     return {"year": year, "districts": dict(out)}
 
 
-def load_registry(tuik: Tuik, nuts: dict[str, str]) -> dict:
-    """Memleket matrisi: (nüfusa kayıtlı il, ikamet ili) → kişi, son yıl. nuts: plaka → NUTS kodu."""
-    rows = tuik.rows(*REGISTRY)
+def load_origin(tuik: Tuik, nuts: dict[str, str], flow: tuple[str, str], origin_dim: str) -> dict:
+    """İl × il matrisi: (köken ili, ikamet ili) → kişi, son yıl. nuts: plaka → NUTS kodu.
+    Köken: nüfusa kayıtlı il (memleket) ya da doğum ili; yurt dışı ve bilinmeyen satırlar matrise girmez."""
+    rows = tuik.rows(*flow)
     year = max(int(r["TIME_PERIOD"]) for r in rows)
     to_plate = {code: plate for plate, code in nuts.items()}
     flows = {}
     for r in rows:
-        a, b = to_plate.get(r.get("NUFUS_KAYIT_IL")), to_plate.get(r.get("IKAMET_YERI"))
+        a, b = to_plate.get(r.get(origin_dim)), to_plate.get(r.get("IKAMET_YERI"))
         if a and b and int(r["TIME_PERIOD"]) == year and r["OBS_VALUE"]:
             flows[(a, b)] = int(r["OBS_VALUE"])
+    if len({a for a, _ in flows}) != 81 or len({b for _, b in flows}) != 81:
+        raise ValueError(f"TÜİK {flow[0]}: 81 × 81 il matrisi bekleniyordu")
     return {"year": year, "flows": flows}
+
+
+def load_registry(tuik: Tuik, nuts: dict[str, str]) -> dict:
+    return load_origin(tuik, nuts, REGISTRY, "NUFUS_KAYIT_IL")
+
+
+def load_birthplace(tuik: Tuik, nuts: dict[str, str]) -> dict:
+    return load_origin(tuik, nuts, BIRTHPLACE, "DOGUM_YERI_IL")

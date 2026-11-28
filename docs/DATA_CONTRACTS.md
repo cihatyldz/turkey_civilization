@@ -25,6 +25,7 @@ Koordinatlar **dünya km'si** cinsindendir: Lambert konik konform projeksiyon (b
 | `fault_km` | int[N] | En yakın diri fay izine uzaklık (km, altıgen adımıyla); denizde -1. |
 | `cover` | int[N] | Baskın arazi örtüsü (`tables.cover` indeksi); kara dışında -1. |
 | `cover_pct` | obje | `{forest, shrub, grass, crop, built, bare, snow, wetland, moss}`: her biri int[N], sınıfın yüzdesi (su hariç, 0-100). |
+| `hazard_pga` | float[N] | ESHM20 deprem tehlikesi: 475 yıllık PGA (g), kaya zemin, en yakın 0,1° ızgara noktası; su hücrelerinde 0. |
 | `district` | int[N] | Hücrenin ilçesi: `districts.json` `districts[]` indeksi; ilçesiz -1. |
 | `district_density` | int[N] | Hücrenin düştüğü ilçenin yoğunluğu (kişi/km²); ilçesiz -1. |
 | `burned_ha` | int[N] | 2016'dan bu yana hücrede yanan toplam alan (ha, EFFIS poligon merkezi). |
@@ -56,6 +57,10 @@ Plaka koduna göre sıralı 81 il. Dizideki indeks `world.owner` değeridir.
 | `museums`, `museum_visitors`, `museum_year` | Müze sayısı ve müze/ören yeri ziyaretçisi. |
 | `infant_mortality`, `infant_year` | Bebek ölüm hızı (‰). |
 | `exports_try_mn`, `exports_usd_mn`, `exports_year`, `exports_share`, `exports_change` | TİM il ihracatı (firmanın kanuni merkezine göre): milyon TL (yıllık ortalama kurla) ve milyon $, il toplamı içindeki pay, önceki yıla göre değişim. |
+| `hazard_pga_mean`, `hazard_pga_max` | ESHM20 475 yıllık PGA'nın il kara altıgenleri üzerinde ortalaması ve en yükseği (g). |
+| `air_pm10`, `air_stations`, `air_year` | EEA: ildeki istasyonların yıllık PM10 ortalaması (µg/m³; istasyon yoksa `null`) ve istasyon sayısı. |
+| `beds_per_10k`, `hospital_beds`, `hospitals`, `icu_beds`, `physicians`, `physicians_per_100k`, `specialists`, `nurses`, `health_year` | Sağlık Bakanlığı yıllığı (Tablo 7.20, 10.12): 10.000 kişiye yatak (yoğun bakım hariç), hastane ve yoğun bakım yatağı sayısı, hekim (uzman+pratisyen+asistan) ve 100.000 kişiye hekim (TÜİK aynı yıl nüfusu). |
+| `tourism_nights`, `tourism_arrivals`, `tourism_foreign_share`, `tourism_occupancy`, `tourism_year` | Kültür ve Turizm Bakanlığı (Bakanlık belgeli tesisler): yıllık geceleme ve geliş, gecelemelerde yabancı payı ve doluluk oranı (0-1). |
 | `geo_indications`, `geo_origin`, `geo_top` | TÜRKPATENT tescilli coğrafi işaret sayısı, bunların menşe adı olanları, öne çıkan ürünler `[{name, kind, category}]` (önce menşe adları, sonra en eski tescil). |
 | `fertility`, `median_age`, `school_life`, `brain_drain` (+ `_year`), `brain_drain_cohort` | TÜİK: toplam doğurganlık hızı (çocuk), medyan yaş, beklenen okullaşma süresi (yıl, ISCED 1-8), yükseköğretim mezunlarından yurt dışına göç edenlerin oranı (0-1) ve izlenen mezun grubu (`2010-2019`). |
 | `vehicles_per_1000`, `cars_per_1000`, `vehicles_month` | Bin kişi başına motorlu kara taşıtı ve otomobil (son ay). |
@@ -67,6 +72,7 @@ Plaka koduna göre sıralı 81 il. Dizideki indeks `world.owner` değeridir.
 | `drive_ankara_min`, `drive_mean_min` | OSRM: il merkezinden Ankara'ya ve diğer il merkezlerine ortalama sürüş süresi (dk). |
 | `power_plants`, `power_mw`, `renewable_share`, `mine_sites`, `mine_commodities`, `tech_parks`, `dams` | Santral sayısı, kurulu güç (MW), yenilenebilir payı (0-1), maden yatakları ve başlıca madenler, teknoparklar, Wikidata'daki baraj sayısı. |
 | `districts`, `top_districts` | İlçe sayısı; en kalabalık ilçeler `[{name, population}]`. |
+| `born_pop`, `born_away_share`, `born_here_share` | Doğum yeri matrisi: ilde doğanlar; bunların başka ilde yaşayan payı; ilde yaşayanlar içinde o ilde doğanların payı (0-1). |
 | `registered_pop`, `diaspora_share`, `native_share` | İl nüfusuna kayıtlı kişi sayısı; bunların başka ilde yaşayan payı; ilde yaşayanlar içinde il nüfusuna kayıtlı olanların payı (0-1). |
 | `burned_ha`, `burned_years`, `burned_worst_year`, `largest_fire` | EFFIS: tamamlanmış yıllarda toplam yanan alan (ha), yıl aralığı, en kötü yıl, en büyük yangın `{date, ha}`. |
 | `ranks` | 81 il içinde sıra (1 = en yüksek); `ranks` içindeki her anahtar aynı adlı alanın sırasıdır (nüfus, GSYH, iklim, kültür, yangın…). |
@@ -88,6 +94,11 @@ ya da -1; `name` config'teki yaygın ad). `faults`: `{slip, rate, pts: [x0, y0, 
 
 `{version, year, matrix}`: `matrix[a][b]`, `a` ilinin nüfusuna kayıtlı olup `b` ilinde yaşayan kişi sayısı
 (TÜİK ADNKS "nüfusa kayıtlı olunan il × ikamet ili"). Satır toplamı `registered_pop`, sütun toplamı ikamet nüfusudur.
+
+## birthplace.json
+
+`{version, year, matrix}`: `matrix[a][b]`, `a` ilinde doğup `b` ilinde yaşayan kişi (TÜİK ADNKS doğum ili × ikamet ili;
+yurt dışı doğumlular ve bilinmeyenler dahil değil). Ömür boyu iller arası göçün göstergesi; biçim `registry.json` ile aynı.
 
 ## drive.json
 
@@ -125,7 +136,7 @@ source, description}`; `field` provinces.json'daki alan). `regions[]`: `{id, nam
 | `id`, `group`, `name`, `emoji`, `description`, `source` | Kimlik ve metinler; `source` sources.json kimliği. |
 | `scope` | `province` (değer `provinces[].field`) ya da `cell` (değer `world[field][i]`). |
 | `field` | Okunacak alan; noktalı yol olabilir (`cover_pct.forest`). |
-| `overlay` | `quakes` ya da `faults`: `quakes.json`'dan deprem daireleri ve/veya fay çizgileri; `registry`: seçili ilden memleket okları. |
+| `overlay` | `quakes` ya da `faults`: `quakes.json`'dan deprem daireleri ve/veya fay çizgileri; `registry` / `birthplace`: seçili ilden memleket ya da doğum yeri okları. |
 | `dynamic` | `drive`: değer seçili ile göre `drive.json`'dan hesaplanır (sürüş süresi). |
 | `kind` | `sequential`, `diverging` (0 ortada, simetrik alan) ya da `category` (kategori: bölge rengi). |
 | `time` | Varsa lens zaman makinesini destekler: `timeseries.json` anahtarı (`population`, `gdp_try_mn`, `burned_ha`…) ya da `density`, `pop_change`. |

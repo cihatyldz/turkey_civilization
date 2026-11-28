@@ -16,11 +16,15 @@ from turkciv.pipeline.seismic import build_seismic
 from turkciv.pipeline.world import build_world, make_frame, world_json
 from turkciv.settings import Settings
 from turkciv.pipeline.culture import culture_layers
-from turkciv.pipeline.districts import build_districts, registry_json
+from turkciv.pipeline.districts import birthplace_json, build_districts, registry_json
 from turkciv.pipeline.fires import fire_layers
 from turkciv.pipeline.industry import industry_layers
 from turkciv.pipeline.trade import add_exports
 from turkciv.pipeline.geo_indications import add_geo_indications
+from turkciv.pipeline.tourism import add_tourism
+from turkciv.pipeline.health import add_health
+from turkciv.pipeline.air_quality import air_layer
+from turkciv.pipeline.hazard import hazard_layer
 from turkciv.pipeline.transport import transport_layers
 from turkciv.pipeline.provinces import add_climate
 from turkciv.pipeline.stats import enrich_tuik
@@ -84,14 +88,15 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
     faults = seismic.load_faults(fetcher, catalog, cfg["map"]["bbox"])
     quake_data = build_seismic(frame, cfg, layers, provinces, quakes, faults)
     step(f"  {len(quakes)} deprem, {len(faults)} fay parçası, {len(quake_data['events'])} işaret")
-    districts, registry = [], None
+    districts, registry, birthplace = [], None, None
     if tuik:
         step("İlçeler (geoBoundaries ADM2, TÜİK ADNKS) ve memleket matrisi (TÜİK)")
         districts, dlayers = build_districts(frame, cfg, geoboundaries.load_districts(fetcher, catalog),
                                              tuik_stats.load_districts(tuik), provinces, layers, geo)
         layers.update(dlayers)
         registry = registry_json(tuik_stats.load_registry(tuik, stats["nuts3"]), provinces)
-        step(f"  {len(districts)} ilçe, memleket matrisi {registry['year']}")
+        birthplace = birthplace_json(tuik_stats.load_birthplace(tuik, stats["nuts3"]), provinces)
+        step(f"  {len(districts)} ilçe, memleket matrisi {registry['year']}, doğum yeri matrisi {birthplace['year']}")
     step("İklim normalleri 1991–2020 (NASA POWER)")
     clim = climate_src.load(fetcher, catalog, [(p["plate"], p["capital"]["lat"], p["capital"]["lon"]) for p in provinces],
                             1991, 2020)
@@ -113,6 +118,19 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
     step("Coğrafi işaretler (TÜRKPATENT)")
     gis = add_geo_indications(settings, fetcher, provinces, index)
     step(f"  {gis['total']} tescil; illere bağlanan {gis['in_provinces']}, il dışı: " + ", ".join(f"{k} {v}" for k, v in gis["other"].items()))
+    step("Turizm (Kültür ve Turizm Bakanlığı)")
+    tour = add_tourism(settings, fetcher, provinces, index)
+    step(f"  {tour['year']}: {tour['nights'] / 1e6:,.1f} milyon geceleme, yabancı payı {tour['foreign']:.0%}")
+    step("Sağlık altyapısı (Sağlık Bakanlığı yıllığı)")
+    hl = add_health(settings, fetcher, provinces, index, stats)
+    step(f"  {hl['year']}: 10.000 kişiye {hl['beds_per_10k']} yatak, 100.000 kişiye {hl['physicians_per_100k']} hekim")
+    step("Hava kalitesi (EEA istasyon yıllık ortalamaları)")
+    air, aq = air_layer(frame, settings, fetcher, layers, provinces, districts)
+    marker_layers.append(air)
+    step(f"  {aq['year']}: {aq['stations']} istasyon, {aq['provinces']} il; PM10 yıllık sınırı (40) aşan {aq['over_limit']}")
+    step("Deprem tehlikesi (ESHM20, EFEHR)")
+    hz = hazard_layer(frame, settings, fetcher, layers, provinces)
+    step(f"  {hz['points']} ızgara noktası; Türkiye'de PGA medyan {hz['median']:.2f} g, en yüksek {hz['max']:.2f} g")
     step("Orman yangınları (Copernicus EFFIS)")
     fire_markers, fire_ts = fire_layers(frame, settings, fetcher, layers, provinces, index)
     marker_layers += fire_markers
@@ -129,7 +147,8 @@ def build(settings: Settings, refresh: bool = False, log=print) -> dict[str, int
         "markers.json": write_json(out / "markers.json", {"version": 1, "layers": marker_layers}),
         "drive.json": write_json(out / "drive.json", drive),
         **({"districts.json": write_json(out / "districts.json", {"version": 1, "year": provinces[0]["population_year"], "districts": districts}),
-            "registry.json": write_json(out / "registry.json", registry)} if registry else {}),
+            "registry.json": write_json(out / "registry.json", registry),
+            "birthplace.json": write_json(out / "birthplace.json", birthplace)} if registry else {}),
         "timeseries.json": write_json(out / "timeseries.json", {**timeseries_json(provinces, stats, fx), **extra_ts}),
         "lenses.json": write_json(out / "lenses.json", lenses_json(provinces, world)),
         "sources.json": write_json(out / "sources.json", sources_json(catalog, fetcher.provenance)),

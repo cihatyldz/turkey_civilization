@@ -82,3 +82,14 @@ def test_district_names_and_matching():
     assert match_code("Adıyaman merkez", "Adıyaman", labels, {}) == "3"
     assert match_code("Merkezefendi", "Denizli", labels, {}) == "4"   # 'merkez' sözcüğü ad içinde
     assert match_code("Abana", "Kastamonu", labels, {}) == "5"
+
+
+def test_origin_json_shares_and_ranks():
+    from turkciv.pipeline.districts import origin_json
+    provinces = [{"plate": "01", "ranks": {}}, {"plate": "02", "ranks": {}}]
+    reg = {"year": 2025, "flows": {("01", "01"): 60, ("01", "02"): 40, ("02", "02"): 90, ("02", "01"): 10}}
+    out = origin_json(reg, provinces, "here", "away", "total")
+    assert out["matrix"] == [[60, 40], [10, 90]] and out["year"] == 2025
+    a, b = provinces
+    assert a["away"] == 0.4 and a["here"] == round(60 / 70, 3) and a["total"] == 100
+    assert a["ranks"]["away"] == 1 and a["ranks"]["here"] == 1 and b["ranks"]["here"] == 2  # 60/70 > 90/130
